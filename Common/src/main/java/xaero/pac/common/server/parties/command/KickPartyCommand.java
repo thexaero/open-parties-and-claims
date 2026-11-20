@@ -21,12 +21,9 @@ package xaero.pac.common.server.parties.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -45,6 +42,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
@@ -72,57 +70,16 @@ public class KickPartyCommand {
 							IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 							
 							String targetUsername = StringArgumentType.getString(context, "name");
-							IPartyPlayerInfo targetPlayerInfo = playerParty.getMemberInfo(targetUsername);
-							if(targetPlayerInfo == null)
-								targetPlayerInfo = playerParty.getInvite(targetUsername);
-							if(targetPlayerInfo == null) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_kick_not_member", targetUsername));
+							PartyActionResult result = playerParty.tryKickPlayer(player, contextPlayerId, targetUsername);
+							if(!result.isSuccess()){
+								Component failureMessage = result.getMessage(targetUsername);
+								if(failureMessage != null)
+									context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
 								return 0;
 							}
-							
-							IPartyMember contextPlayerInfo = playerParty.getMemberInfo(contextPlayerId);
-							boolean targetIsMember = targetPlayerInfo instanceof IPartyMember;
-							boolean contextIsOwner = playerParty.getOwner() == contextPlayerInfo;
-							
-							if(targetIsMember) {
-								IPartyMember targetMember = (IPartyMember) targetPlayerInfo;
-								if(targetMember == playerParty.getOwner()) {
-									context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_kick_owner"));
-									return 0;
-								}
-								if(!contextIsOwner && targetMember.getRank().ordinal() > contextPlayerInfo.getRank().ordinal()) {
-									context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_kick_higher_rank"));
-									return 0;
-								}
-							}
-							
-							playerParty.uninvitePlayer(targetPlayerInfo.getUUID());
-							if(targetIsMember) {
-								playerParty.removeMember(targetPlayerInfo.getUUID());
-								
-								UUID targetPlayerId = targetPlayerInfo.getUUID();
-								ServerPlayer kickedPlayer = server.getPlayerList().getPlayer(targetPlayerId);
-								if(kickedPlayer != null) {
-									serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(kickedPlayer, serverData, false);
-
-									Component acceptComponent = adaptiveLocalizer.getFor(kickedPlayer, "gui.xaero_parties_kick_target_message", playerParty.getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.RED));
-									kickedPlayer.sendMessage(acceptComponent, player.getUUID());
-								}
-							}
-							
-							new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, getKickMessage(player, targetPlayerInfo.getUsername()));
-							
 							return 1;
 						}))));
 		dispatcher.register(command);
-	}
-
-	public static Component getKickMessage(ServerPlayer callerPlayer, String targetName){
-		return new TranslatableComponent(
-				"gui.xaero_parties_kick_party_message",
-				new TextComponent(callerPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)),
-				new TextComponent(targetName).withStyle(s -> s.withColor(ChatFormatting.RED))
-		);
 	}
 
 }

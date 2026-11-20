@@ -23,7 +23,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import xaero.pac.client.gui.widget.dropdown.IDropDownWidgetCallback;
 import xaero.pac.client.player.config.PlayerConfigClientStorage;
 import xaero.pac.common.packet.config.group.PlayerConfigGroupGroupPacket;
 import xaero.pac.common.player.config.group.BuiltInPlayerConfigGroupNames;
@@ -32,7 +31,7 @@ import xaero.pac.common.player.config.group.custom.CustomPlayerConfigGroupData;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class IncludeGroupScreen extends IncludeElementScreen implements IDropDownWidgetCallback {
+public class IncludeGroupScreen extends IncludeGroupElementScreen {
 
 	private static final Component TITLE =
 			new TranslatableComponent("gui.xaero_pac_ui_player_config_player_groups_include_group_title");
@@ -53,22 +52,26 @@ public class IncludeGroupScreen extends IncludeElementScreen implements IDropDow
 			String[] options,
 			String[] optionNames,
 			boolean allowManualInput,
-			int manualInputMaxLength
+			int manualInputMaxLength,
+			int maxSelections
 	) {
 		super(
 				escape, parent, TITLE, configData, groupData,
 				listener, options, optionNames, GROUP_SELECTION_MENU, HINT, ALL_INCLUDED,
-				allowManualInput, null, null, manualInputMaxLength
+				allowManualInput, null, null, manualInputMaxLength, maxSelections
 		);
 	}
 
 	@Override
-	protected void includeInData(String input) {
+	protected boolean onInclusion(String input) {
+		if(!super.onInclusion(input))
+			return false;
 		groupData.includeGroup(input);
+		return true;
 	}
 
 	@Override
-	protected boolean alreadyIncluded(String input) {
+	protected boolean isAlreadyIncluded(String input) {
 		return groupData.groupIdIsIncluded(input);
 	}
 
@@ -82,11 +85,11 @@ public class IncludeGroupScreen extends IncludeElementScreen implements IDropDow
 	}
 
 	@Override
-	protected boolean inputIsValid(String input) {
+	protected boolean stringInputIsValid(String input) {
 		return CustomPlayerConfigGroupData.isValidId(input);
 	}
 
-	public static final class Builder extends IncludeElementScreen.Builder<Builder> {
+	public static final class Builder extends IncludeGroupElementScreen.Builder<Builder> {
 
 		private List<String> groupIds;
 		private List<String> defaultGroupIds;
@@ -119,7 +122,7 @@ public class IncludeGroupScreen extends IncludeElementScreen implements IDropDow
 		}
 
 		@Override
-		protected IncludeElementScreen buildInternally(Screen escape) {
+		protected IncludeGroupElementScreen buildInternally(Screen escape) {
 			List<String> filteredGroupIds = Streams.concat(groupIds.stream(), defaultGroupIds.stream())
 					.filter(s -> !s.equals(groupData.getId()) && !groupData.groupIdIsIncluded(s))
 					.toList();
@@ -130,7 +133,7 @@ public class IncludeGroupScreen extends IncludeElementScreen implements IDropDow
 			return new IncludeGroupScreen(
 					escape, parent, configData,
 					groupData, listener, groupIds, groupNames,
-					allowManualInput, manualInputMaxLength
+					allowManualInput, manualInputMaxLength, maxSelections
 			);
 		}
 

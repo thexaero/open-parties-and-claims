@@ -22,6 +22,7 @@ import com.google.common.collect.Lists;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.client.player.config.PlayerConfigClientStorage;
 import xaero.pac.common.claims.util.ClaimsConstants;
+import xaero.pac.common.parties.party.util.PartyConstants;
 import xaero.pac.common.player.config.PlayerConfigConstants;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.player.config.*;
@@ -482,7 +483,7 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "parties.name")
 				.setDefaultValue("")
 				.setValueValidator(s -> s.matches("^(\\p{L}|[0-9 _'\"!?,\\-&%*\\(\\):])*$"))
-				.setMaxLength(100)
+				.setMaxLength(PartyConstants.MAX_PARTY_NAME_LENGTH)
 				.setComment("When not empty, used in some places as the name for the parties that you create.")
 				.setCategory(PlayerConfigOptionCategory.GENERAL_PARTY)
 				.setOverridable(false)

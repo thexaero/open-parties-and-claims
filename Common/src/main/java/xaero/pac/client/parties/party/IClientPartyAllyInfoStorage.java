@@ -35,5 +35,8 @@ public interface IClientPartyAllyInfoStorage<A extends IClientPartyAllyInfo> ext
 	public void remove(UUID id);
 	public void add(A ally);
 	public void clear();
+	public IClientPartyAllyInfo getAllyInfo(int index);
+	public int getAllyIndex(String partyName);
+	public int getCount();
 	
 }

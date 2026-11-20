@@ -80,5 +80,21 @@ public interface IClientParty
 	default boolean setRank(@Nonnull IPartyMemberAPI member, @Nonnull PartyMemberRank rank) {
 		return setRankTyped((M)member, rank);
 	}
+
+	@Override
+	public IPartyMember getRankedPartyMember(int index);
+
+	@Override
+	public IPartyMember getUnrankedPartyMember(int index);
+
+	@Override
+	public IPartyPlayerInfo getInvite(int index);
+
+	public int searchRankedMembers(String playerName);
+
+	public int searchUnrankedMembers(String playerName);
+
+	public int searchInvites(String playerName);
+
 	
 }

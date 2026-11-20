@@ -85,7 +85,21 @@ public interface IClientPartyAPI extends IPartyAPI {
 	@Override
 	public String getDefaultName();
 
+	@Nonnull
+	@Override
+	String getEffectiveName();
+
 	@Override
 	public boolean setRank(@Nonnull IPartyMemberAPI member, @Nonnull PartyMemberRank rank);
+
+	public IPartyMemberAPI getRankedPartyMember(int index);
+
+	public IPartyMemberAPI getUnrankedPartyMember(int index);
+
+	public int getUnrankedMemberCount();
+
+	public int getRankedMemberCount();
+
+	public IPartyPlayerInfoAPI getInvite(int index);
 	
 }

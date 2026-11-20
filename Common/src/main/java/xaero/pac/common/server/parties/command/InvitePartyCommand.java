@@ -20,12 +20,11 @@ package xaero.pac.common.server.parties.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
@@ -36,7 +35,6 @@ import xaero.pac.common.parties.party.IPartyPlayerInfo;
 import xaero.pac.common.parties.party.ally.IPartyAlly;
 import xaero.pac.common.parties.party.member.IPartyMember;
 import xaero.pac.common.parties.party.member.PartyMemberRank;
-import xaero.pac.common.platform.Services;
 import xaero.pac.common.server.IServerData;
 import xaero.pac.common.server.ServerData;
 import xaero.pac.common.server.claims.IServerClaimsManager;
@@ -46,6 +44,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
@@ -79,32 +78,14 @@ public class InvitePartyCommand {
 							
 							ServerPlayer targetPlayer = EntityArgument.getPlayer(context, "player");
 							UUID targetPlayerId = targetPlayer.getUUID();
-							if(playerParty.getMemberInfo(targetPlayerId) != null) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_invite_already_your_party", targetPlayer.getGameProfile().getName()));
-								return 0;
-							} else if(partyManager.getPartyByMember(targetPlayerId) != null) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_invite_already_a_party", targetPlayer.getGameProfile().getName()));
-								return 0;
-							} else if(playerParty.getInviteCount() >= ServerConfig.CONFIG.maxPartyInvites.get()) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_invite_invite_limit"));
-								return 0;
-							} else if(playerParty.getMemberCount() >= ServerConfig.CONFIG.maxPartyMembers.get()) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_invite_member_limit"));
+
+							PartyActionResult result = playerParty.tryInvitePlayer(player, contextPlayerId, targetPlayerId);
+							if(!result.isSuccess()){
+								Component failureMessage = result.getMessage(targetPlayer.getGameProfile().getName());
+								if(failureMessage != null)
+									context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
 								return 0;
 							}
-							
-							playerParty.invitePlayer(targetPlayerId, targetPlayer.getGameProfile().getName());
-
-							Component callerName = new TextComponent(player.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
-							Component targetName = new TextComponent(targetPlayer.getGameProfile().getName()).withStyle(ChatFormatting.YELLOW);
-
-							Component acceptComponent = adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message", callerName, playerParty.getDefaultName());
-							acceptComponent.getSiblings().add(new TextComponent(" "));
-							acceptComponent.getSiblings().add(adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept").withStyle(s -> s.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + PartyCommandRegister.COMMAND_PREFIX + " join " + playerParty.getId())).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept_tooltip")))));
-							targetPlayer.sendMessage(acceptComponent, player.getUUID());
-							Services.PLATFORM.getEntityAccess().getPersistentData(targetPlayer).putUUID("xaero_OPAC_LastInviteId", playerParty.getId());
-
-							new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_invite_party_message", callerName, targetName));
 							return 1;
 						}))));
 		dispatcher.register(command);

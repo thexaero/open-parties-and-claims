@@ -44,6 +44,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyOnActionUpdater;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
@@ -99,7 +100,7 @@ public class TransferPartyCommand {
 								Component callerName = new TextComponent(player.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
 								Component targetName = new TextComponent(targetMember.getUsername()).withStyle(ChatFormatting.YELLOW);
 
-								new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_transfer_success", callerName, targetName));
+								new PartyOnActionUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_transfer_success", callerName, targetName));
 								return 1;
 							}
 							context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_transfer_failed"));

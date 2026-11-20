@@ -23,10 +23,7 @@ import xaero.pac.common.LoadCommon;
 import xaero.pac.common.packet.claims.*;
 import xaero.pac.common.packet.config.*;
 import xaero.pac.common.packet.config.group.*;
-import xaero.pac.common.packet.parties.ClientboundPartyAllyPacket;
-import xaero.pac.common.packet.parties.ClientboundPartyNamePacket;
-import xaero.pac.common.packet.parties.ClientboundPartyPacket;
-import xaero.pac.common.packet.parties.ClientboundPartyPlayerPacket;
+import xaero.pac.common.packet.parties.*;
 import xaero.pac.common.parties.party.PartyMemberDynamicInfoSyncable;
 
 public class PacketRegister {
@@ -199,6 +196,72 @@ public class PacketRegister {
 				ClientboundClaimAnchorsPacket.ENCODER, ClientboundClaimAnchorsPacket.DECODER,
 				null, new ClientboundClaimAnchorsPacket.ClientHandler()
 		);
+
+		ClientboundPartyMessagePacket.Codec clientPartyChatMessageCodec = new ClientboundPartyMessagePacket.Codec();
+		packetHandler.register(51, ClientboundPartyMessagePacket.class,
+				clientPartyChatMessageCodec, clientPartyChatMessageCodec,
+				null,
+				new ClientboundPartyMessagePacket.ClientHandler()
+		);
+
+		ClientboundPartyActionResultPacket.Codec partyActionResultCodec = new ClientboundPartyActionResultPacket.Codec();
+		packetHandler.register(52, ClientboundPartyActionResultPacket.class,
+				partyActionResultCodec, partyActionResultCodec, null,
+				new ClientboundPartyActionResultPacket.ClientHandler()
+		);
+
+		ServerboundPartyKickPacket.Codec partyKickCodec = new ServerboundPartyKickPacket.Codec();
+		packetHandler.register(53, ServerboundPartyKickPacket.class,
+				partyKickCodec, partyKickCodec, new ServerboundPartyKickPacket.ServerHandler(), null
+		);
+
+		ServerboundPartyMessagePacket.Codec serverPartyChatMessageCodec = new ServerboundPartyMessagePacket.Codec();
+		packetHandler.register(54, ServerboundPartyMessagePacket.class,
+				serverPartyChatMessageCodec, serverPartyChatMessageCodec,
+				new ServerboundPartyMessagePacket.ServerHandler(),
+				null
+		);
+
+		ServerboundPartyRankPacket.Codec partyRankCodec = new ServerboundPartyRankPacket.Codec();
+		packetHandler.register(55, ServerboundPartyRankPacket.class,
+				partyRankCodec, partyRankCodec, new ServerboundPartyRankPacket.ServerHandler(), null
+		);
+
+		ServerboundPartyInvitePacket.Codec partyInviteCodec = new ServerboundPartyInvitePacket.Codec();
+		packetHandler.register(56, ServerboundPartyInvitePacket.class,
+				partyInviteCodec, partyInviteCodec, new ServerboundPartyInvitePacket.ServerHandler(), null
+		);
+
+		ServerboundPartyLeavePacket.Codec partyLeaveCodec = new ServerboundPartyLeavePacket.Codec();
+		packetHandler.register(57, ServerboundPartyLeavePacket.class,
+				partyLeaveCodec, partyLeaveCodec, new ServerboundPartyLeavePacket.ServerHandler(), null
+		);
+
+		ServerboundPartyDestroyPacket.Codec partyDestroyCodec = new ServerboundPartyDestroyPacket.Codec();
+		packetHandler.register(58, ServerboundPartyDestroyPacket.class,
+				partyDestroyCodec, partyDestroyCodec, new ServerboundPartyDestroyPacket.ServerHandler(), null
+		);
+
+		ServerboundPartyCreatePacket.Codec partyCreateCodec = new ServerboundPartyCreatePacket.Codec();
+		packetHandler.register(59, ServerboundPartyCreatePacket.class,
+				partyCreateCodec, partyCreateCodec, new ServerboundPartyCreatePacket.ServerHandler(), null
+		);
+
+		ServerboundPartyAllyPacket.Codec partyAllyCodec = new ServerboundPartyAllyPacket.Codec();
+		packetHandler.register(60, ServerboundPartyAllyPacket.class,
+				partyAllyCodec, partyAllyCodec, new ServerboundPartyAllyPacket.ServerHandler(), null
+		);
+
+		ServerboundPartyUnallyPacket.Codec partyUnallyCodec = new ServerboundPartyUnallyPacket.Codec();
+		packetHandler.register(61, ServerboundPartyUnallyPacket.class,
+				partyUnallyCodec, partyUnallyCodec, new ServerboundPartyUnallyPacket.ServerHandler(), null
+		);
+
+		ServerboundPartyRenamePacket.Codec partyRenameCodec = new ServerboundPartyRenamePacket.Codec();
+		packetHandler.register(62, ServerboundPartyRenamePacket.class,
+				partyRenameCodec, partyRenameCodec, new ServerboundPartyRenamePacket.ServerHandler(), null
+		);
+
 	}
 
 }

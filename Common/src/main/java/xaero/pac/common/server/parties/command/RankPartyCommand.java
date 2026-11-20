@@ -21,13 +21,10 @@ package xaero.pac.common.server.parties.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -46,6 +43,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
@@ -77,42 +75,16 @@ public class RankPartyCommand {
 							IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 
 							String targetUsername = StringArgumentType.getString(context, "name");
-							IPartyPlayerInfo targetPlayerInfo = playerParty.getMemberInfo(targetUsername);
-							
-							if(targetPlayerInfo == null) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_rank_not_member", targetUsername));
-								return 0;
-							}
-							
-							IPartyMember contextPlayerInfo = playerParty.getMemberInfo(contextPlayerId);
-							boolean contextIsOwner = playerParty.getOwner() == contextPlayerInfo;
-							IPartyMember targetMember = (IPartyMember) targetPlayerInfo;
-							
-							if(!contextIsOwner && targetMember.getRank().ordinal() >= contextPlayerInfo.getRank().ordinal() || targetMember == playerParty.getOwner()) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_rank_not_lower_rank_player"));
-								return 0;
-							}
-
 							String targetRankString = StringArgumentType.getString(context, "rank");
 							PartyMemberRank targetRank = PartyMemberRank.valueOf(targetRankString);
-							
-							if(!contextIsOwner && targetRank.ordinal() >= contextPlayerInfo.getRank().ordinal()) {
-								context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_parties_rank_not_lower_rank"));
+
+							PartyActionResult result = playerParty.tryRankPlayer(player, contextPlayerId, targetUsername, targetRank);
+							if(!result.isSuccess()){
+								Component failureMessage = result.getMessage(targetUsername);
+								if(failureMessage != null)
+									context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
 								return 0;
 							}
-							
-							playerParty.setRankTyped(targetMember, targetRank);
-
-							UUID targetPlayerId = targetMember.getUUID();
-							ServerPlayer rankedPlayer = server.getPlayerList().getPlayer(targetPlayerId);
-							if(rankedPlayer != null)
-								serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(rankedPlayer, serverData, false);
-
-							Component callerName = new TextComponent(player.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
-							Component targetName = new TextComponent(targetPlayerInfo.getUsername()).withStyle(ChatFormatting.YELLOW);
-
-							new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_rank_party_message", callerName, targetName, new TextComponent(targetRank.toString()).withStyle(s -> s.withColor(targetRank.getColor()))));
-							
 							return 1;
 						})))));
 		dispatcher.register(command);

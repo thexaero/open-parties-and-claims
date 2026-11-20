@@ -56,12 +56,14 @@ public final class CreateSubConfigScreen extends SimpleCreationScreen<CreateSubC
 			Component rules2,
 			Component editBoxName,
 			int maxInputLength,
+			String initialInput,
 			PlayerConfigClientStorage configData,
 			Supplier<Screen> targetScreenSupplier
 	) {
 		super(
 				escape, parent, title, chooseId,
-				rules1, rules2, editBoxName, maxInputLength
+				rules1, rules2, editBoxName, maxInputLength,
+				initialInput
 		);
 		this.configData = configData;
 		this.targetScreenSupplier = targetScreenSupplier;
@@ -178,7 +180,8 @@ public final class CreateSubConfigScreen extends SimpleCreationScreen<CreateSubC
 		protected CreateSubConfigScreen buildInternally(Screen escape) {
 			return new CreateSubConfigScreen(
 					escape, parent, title, chooseId, rules1, rules2,
-					editBoxName, maxInputLength, configData, targetScreenSupplier
+					editBoxName, maxInputLength, initialInput, configData,
+					targetScreenSupplier
 			);
 		}
 
