@@ -38,4 +38,9 @@ public class PlayerConfigConstants {
 	//I think MC usernames are actually at most 16 chars but this won't cause problems because only ops can add unknown usernames
 	public static final int MAX_CUSTOM_PLAYER_GROUP_USERNAME_LENGTH = 32;
 
+	public static final String PLAYER_GROUP_TOOLTIP_MOBS = "\nWhen a player group is chosen it is checked for the mob's owner.";
+	public static final String PLAYER_GROUP_TOOLTIP_OTHER = "\nWhen a player group is chosen it is checked for the entity's owner.";
+	public static final String PLAYER_GROUP_TOOLTIP_PROJECTILE = "\nWhen a player group is chosen it is checked for the projectile's owner.";
+	public static final String PLAYER_GROUP_TOOLTIP_GENERAL = "\nChoose a player group to limit who can benefit from the exception.";
+
 }
