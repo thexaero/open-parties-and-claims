@@ -459,7 +459,7 @@ public class MainMenu extends XPACScreen {
 		IClientPartyStorage<?, ?, ?> partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
 		if(partyStorage.getParty() == null)
 			OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyCreatePacket());
-		minecraft.setScreen(new PartyScreen(escape, this));
+		minecraft.setScreen(new PartyScreen(this, this));
 	}
 
 	private boolean wouldClaim(IPlayerChunkClaim currentClaim){
