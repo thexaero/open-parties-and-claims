@@ -16,7 +16,7 @@
  * If not, see <https://www.gnu.org/licenses/>.
  */
 
-package xaero.pac.common.server.parties.command;
+package xaero.pac.common.server.parties.party;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -30,17 +30,15 @@ import xaero.pac.common.parties.party.ally.IPartyAlly;
 import xaero.pac.common.parties.party.member.IPartyMember;
 import xaero.pac.common.server.IServerData;
 import xaero.pac.common.server.config.ServerConfig;
-import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfigManager;
 import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
 import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class PartyOnCommandUpdater {
+public class PartyOnActionUpdater {
 	
 	public <M extends IPartyMember, I extends IPartyPlayerInfo, A extends IPartyAlly> void update(
 			ServerPlayer commandCaller,
@@ -66,26 +64,49 @@ public class PartyOnCommandUpdater {
 		}
 		MinecraftServer server = serverData.getServer();
 		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
-		Consumer<ServerPlayer> messageSender = memberPlayer -> {
-			Component memberMessage = Component.literal("");//can't reuse because onlineMember.sendMessage might not encode the message immediately, which can cause a race condition
-			memberMessage.getSiblings().add(partyNameComponent);
-			memberMessage.getSiblings().add(adaptiveLocalizer.getFor(memberPlayer, massMessageContent));
-			memberPlayer.sendMessage(memberMessage, commandCaller.getUUID());
-		};
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayerData playerData = (ServerPlayerData) ServerPlayerData.from(player);
 			UUID effectivePlayerId = playerData.getPartiesImpersonatedPlayerId() != null ?
 					playerData.getPartiesImpersonatedPlayerId() : player.getUUID();
-			M memberInfo = party.getMemberInfo(effectivePlayerId);
-			if(memberInfo != null) {
-				if(shouldUpdateCommandsForMember.test(memberInfo))
+			M effectiveMemberInfo = party.getMemberInfo(effectivePlayerId);
+			M actualMemberInfo = party.getMemberInfo(player.getUUID());
+			if(effectiveMemberInfo != null || actualMemberInfo != null) {
+				if(shouldUpdateCommandsForMember.test(effectiveMemberInfo))
 					serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(player, serverData, false);
-				messageSender.accept(player);
+				sendMessage(
+						partyNameComponent, massMessageContent, player, adaptiveLocalizer, serverData, commandCaller,
+						actualMemberInfo != null
+				);
 				continue;
 			}
 			if(playerData.isPartiesAdminMode())
-				messageSender.accept(player);
+				sendMessage(
+						partyNameComponent, massMessageContent, player, adaptiveLocalizer, serverData, commandCaller,
+						false
+				);
 		}
+	}
+
+	private <M extends IPartyMember> void sendMessage(
+			Component partyNameComponent,
+			Component massMessageContent,
+			ServerPlayer memberPlayer,
+			AdaptiveLocalizer adaptiveLocalizer,
+			IServerData<?,?> serverData,
+			ServerPlayer commandCaller,
+			boolean packet
+	) {
+		Component messageWithoutPartyName = adaptiveLocalizer.getFor(memberPlayer, massMessageContent);
+		Component memberMessage = Component.literal("");//can't reuse because onlineMember.sendMessage might not encode the message immediately, which can cause a race condition
+		memberMessage.getSiblings().add(partyNameComponent);
+		memberMessage.getSiblings().add(messageWithoutPartyName);
+		memberPlayer.sendMessage(memberMessage, commandCaller.getUUID());
+		if(!packet)
+			return;
+		//party screen chat doesn't consider admin mode
+		ServerPlayerData memberPlayerData = (ServerPlayerData) ServerPlayerData.from(memberPlayer);
+		if(memberPlayerData.hasMod())
+			serverData.getPartyManager().getPartySynchronizer().sendPartyChatMessage(memberPlayer, messageWithoutPartyName);
 	}
 
 }

@@ -21,12 +21,9 @@ package xaero.pac.common.server.parties.command;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -44,6 +41,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
@@ -68,25 +66,14 @@ public class LeavePartyCommand {
 					AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 					IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 					IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
-					if(playerParty.getOwner().getUUID().equals(contextPlayerId)) {
-						Component confirmComponent = adaptiveLocalizer.getFor(player, "gui.xaero_parties_leave_own_party");
-						context.getSource().sendFailure(confirmComponent);
+					PartyActionResult result = playerParty.tryLeave(player, contextPlayerId, contextProfile.getName());
+					if(!result.isSuccess()){
+						Component failureMessage = result.getMessage(contextProfile.getName());
+						if(failureMessage != null)
+							context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
 						return 0;
-					} else {
-						IPartyMember memberToRemove = playerParty.getMemberInfo(contextPlayerId);
-						playerParty.removeMember(memberToRemove.getUUID());
-
-						Component message;
-						if(serverPlayerData.getPartiesImpersonatedPlayerId() == null)
-							message = Component.translatable("gui.xaero_parties_leave_party_message", Component.literal(memberToRemove.getUsername()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
-						else
-							message = KickPartyCommand.getKickMessage(player, contextProfile.getName());
-						new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, message);
-						
-						serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(player, serverData, false);
-						player.sendMessage(adaptiveLocalizer.getFor(player, "gui.xaero_parties_leave_caster_message", playerParty.getDefaultName()), player.getUUID());
-						return 1;
 					}
+					return 1;
 				}));
 		dispatcher.register(command);
 	}

@@ -22,11 +22,9 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -44,7 +42,9 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.player.data.ServerPlayerData;
+import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -61,20 +61,19 @@ public class MessagePartyCommand {
 				contextPlayerId = player.getUUID();
 			MinecraftServer server = context.getSource().getServer();
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
+			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 			IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
-			IPartyMember contextPlayerInfo = playerParty.getMemberInfo(contextPlayerId);
-			
+
 			String inputMessage = StringArgumentType.getString(context, "message");
 
-			Component rankComponent = Component.literal((playerParty.getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
-			Component nameComponent = Component.literal("<" + player.getGameProfile().getName() + "> ");
-			Component contentComponent = Component.literal(inputMessage).withStyle(s -> s.withColor(ChatFormatting.GRAY));
-			Component messageComponent = Component.literal("");
-			messageComponent.getSiblings().add(rankComponent);
-			messageComponent.getSiblings().add(nameComponent);
-			messageComponent.getSiblings().add(contentComponent);
-			new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> false, messageComponent);
+			PartyActionResult result = playerParty.trySendPartyMessage(player, contextPlayerId, inputMessage);
+			if(!result.isSuccess()){
+				Component failureMessage = result.getMessage(null);
+				if(failureMessage != null)
+					context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
+				return 0;
+			}
 			return 1;
 		};
 		

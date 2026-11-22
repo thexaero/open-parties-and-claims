@@ -39,7 +39,8 @@
     "client": [
         "MixinClientLevel",
         "MixinClientPacketListener",
-        "MixinIntegratedServer"
+        "MixinIntegratedServer",
+        "MixinStringSplitter"
     ],
     "server": [
 

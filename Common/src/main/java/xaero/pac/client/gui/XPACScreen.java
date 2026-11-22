@@ -19,6 +19,9 @@
 package xaero.pac.client.gui;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector4f;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -30,7 +33,9 @@ import net.minecraft.util.FormattedCharSequence;
 import xaero.pac.client.gui.widget.dropdown.DropDownWidget;
 import xaero.pac.client.gui.widget.dropdown.IDropDownContainer;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class XPACScreen extends Screen implements IDropDownContainer {
 
@@ -39,16 +44,19 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 	protected final Screen parent;
 	protected DropDownWidget openDropdown;
 	protected List<FormattedCharSequence> nextTooltip;
+	protected List<ScrollableLineList> scrollableLineLists;
 
 	protected XPACScreen(Screen escape, Screen parent, Component p_96550_) {
 		super(p_96550_);
 		this.escape = escape;
 		this.parent = parent;
+		this.scrollableLineLists = new ArrayList<>();
 	}
 
 	@Override
 	protected void init() {
 		super.init();
+		scrollableLineLists.clear();
 		openDropdown = null;
 	}
 
@@ -86,6 +94,7 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		scrollableLineLists.forEach(l -> l.mouseReleased(mouseX, mouseY, button));
 		if(openDropdown != null)
 			if(openDropdown.mouseReleased(mouseX, mouseY, button))
 				return true;
@@ -180,13 +189,60 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 		return parent;
 	}
 
-	protected void buttonTooltip(List<FormattedCharSequence> tooltip, Button button, int mouseX, int mouseY){
-		if(button.isMouseOver(mouseX, mouseY) && (openDropdown == null || !openDropdown.onDropDown(mouseX, mouseY, height)))
+	protected void widgetTooltip(PoseStack poseStack, List<FormattedCharSequence> tooltip, AbstractWidget widget, int mouseX, int mouseY){
+		if(!widget.isMouseOver(mouseX, mouseY))
+			return;
+		int globalMouseX = mouseX;
+		int globalMouseY = mouseY;
+		if(poseStack != null) {
+			Vector4f mousePos = new Vector4f(mouseX, mouseY, 0, 1);
+			mousePos.transform(poseStack.last().pose());
+			globalMouseX = (int) mousePos.x();
+			globalMouseY = (int) mousePos.y();
+		}
+		if((openDropdown == null || !openDropdown.onDropDown(globalMouseX, globalMouseY, height)))
 			nextTooltip = tooltip;
 	}
 
-	protected void buttonTooltip(Component tooltip, Button button, int mouseX, int mouseY){
-		buttonTooltip(font.split(tooltip, 200), button, mouseX, mouseY);
+	protected void widgetTooltip(List<FormattedCharSequence> tooltip, AbstractWidget widget, int mouseX, int mouseY){
+		widgetTooltip(null, tooltip, widget, mouseX, mouseY);
+	}
+
+	protected void widgetTooltip(Component tooltip, AbstractWidget widget, int mouseX, int mouseY){
+		widgetTooltip(font.split(tooltip, 200), widget, mouseX, mouseY);
+	}
+
+	public void addScrollableLineList(ScrollableLineList scrollableLineList){
+		scrollableLineLists.add(scrollableLineList);
+		addRenderableWidget(scrollableLineList);
+	}
+
+	public static Button.OnTooltip buttonTooltip(
+			XPACScreen screen,
+			List<FormattedCharSequence> tooltip,
+			Component narration
+	){
+		return new Button.OnTooltip() {
+			@Override
+			public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
+				screen.widgetTooltip(poseStack, tooltip, button, mouseX, mouseY);
+			}
+
+			@Override
+			public void narrateTooltip(Consumer<Component> narrationConsumer) {
+				if(narration != null)
+					narrationConsumer.accept(narration);
+			}
+		};
+	}
+
+	public static Button.OnTooltip buttonTooltip(
+			XPACScreen screen,
+			Component tooltip,
+			int width
+	){
+		List<FormattedCharSequence> splitTooltip = Minecraft.getInstance().font.split(tooltip, width);
+		return buttonTooltip(screen, splitTooltip, tooltip);
 	}
 
 }
