@@ -312,11 +312,11 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 				serverData = ServerData.from(server);
 		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 
-		Component callerName = new TextComponent(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
-		Component targetNameComponent = new TextComponent(targetName).withStyle(ChatFormatting.YELLOW);
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component targetNameComponent = Component.literal(targetName).withStyle(ChatFormatting.YELLOW);
 
 		Component acceptComponent = adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message", callerName, getDefaultName());
-		acceptComponent.getSiblings().add(new TextComponent(" "));
+		acceptComponent.getSiblings().add(Component.literal(" "));
 		acceptComponent.getSiblings().add(
 				adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept")
 				.withStyle(s -> s.withColor(ChatFormatting.GREEN)
@@ -327,7 +327,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		targetPlayer.sendMessage(acceptComponent, byPlayer.getUUID());
 		Services.PLATFORM.getEntityAccess().getPersistentData(targetPlayer).putUUID("xaero_OPAC_LastInviteId", getId());
 
-		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_invite_party_message", callerName, targetNameComponent));
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_invite_party_message", callerName, targetNameComponent));
 		return PartyActionResult.SUCCESS;
 	}
 
@@ -397,10 +397,10 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		if(rankedPlayer != null)
 			serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(rankedPlayer, serverData, false);
 
-		Component callerName = new TextComponent(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
-		Component targetName = new TextComponent(targetMember.getUsername()).withStyle(ChatFormatting.YELLOW);
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component targetName = Component.literal(targetMember.getUsername()).withStyle(ChatFormatting.YELLOW);
 
-		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_rank_party_message", callerName, targetName, new TextComponent(rank.toString()).withStyle(s -> s.withColor(rank.getColor()))));
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_rank_party_message", callerName, targetName, Component.literal(rank.toString()).withStyle(s -> s.withColor(rank.getColor()))));
 		return PartyActionResult.SUCCESS;
 	}
 
@@ -410,10 +410,10 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 				serverData = ServerData.from(server);
 		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
-		Component rankComponent = new TextComponent((getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
-		Component nameComponent = new TextComponent("<" + byPlayer.getGameProfile().getName() + "> ");
-		Component contentComponent = new TextComponent(message).withStyle(s -> s.withColor(ChatFormatting.GRAY));
-		Component messageComponent = new TextComponent("");
+		Component rankComponent = Component.literal((getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
+		Component nameComponent = Component.literal("<" + byPlayer.getGameProfile().getName() + "> ");
+		Component contentComponent = Component.literal(message).withStyle(s -> s.withColor(ChatFormatting.GRAY));
+		Component messageComponent = Component.literal("");
 		messageComponent.getSiblings().add(rankComponent);
 		messageComponent.getSiblings().add(nameComponent);
 		messageComponent.getSiblings().add(contentComponent);
@@ -439,7 +439,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		UUID byPlayerId = byPlayer.getUUID();
 		Component message;
 		if(byPlayerId.equals(contextPlayerId))
-			message = new TranslatableComponent("gui.xaero_parties_leave_party_message", new TextComponent(memberToRemove.getUsername()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
+			message = Component.translatable("gui.xaero_parties_leave_party_message", Component.literal(memberToRemove.getUsername()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
 		else
 			message = PartyUtils.getKickMessage(byPlayer, contextPlayerName);
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, message);
@@ -465,11 +465,11 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 			return PartyActionResult.ALLY_LIMIT;
 		addAllyParty(targetPlayerParty.getId());
 
-		new PartyOnActionUpdater().update(byPlayer, serverData, targetPlayerParty, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_ally_player_target_party_info", new TextComponent(getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)), targetPlayerParty.getDefaultName()));
+		new PartyOnActionUpdater().update(byPlayer, serverData, targetPlayerParty, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_ally_player_target_party_info", Component.literal(getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)), targetPlayerParty.getDefaultName()));
 
-		Component callerName = new TextComponent(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
-		Component targetPartyName = new TextComponent(targetPlayerParty.getDefaultName()).withStyle(ChatFormatting.YELLOW);
-		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_ally_caster_party_info", callerName, targetPartyName));
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component targetPartyName = Component.literal(targetPlayerParty.getDefaultName()).withStyle(ChatFormatting.YELLOW);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_ally_caster_party_info", callerName, targetPartyName));
 
 		return PartyActionResult.SUCCESS;
 	}
@@ -486,13 +486,13 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 
 		removeAllyParty(targetPlayerParty.getId());
 
-		Component targetName = new TextComponent(targetPlayerParty.getDefaultName()).withStyle(ChatFormatting.YELLOW);
+		Component targetName = Component.literal(targetPlayerParty.getDefaultName()).withStyle(ChatFormatting.YELLOW);
 
-		new PartyOnActionUpdater().update(byPlayer, serverData, targetPlayerParty, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_unally_target_party_message", new TextComponent(getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)), targetName));
+		new PartyOnActionUpdater().update(byPlayer, serverData, targetPlayerParty, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_unally_target_party_message", Component.literal(getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)), targetName));
 
-		Component callerName = new TextComponent(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
 
-		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_unally_caster_party_message", callerName, targetName));
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_unally_caster_party_message", callerName, targetName));
 		return PartyActionResult.SUCCESS;
 	}
 
@@ -510,9 +510,9 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		MinecraftServer server = byPlayer.getServer();
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
 				ServerData.from(server);
-		Component callerName = new TextComponent(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
-		Component nameComponent = new TextComponent(name).withStyle(ChatFormatting.YELLOW);
-		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, new TranslatableComponent("gui.xaero_parties_rename_success", callerName, nameComponent));
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component nameComponent = Component.literal(name).withStyle(ChatFormatting.YELLOW);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_rename_success", callerName, nameComponent));
 		return PartyActionResult.SUCCESS;
 	}
 

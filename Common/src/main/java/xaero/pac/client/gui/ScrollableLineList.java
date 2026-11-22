@@ -42,7 +42,7 @@ import java.util.function.*;
 public class ScrollableLineList extends AbstractContainerEventHandler implements Widget, NarratableEntry {
 
 	public static final int SCROLL_BAR_WIDTH = 10;
-	private static final Component USAGE_NARRATION = new TranslatableComponent("gui.xaero_pac_line_list_usage_narration");
+	private static final Component USAGE_NARRATION = Component.translatable("gui.xaero_pac_line_list_usage_narration");
 	private final XPACScreen screen;
 	private final Component title;
 	private final IntFunction<Object> elementGetter;
@@ -303,7 +303,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		if(lineToNarrate != null && lines.contains(lineToNarrate)) {
 			int lineNumber = scrollPos + lines.indexOf(lineToNarrate) + 1;
 			narrationElementOutput.add(NarratedElementType.POSITION,
-					new TranslatableComponent("gui.xaero_pac_line_list_focus_narration", lineNumber, lineCountGetter.getAsInt()));
+					Component.translatable("gui.xaero_pac_line_list_focus_narration", lineNumber, lineCountGetter.getAsInt()));
 			lineToNarrate.updateNarration(narrationElementOutput.nest());
 		}
 		if(isFocused())
@@ -734,7 +734,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				int widgetNumber = widgets.indexOf(focused) + 1;
 				narrationElementOutput.add(
 						NarratedElementType.POSITION,
-						new TranslatableComponent("gui.xaero_pac_line_list_widget_focus_narration", widgetNumber, widgets.size())
+						Component.translatable("gui.xaero_pac_line_list_widget_focus_narration", widgetNumber, widgets.size())
 				);
 				AbstractWidget focusedWidget = (AbstractWidget) focused;
 				focusedWidget.updateNarration(narrationElementOutput.nest());

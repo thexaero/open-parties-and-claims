@@ -39,7 +39,7 @@ public class TexturedButton extends Button {
 	}
 
 	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, ResourceLocation texture, Button.OnPress onPress, OnTooltip onTooltip) {
-		super(x, y, w, h, new TextComponent(""), onPress, onTooltip);
+		super(x, y, w, h, Component.literal(""), onPress, onTooltip);
 		this.textureX = textureX;
 		this.textureY = textureY;
 		this.textureW = textureW;

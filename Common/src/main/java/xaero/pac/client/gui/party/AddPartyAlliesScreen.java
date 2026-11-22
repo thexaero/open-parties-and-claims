@@ -37,13 +37,13 @@ import java.util.function.Consumer;
 public class AddPartyAlliesScreen extends IncludeElementScreen<GameProfile> {
 
 	private static final Component TITLE =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_add_allies");
+			Component.translatable("gui.xaero_pac_ui_party_screen_add_allies");
 	private static final Component SELECTION_MENU =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_add_allies_selection_menu");
+			Component.translatable("gui.xaero_pac_ui_party_screen_add_allies_selection_menu");
 	private static final Component HINT =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_add_allies_hint");
+			Component.translatable("gui.xaero_pac_ui_party_screen_add_allies_hint");
 	private static final Component NOBODY_ONLINE =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_add_allies_nobody_online")
+			Component.translatable("gui.xaero_pac_ui_party_screen_add_allies_nobody_online")
 					.withStyle(s -> s.withColor(ChatFormatting.RED));
 
 	protected AddPartyAlliesScreen(

@@ -32,10 +32,10 @@ import java.util.List;
 public class PartyUtils {
 
 	public static Component getKickMessage(ServerPlayer callerPlayer, String targetName){
-		return new TranslatableComponent(
+		return Component.translatable(
 				"gui.xaero_parties_kick_party_message",
-				new TextComponent(callerPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)),
-				new TextComponent(targetName).withStyle(s -> s.withColor(ChatFormatting.RED))
+				Component.literal(callerPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)),
+				Component.literal(targetName).withStyle(s -> s.withColor(ChatFormatting.RED))
 		);
 	}
 

@@ -149,9 +149,9 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 	protected void updateNarrationState(NarrationElementOutput output) {
 		super.updateNarrationState(output);
 		Component hintNarration = chooseId.copy();
-		hintNarration.getSiblings().add(new TextComponent(" "));
+		hintNarration.getSiblings().add(Component.literal(" "));
 		hintNarration.getSiblings().add(rules1);
-		hintNarration.getSiblings().add(new TextComponent(" "));
+		hintNarration.getSiblings().add(Component.literal(" "));
 		hintNarration.getSiblings().add(rules2);
 		output.add(NarratedElementType.HINT, hintNarration);
 	}

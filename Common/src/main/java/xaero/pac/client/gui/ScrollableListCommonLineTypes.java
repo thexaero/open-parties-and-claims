@@ -36,9 +36,9 @@ public class ScrollableListCommonLineTypes {
 					return;
 				Component componentToRender = c;
 				if(selected){
-					componentToRender = new TextComponent("");
+					componentToRender = Component.literal("");
 					componentToRender.getSiblings().add(GuiConstants.CHECK_SYMBOL);
-					componentToRender.getSiblings().add(new TextComponent(" "));
+					componentToRender.getSiblings().add(Component.literal(" "));
 					componentToRender.getSiblings().add(c);
 				}
 				int color = -1;
@@ -57,9 +57,9 @@ public class ScrollableListCommonLineTypes {
 					return;
 				Component componentToRender = c;
 				if(selected){
-					componentToRender = new TextComponent("");
+					componentToRender = Component.literal("");
 					componentToRender.getSiblings().add(GuiConstants.CHECK_SYMBOL);
-					componentToRender.getSiblings().add(new TextComponent(" "));
+					componentToRender.getSiblings().add(Component.literal(" "));
 					componentToRender.getSiblings().add(c);
 				}
 				int color = -1;
@@ -78,9 +78,9 @@ public class ScrollableListCommonLineTypes {
 					return;
 				Component componentToRender = c;
 				if(selected){
-					componentToRender = new TextComponent("");
+					componentToRender = Component.literal("");
 					componentToRender.getSiblings().add(GuiConstants.CHECK_SYMBOL);
-					componentToRender.getSiblings().add(new TextComponent(" "));
+					componentToRender.getSiblings().add(Component.literal(" "));
 					componentToRender.getSiblings().add(c);
 				}
 				int color = -1;

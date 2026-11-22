@@ -320,7 +320,7 @@ public final class PartyManager implements IPartyManager<ServerParty>, ObjectMan
 		MinecraftServer server = serverPlayer.getServer();
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
 				ServerData.from(server);
-		new PartyOnActionUpdater().update(serverPlayer, serverData, party, serverData.getPlayerConfigManager(), mi -> true, new TranslatableComponent("gui.xaero_parties_party_destroy_members_info", new TextComponent(serverPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.YELLOW))));
+		new PartyOnActionUpdater().update(serverPlayer, serverData, party, serverData.getPlayerConfigManager(), mi -> true, Component.translatable("gui.xaero_parties_party_destroy_members_info", Component.literal(serverPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.YELLOW))));
 		return PartyActionResult.SUCCESS;
 	}
 

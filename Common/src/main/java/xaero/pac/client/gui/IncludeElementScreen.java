@@ -36,7 +36,7 @@ public abstract class IncludeElementScreen<O> extends XPACScreen {
 
 	public static final ScrollableListLineType<Pair<String, String>, Component> INCLUSION_OPTION_LINE_TYPE = ScrollableListLineType.Builder
 			.<Pair<String, String>, Component>begin()
-			.setInitialDataGetter((c, m) -> new TextComponent(c.getRight()))
+			.setInitialDataGetter((c, m) -> Component.literal(c.getRight()))
 			.setNarrationUpdater(ScrollableListCommonLineTypes.CENTERED_TEXT.getNarrationUpdater())
 			.setRenderer(ScrollableListCommonLineTypes.CENTERED_TEXT.getRenderer())
 			.build();

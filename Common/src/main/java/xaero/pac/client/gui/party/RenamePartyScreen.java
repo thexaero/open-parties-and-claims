@@ -30,15 +30,15 @@ import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 public final class RenamePartyScreen extends SimpleCreationScreen<RenamePartyScreen.InputValidity> {
 
 	private static final Component TITLE =
-			new TranslatableComponent("gui.xaero_pac_ui_party_rename_screen");
+			Component.translatable("gui.xaero_pac_ui_party_rename_screen");
 	private static final Component CHOOSE_ID =
-			new TranslatableComponent("gui.xaero_pac_ui_party_choose_name");
+			Component.translatable("gui.xaero_pac_ui_party_choose_name");
 	private static final Component RULES_1 =
-			new TranslatableComponent("gui.xaero_pac_ui_party_name_rules1", PartyConstants.MAX_PARTY_NAME_LENGTH);
+			Component.translatable("gui.xaero_pac_ui_party_name_rules1", PartyConstants.MAX_PARTY_NAME_LENGTH);
 	private static final Component RULES_2 =
-			new TranslatableComponent("gui.xaero_pac_ui_party_name_rules2", PartyConstants.PARTY_NAME_SPECIAL_CHARS);
+			Component.translatable("gui.xaero_pac_ui_party_name_rules2", PartyConstants.PARTY_NAME_SPECIAL_CHARS);
 	private static final Component EDIT_BOX_NAME =
-			new TranslatableComponent("gui.xaero_pac_ui_party_name_edit_box");
+			Component.translatable("gui.xaero_pac_ui_party_name_edit_box");
 
 	private RenamePartyScreen(
 			Screen escape,
@@ -86,7 +86,7 @@ public final class RenamePartyScreen extends SimpleCreationScreen<RenamePartyScr
 	public enum InputValidity {
 		VALID(null),
 		EMPTY(null),
-		INVALID(new TranslatableComponent("gui.xaero_pac_ui_party_name_not_valid"));
+		INVALID(Component.translatable("gui.xaero_pac_ui_party_name_not_valid"));
 
 		private final Component message;
 

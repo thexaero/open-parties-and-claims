@@ -151,7 +151,7 @@ public class TextSplitter {
 		boolean indented;
 		
 		public void buildMultiword(String wordPart, int width, Style style) {
-			MutableComponent wordPartComponent = new TextComponent(wordPart).withStyle(style);
+			MutableComponent wordPartComponent = Component.literal(wordPart).withStyle(style);
 			if(multiword == null)
 				multiword = new ArrayList<MutableComponent>();
 			multiword.add(wordPartComponent);
@@ -164,7 +164,7 @@ public class TextSplitter {
 				buildMultiword(indent, width, Style.EMPTY);
 				return;
 			}
-			multiword.add(0, new TextComponent(indent));
+			multiword.add(0, Component.literal(indent));
 			multiwordWidth += width;
 		}
 		
@@ -194,7 +194,7 @@ public class TextSplitter {
 		}
 		
 		public void confirmComponent() {
-			Component comp = new TextComponent(stringBuilder.toString()).withStyle(lastStyle == null ? Style.EMPTY : lastStyle);
+			Component comp = Component.literal(stringBuilder.toString()).withStyle(lastStyle == null ? Style.EMPTY : lastStyle);
 			if(line != null) {
 				if(stringBuilder.length() > 0)
 					line.getSiblings().add(comp);

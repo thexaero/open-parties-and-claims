@@ -37,13 +37,13 @@ import java.util.function.Consumer;
 public class InvitePartyPlayersScreen extends IncludeElementScreen<GameProfile> {
 
 	private static final Component TITLE =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_players");
+			Component.translatable("gui.xaero_pac_ui_party_screen_invite_players");
 	private static final Component SELECTION_MENU =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_players_selection_menu");
+			Component.translatable("gui.xaero_pac_ui_party_screen_invite_players_selection_menu");
 	private static final Component HINT =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_players_hint");
+			Component.translatable("gui.xaero_pac_ui_party_screen_invite_players_hint");
 	private static final Component ALL_INVITED =
-			new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_players_all_invited")
+			Component.translatable("gui.xaero_pac_ui_party_screen_invite_players_all_invited")
 					.withStyle(s -> s.withColor(ChatFormatting.RED));
 
 	protected InvitePartyPlayersScreen(

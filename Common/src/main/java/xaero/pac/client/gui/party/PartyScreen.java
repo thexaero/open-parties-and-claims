@@ -66,53 +66,53 @@ import java.util.function.IntFunction;
 public class PartyScreen extends XPACScreen {
 
 	public static final int CHAT_WIDTH = 299 - ScrollableLineList.SCROLL_BAR_WIDTH;
-	private static Component STAFF_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_staff_label")
+	private static Component STAFF_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_staff_label")
 			.withStyle(ChatFormatting.GRAY);
-	private static Component OTHER_MEMBERS_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_other_members_label")
+	private static Component OTHER_MEMBERS_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_other_members_label")
 			.withStyle(ChatFormatting.GRAY);
-	private static Component MEMBER_LIST_TITLE = new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_list_narration");
+	private static Component MEMBER_LIST_TITLE = Component.translatable("gui.xaero_pac_ui_party_screen_member_list_narration");
 
-	private static Component OPTIONS_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_options_label")
+	private static Component OPTIONS_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_member_options_label")
 			.withStyle(ChatFormatting.GRAY);
-	private static Component OPTIONS_NA_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_options_na_label")
+	private static Component OPTIONS_NA_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_member_options_na_label")
 			.withStyle(ChatFormatting.DARK_GRAY);
 
-	private static Component SINGLE_MEMBER_LIST_TITLE = new TranslatableComponent("gui.xaero_pac_ui_party_screen_single_member_list_narration");
-	private static Component VIEWED_MEMBER_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_label")
+	private static Component SINGLE_MEMBER_LIST_TITLE = Component.translatable("gui.xaero_pac_ui_party_screen_single_member_list_narration");
+	private static Component VIEWED_MEMBER_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_member_label")
 			.withStyle(ChatFormatting.GRAY);
-	private static Component KICK_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_option_kick");
-	private static Component KICK_CONFIRM = new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_option_kick_confirm1");
-	private static Component DEFAULT_SEARCH_HINT = new TranslatableComponent("gui.xaero_pac_ui_party_screen_default_search_hint");
+	private static Component KICK_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_member_option_kick");
+	private static Component KICK_CONFIRM = Component.translatable("gui.xaero_pac_ui_party_screen_member_option_kick_confirm1");
+	private static Component DEFAULT_SEARCH_HINT = Component.translatable("gui.xaero_pac_ui_party_screen_default_search_hint");
 
-	private static Component INVITE_PLAYERS_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_players")
-			.withStyle(ChatFormatting.GRAY);
-
-	private static Component SINGLE_INVITE_LIST_TITLE = new TranslatableComponent("gui.xaero_pac_ui_party_screen_single_invite_list_narration");
-	private static Component VIEWED_INVITE_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_label")
-			.withStyle(ChatFormatting.GRAY);
-	private static Component UNINVITE_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_option_uninvite");
-	private static Component UNINVITE_CONFIRM = new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_option_uninvite_confirm1");
-
-	private static final Component ADD_ALLIES_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_add_allies")
+	private static Component INVITE_PLAYERS_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_invite_players")
 			.withStyle(ChatFormatting.GRAY);
 
-	private static Component SINGLE_ALLY_LIST_TITLE = new TranslatableComponent("gui.xaero_pac_ui_party_screen_single_ally_list_narration");
-	private static Component VIEWED_ALLY_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_ally_label")
+	private static Component SINGLE_INVITE_LIST_TITLE = Component.translatable("gui.xaero_pac_ui_party_screen_single_invite_list_narration");
+	private static Component VIEWED_INVITE_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_invite_label")
 			.withStyle(ChatFormatting.GRAY);
-	private static Component UNALLY_LABEL = new TranslatableComponent("gui.xaero_pac_ui_party_screen_ally_option_unally");
-	private static Component UNALLY_CONFIRM = new TranslatableComponent("gui.xaero_pac_ui_party_screen_ally_option_unally_confirm1");
+	private static Component UNINVITE_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_invite_option_uninvite");
+	private static Component UNINVITE_CONFIRM = Component.translatable("gui.xaero_pac_ui_party_screen_invite_option_uninvite_confirm1");
 
-	private static Component ONLINE_PLAYER_TOOLTIP = new TranslatableComponent("gui.xaero_pac_ui_party_screen_online_player");
-	private static Component OFFLINE_PLAYER_TOOLTIP = new TranslatableComponent("gui.xaero_pac_ui_party_screen_offline_player");
+	private static final Component ADD_ALLIES_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_add_allies")
+			.withStyle(ChatFormatting.GRAY);
 
-	private static Component LEAVE_CONFIRM1 = new TranslatableComponent("gui.xaero_pac_ui_party_screen_leave_confirm1");
-	private static Component LEAVE_CONFIRM2 = new TranslatableComponent("gui.xaero_pac_ui_party_screen_leave_confirm2");
+	private static Component SINGLE_ALLY_LIST_TITLE = Component.translatable("gui.xaero_pac_ui_party_screen_single_ally_list_narration");
+	private static Component VIEWED_ALLY_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_ally_label")
+			.withStyle(ChatFormatting.GRAY);
+	private static Component UNALLY_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_ally_option_unally");
+	private static Component UNALLY_CONFIRM = Component.translatable("gui.xaero_pac_ui_party_screen_ally_option_unally_confirm1");
 
-	private static Component DESTROY_CONFIRM1 = new TranslatableComponent("gui.xaero_pac_ui_party_screen_destroy_confirm1");
-	private static Component DESTROY_CONFIRM2 = new TranslatableComponent("gui.xaero_pac_ui_party_screen_destroy_confirm2")
+	private static Component ONLINE_PLAYER_TOOLTIP = Component.translatable("gui.xaero_pac_ui_party_screen_online_player");
+	private static Component OFFLINE_PLAYER_TOOLTIP = Component.translatable("gui.xaero_pac_ui_party_screen_offline_player");
+
+	private static Component LEAVE_CONFIRM1 = Component.translatable("gui.xaero_pac_ui_party_screen_leave_confirm1");
+	private static Component LEAVE_CONFIRM2 = Component.translatable("gui.xaero_pac_ui_party_screen_leave_confirm2");
+
+	private static Component DESTROY_CONFIRM1 = Component.translatable("gui.xaero_pac_ui_party_screen_destroy_confirm1");
+	private static Component DESTROY_CONFIRM2 = Component.translatable("gui.xaero_pac_ui_party_screen_destroy_confirm2")
 			.withStyle(ChatFormatting.RED);
 
-	private static Component PARTIES_DISABLED = new TranslatableComponent("gui.xaero_pac_ui_party_screen_disabled")
+	private static Component PARTIES_DISABLED = Component.translatable("gui.xaero_pac_ui_party_screen_disabled")
 			.withStyle(ChatFormatting.RED);
 
 	public static final ScrollableListLineType<IPartyMember, IPartyMember> PARTY_MEMBER_LINE_TYPE = ScrollableListLineType.Builder
@@ -122,12 +122,12 @@ public class PartyScreen extends XPACScreen {
 			.setRenderer((ps, pm, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(pm == null)
 					return;
-				Component usernameComponent = new TextComponent(pm.getUsername());
+				Component usernameComponent = Component.literal(pm.getUsername());
 				Component componentToRender = usernameComponent;
 				if(selected){
-					componentToRender = new TextComponent("");
+					componentToRender = Component.literal("");
 					componentToRender.getSiblings().add(GuiConstants.CHECK_SYMBOL);
-					componentToRender.getSiblings().add(new TextComponent(" "));
+					componentToRender.getSiblings().add(Component.literal(" "));
 					componentToRender.getSiblings().add(usernameComponent);
 				}
 				int color = -1;
@@ -153,7 +153,7 @@ public class PartyScreen extends XPACScreen {
 				if(mx >= playerFaceX && mx < playerFaceX + 8 && my >= playerFaceY && my < playerFaceY + 8)
 					tc.accept(Minecraft.getInstance().font.split(isOnline ? ONLINE_PLAYER_TOOLTIP : OFFLINE_PLAYER_TOOLTIP, 200));
 				else
-					tc.accept(List.of(new TextComponent(pm.getUUID() + "").getVisualOrderText()));
+					tc.accept(List.of(Component.literal(pm.getUUID() + "").getVisualOrderText()));
 			})
 			.setWidgetInit((data, w, h, widgets, screen) -> {
 				widgets.add(
@@ -162,7 +162,7 @@ public class PartyScreen extends XPACScreen {
 								7 * (data.getRank().ordinal() + (data.isOwner() ? 1 : 0)), 0, 7, 7,
 								GuiTextureLocations.MAIN,
 								b -> ((PartyScreen)screen).onMemberSelected(data),
-								buttonTooltip(screen, new TextComponent(data.isOwner() ? "OWNER" : data.getRank().name()), 200)
+								buttonTooltip(screen, Component.literal(data.isOwner() ? "OWNER" : data.getRank().name()), 200)
 						));
 			})
 			.build();
@@ -174,12 +174,12 @@ public class PartyScreen extends XPACScreen {
 			.setRenderer((ps, pi, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(pi == null)
 					return;
-				Component usernameComponent = new TextComponent(pi.getUsername());
+				Component usernameComponent = Component.literal(pi.getUsername());
 				Component componentToRender = usernameComponent;
 				if(selected){
-					componentToRender = new TextComponent("");
+					componentToRender = Component.literal("");
 					componentToRender.getSiblings().add(GuiConstants.CHECK_SYMBOL);
-					componentToRender.getSiblings().add(new TextComponent(" "));
+					componentToRender.getSiblings().add(Component.literal(" "));
 					componentToRender.getSiblings().add(usernameComponent);
 				}
 				int color = -1;
@@ -188,7 +188,7 @@ public class PartyScreen extends XPACScreen {
 				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
 					return;
-				tc.accept(List.of(new TextComponent(pi.getUUID() + "").getVisualOrderText()));
+				tc.accept(List.of(Component.literal(pi.getUUID() + "").getVisualOrderText()));
 			})
 			.build();
 
@@ -204,12 +204,12 @@ public class PartyScreen extends XPACScreen {
 				int limitedLength = FontUtils.limitWordLengthByWidth(displayAllyName, Style.EMPTY, Minecraft.getInstance().font, availableWidth);
 				if(displayAllyName.length() > limitedLength)
 					displayAllyName = displayAllyName.substring(0, limitedLength) + "...";
-				Component allyNameComponent = new TextComponent(displayAllyName);
+				Component allyNameComponent = Component.literal(displayAllyName);
 				Component componentToRender = allyNameComponent;
 				if(selected){
-					componentToRender = new TextComponent("");
+					componentToRender = Component.literal("");
 					componentToRender.getSiblings().add(GuiConstants.CHECK_SYMBOL);
-					componentToRender.getSiblings().add(new TextComponent(" "));
+					componentToRender.getSiblings().add(Component.literal(" "));
 					componentToRender.getSiblings().add(allyNameComponent);
 				}
 				int color = -1;
@@ -217,7 +217,7 @@ public class PartyScreen extends XPACScreen {
 					color = 0xFF777777;
 				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 				if(mx >= 0 && mx < w && my >= 0 && my <= h)
-					tc.accept(List.of(new TextComponent(a.getAllyDefaultName()).getVisualOrderText()));
+					tc.accept(List.of(Component.literal(a.getAllyDefaultName()).getVisualOrderText()));
 			})
 			.build();
 
@@ -245,7 +245,7 @@ public class PartyScreen extends XPACScreen {
 	private static SideBarTab lastMembersTab = SideBarTab.MEMBERS;
 
 	public PartyScreen(Screen escape, Screen parent) {
-		super(escape, parent, new TranslatableComponent("gui.xaero_pac_ui_party_screen"));
+		super(escape, parent, Component.translatable("gui.xaero_pac_ui_party_screen"));
 		onlineStaffList = new FastStringSortedList<>(1);
 		onlineMemberList = new FastStringSortedList<>(1);
 		viewedTab = lastMembersTab;
@@ -265,7 +265,7 @@ public class PartyScreen extends XPACScreen {
 		if(chatList == null) {
 			chatList = ScrollableLineList.Builder.begin()
 					.setScreen(this)
-					.setTitle(new TranslatableComponent("gui.xaero_pac_ui_party_screen_chat_narration"))
+					.setTitle(Component.translatable("gui.xaero_pac_ui_party_screen_chat_narration"))
 					.setX(chatListX)
 					.setY(chatListY)
 					.setW(CHAT_WIDTH)
@@ -280,7 +280,7 @@ public class PartyScreen extends XPACScreen {
 					.setAlwaysRenderScrollbar(true)
 					.setScrolledToBottom(true)
 					.build();
-			chatField = new FixedEditBox(font, chatFieldX, chatFieldY, 297, 14, new TranslatableComponent("gui.xaero_pac_ui_party_screen_chat_field_narration"));
+			chatField = new FixedEditBox(font, chatFieldX, chatFieldY, 297, 14, Component.translatable("gui.xaero_pac_ui_party_screen_chat_field_narration"));
 			chatField.setMaxLength(256);
 		} else {
 			chatList.x = chatListX;
@@ -368,7 +368,7 @@ public class PartyScreen extends XPACScreen {
 				this::onLeaveButton;
 		Button createLeaveDestroyButton = new Button(
 				createLeaveDestroyX, createLeaveDestroyY, 60, 20,
-				new TranslatableComponent(createLeaveDestroyLabel),
+				Component.translatable(createLeaveDestroyLabel),
 				createLeaveDestroyAction
 		);
 		addRenderableWidget(createLeaveDestroyButton);
@@ -383,7 +383,7 @@ public class PartyScreen extends XPACScreen {
 					8, 7, 8, 8,
 					GuiTextureLocations.MAIN,
 					this::onRenameButton,
-					buttonTooltip(this, new TranslatableComponent("gui.xaero_pac_ui_party_screen_rename_button_tooltip"), 200)
+					buttonTooltip(this, Component.translatable("gui.xaero_pac_ui_party_screen_rename_button_tooltip"), 200)
 			);
 			renameButton.active = isRenameButtonActive();
 			addRenderableWidget(renameButton);
@@ -597,7 +597,7 @@ public class PartyScreen extends XPACScreen {
 					mouseX >= partyNameBGX && mouseX < partyNameBGX + partyNameBGW &&
 					mouseY >= partyNameBGY && mouseY < partyNameBGY + partyNameBGH
 			)
-				nextTooltip = List.of(new TextComponent(currentParty.getDefaultName()).getVisualOrderText());
+				nextTooltip = List.of(Component.literal(currentParty.getDefaultName()).getVisualOrderText());
 		}
 		if(!partiesEnabled)
 			drawCenteredString(poseStack, font, PARTIES_DISABLED, width / 2, height / 2 + 100, 0xFFFF5555);
@@ -708,8 +708,8 @@ public class PartyScreen extends XPACScreen {
 							})
 							.build();
 				},
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_members_button"),
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_list_search_narration"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_members_button"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_member_list_search_narration"),
 				"gui.xaero_pac_ui_party_screen_member_search_hint",
 				(screen, input) -> {
 					//purposely prioritizing unranked
@@ -769,8 +769,8 @@ public class PartyScreen extends XPACScreen {
 							})
 							.build();
 				},
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_online_button"),
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_online_list_search_narration"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_online_button"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_online_list_search_narration"),
 				"gui.xaero_pac_ui_party_screen_online_search_hint",
 				(screen, input) -> {
 					//purposely prioritizing unranked
@@ -794,7 +794,7 @@ public class PartyScreen extends XPACScreen {
 				}),
 		INVITES(
 				(screen, builder) -> {
-					Component inviteListTitle = new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_list_narration");
+					Component inviteListTitle = Component.translatable("gui.xaero_pac_ui_party_screen_invite_list_narration");
 					IntFunction<Object> inviteListElementGetter = i -> {
 						if(i == 0)
 							return new ScrollableListActionOption(INVITE_PLAYERS_LABEL, () -> {
@@ -838,8 +838,8 @@ public class PartyScreen extends XPACScreen {
 							})
 							.build();
 				},
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_invites_button"),
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_invite_list_search_narration"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_invites_button"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_invite_list_search_narration"),
 				"gui.xaero_pac_ui_party_screen_invite_search_hint",
 				(screen, input) -> {
 					int searchIndex = screen.initForParty.searchInvites(input);
@@ -854,7 +854,7 @@ public class PartyScreen extends XPACScreen {
 				}),
 		ALLIES(
 				(screen, builder) -> {
-					Component allyListTitle = new TranslatableComponent("gui.xaero_pac_ui_party_screen_allies_list_narration");
+					Component allyListTitle = Component.translatable("gui.xaero_pac_ui_party_screen_allies_list_narration");
 					IntFunction<Object> allyListElementGetter = i -> {
 						if(screen.initForParty == null)
 							return null;
@@ -904,8 +904,8 @@ public class PartyScreen extends XPACScreen {
 							})
 							.build();
 				},
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_allies_button"),
-				new TranslatableComponent("gui.xaero_pac_ui_party_screen_ally_list_search_narration"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_allies_button"),
+				Component.translatable("gui.xaero_pac_ui_party_screen_ally_list_search_narration"),
 				"gui.xaero_pac_ui_party_screen_ally_search_hint",
 				(screen, input) -> {
 					IClientPartyStorage<?, ?, ?> partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
@@ -941,7 +941,7 @@ public class PartyScreen extends XPACScreen {
 							int viewedMemberRank = memberToKick.getRank().ordinal() + (memberToKick.isOwner() ? 1 : 0);
 							if(selfRankIndex >= PartyMemberRank.MODERATOR.ordinal() && selfRankIndex > viewedMemberRank)
 								return new ScrollableListActionOption(KICK_LABEL, () -> {
-									Component usernameComponent = new TextComponent(memberToKick.getUsername())
+									Component usernameComponent = Component.literal(memberToKick.getUsername())
 											.withStyle(ChatFormatting.RED);
 									Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
 										if(result) {
@@ -959,7 +959,7 @@ public class PartyScreen extends XPACScreen {
 						PartyMemberRank targetRank = PartyMemberRank.values()[rankOptionIndex];
 						PartyMemberRank viewedMemberRank = screen.viewedMember.getRank();
 						boolean rankOptionEnabled = targetRank != viewedMemberRank;
-						MutableComponent rankOptionLabel = new TranslatableComponent(
+						MutableComponent rankOptionLabel = Component.translatable(
 								"gui.xaero_pac_ui_party_screen_member_option_set_rank",
 								PartyMemberRank.values()[rankOptionIndex]
 						);
@@ -975,9 +975,9 @@ public class PartyScreen extends XPACScreen {
 							if (targetRank.ordinal() >= selfRankIndex)
 								return false;
 							IPartyMember memberToRank = screen.viewedMember;
-							Component usernameComponent = new TextComponent(memberToRank.getUsername())
+							Component usernameComponent = Component.literal(memberToRank.getUsername())
 									.withStyle(ChatFormatting.YELLOW);
-							Component rankNameComponent = new TextComponent(targetRank.name()).withStyle(ChatFormatting.GREEN);
+							Component rankNameComponent = Component.literal(targetRank.name()).withStyle(ChatFormatting.GREEN);
 							Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
 								if(result) {
 									OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyRankPacket(memberToRank.getUUID(), targetRank));
@@ -988,7 +988,7 @@ public class PartyScreen extends XPACScreen {
 									}
 								}
 								Minecraft.getInstance().setScreen(screen);
-							}, new TranslatableComponent("gui.xaero_pac_ui_party_screen_member_option_set_rank_confirm1", rankNameComponent),
+							}, Component.translatable("gui.xaero_pac_ui_party_screen_member_option_set_rank_confirm1", rankNameComponent),
 									usernameComponent
 							));
 							return false;
@@ -1047,7 +1047,7 @@ public class PartyScreen extends XPACScreen {
 						IPartyPlayerInfo inviteToRemove = screen.viewedInvite;
 						if(selfMemberInfo.getRank().ordinal() > 1)
 							return new ScrollableListActionOption(UNINVITE_LABEL, () -> {
-								Component usernameComponent = new TextComponent(inviteToRemove.getUsername())
+								Component usernameComponent = Component.literal(inviteToRemove.getUsername())
 										.withStyle(ChatFormatting.RED);
 								Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
 									if(result) {
@@ -1112,10 +1112,10 @@ public class PartyScreen extends XPACScreen {
 						if(selfMemberInfo.getRank().ordinal() > 1)
 							return new ScrollableListActionOption(UNALLY_LABEL, () -> {
 								String effectiveAllyName = allyToRemove.getEffectiveAllyName();
-								Component allyNameComponent = new TextComponent(effectiveAllyName)
+								Component allyNameComponent = Component.literal(effectiveAllyName)
 										.withStyle(ChatFormatting.RED);
 								if(!allyToRemove.getAllyName().isEmpty())
-									allyNameComponent.getSiblings().add(new TextComponent("(" + allyToRemove.getAllyDefaultName() + ")"));
+									allyNameComponent.getSiblings().add(Component.literal("(" + allyToRemove.getAllyDefaultName() + ")"));
 								Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
 									if(result) {
 										OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyUnallyPacket(allyToRemove.getAllyId()));

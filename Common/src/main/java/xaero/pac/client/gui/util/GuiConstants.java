@@ -24,6 +24,6 @@ import net.minecraft.network.chat.TextComponent;
 
 public class GuiConstants {
 
-	public static Component CHECK_SYMBOL = new TextComponent("✔").withStyle(ChatFormatting.GREEN);
+	public static Component CHECK_SYMBOL = Component.literal("✔").withStyle(ChatFormatting.GREEN);
 
 }
