@@ -79,6 +79,15 @@ public interface IPartyAPI {
 	public boolean isInvited(@Nonnull UUID playerId);
 
 	/**
+	 * Gets the player info for an active party invitation for a specified player UUID.
+	 *
+	 * @param playerId the UUID of the invited player, not null
+	 * @return the player info for the invitation, null if not invited
+	 */
+	@Nullable
+	public IPartyPlayerInfoAPI getInvite(@Nonnull UUID playerId);
+
+	/**
 	 * Gets a stream of all member info for this party.
 	 *
 	 * @return a {@link Stream} of all member info, not null
@@ -141,6 +150,14 @@ public interface IPartyAPI {
 	 */
 	@Nonnull
 	public String getDefaultName();
+
+	/**
+	 * Gets the effective name of this party.
+	 *
+	 * @return the effective name, custom if it's not empty, not null
+	 */
+	@Nonnull
+	public String getEffectiveName();
 
 	/**
 	 * Sets the rank of a specified party member.

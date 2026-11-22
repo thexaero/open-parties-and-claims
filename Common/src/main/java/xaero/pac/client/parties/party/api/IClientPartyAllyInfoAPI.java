@@ -49,5 +49,13 @@ public interface IClientPartyAllyInfoAPI {
 	 */
 	@Nonnull
 	public String getAllyDefaultName();
+
+	/**
+	 * Gets the effective name of the ally party.
+	 *
+	 * @return the custom name if it's not empty, otherwise the default name, not null
+	 */
+	@Nonnull
+	public String getEffectiveAllyName();
 	
 }

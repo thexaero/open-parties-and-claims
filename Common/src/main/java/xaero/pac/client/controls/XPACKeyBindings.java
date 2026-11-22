@@ -33,10 +33,12 @@ public class XPACKeyBindings implements OPACKeyBindingsAPI {
 	
 	private final List<KeyMapping> keyBindings;
 	public final KeyMapping openModMenu;
+	public final KeyMapping openPartyScreen;
 
 	public XPACKeyBindings() {
 		keyBindings = new ArrayList<>();
 		keyBindings.add(openModMenu = new KeyMapping("gui.xaero_pac_key_open_menu", GLFW.GLFW_KEY_APOSTROPHE, "Open Parties and Claims"));
+		keyBindings.add(openPartyScreen = new KeyMapping("gui.xaero_pac_key_open_party_screen", GLFW.GLFW_KEY_G, "Open Parties and Claims"));
 	}
 	
 	public void register() {
