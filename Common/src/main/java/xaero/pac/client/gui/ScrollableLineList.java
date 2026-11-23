@@ -498,6 +498,10 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		return w;
 	}
 
+	public boolean isScrolledToBottom() {
+		return scrolledToBottom;
+	}
+
 	public static final class Builder {
 
 		private XPACScreen screen;
