@@ -69,11 +69,11 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 				200, 20,
 				editBoxName
 		);
+		idTextBox.setMaxLength(maxInputLength);
 		if(existingInput != null)
 			idTextBox.setValue(existingInput);
 		else if(initialInput != null)
 			idTextBox.setValue(initialInput);
-		idTextBox.setMaxLength(maxInputLength);
 		addRenderableWidget(idTextBox);
 		idTextBox.setResponder(this::onIdTextBox);
 		addRenderableWidget(
