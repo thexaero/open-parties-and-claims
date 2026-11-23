@@ -20,7 +20,6 @@ package xaero.pac.client.gui.util;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class GuiConstants {
 

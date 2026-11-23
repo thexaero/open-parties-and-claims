@@ -23,7 +23,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.client.gui.IncludeElementScreen;
 import xaero.pac.client.parties.party.IClientParty;

@@ -324,7 +324,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 						.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept_tooltip")))
 				)
 		);
-		targetPlayer.sendMessage(acceptComponent, byPlayer.getUUID());
+		targetPlayer.sendSystemMessage(acceptComponent);
 		Services.PLATFORM.getEntityAccess().getPersistentData(targetPlayer).putUUID("xaero_OPAC_LastInviteId", getId());
 
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_invite_party_message", callerName, targetNameComponent));
@@ -365,7 +365,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 				serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(kickedPlayer, serverData, false);
 
 				Component acceptComponent = adaptiveLocalizer.getFor(kickedPlayer, "gui.xaero_parties_kick_target_message", getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.RED));
-				kickedPlayer.sendMessage(acceptComponent, contextPlayerId);
+				kickedPlayer.sendSystemMessage(acceptComponent);
 			}
 		}
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false,
@@ -445,7 +445,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, message);
 
 		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(byPlayer, serverData, false);
-		byPlayer.sendMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_leave_caster_message", getDefaultName()), byPlayer.getUUID());
+		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_leave_caster_message", getDefaultName()));
 		return PartyActionResult.SUCCESS;
 	}
 

@@ -22,7 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import xaero.pac.client.gui.util.GuiConstants;
 
 public class ScrollableListCommonLineTypes {

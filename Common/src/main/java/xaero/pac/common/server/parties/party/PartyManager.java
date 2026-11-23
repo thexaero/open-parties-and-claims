@@ -20,8 +20,7 @@ package xaero.pac.common.server.parties.party;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -306,7 +305,7 @@ public final class PartyManager implements IPartyManager<ServerParty>, ObjectMan
 		if(getPartyByOwner(ownerProfile.getId()) != null)
 			return PartyActionResult.PARTY_ALREADY_CREATED;
 		IServerParty<?, ?, ?> party = createPartyForOwner(ownerProfile);
-		byPlayer.sendMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_party_created"), byPlayer.getUUID());
+		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_party_created"));
 		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(byPlayer, serverData, false);
 		return PartyActionResult.SUCCESS;
 	}

@@ -19,7 +19,6 @@
 package xaero.pac.common.server.parties.party;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import xaero.pac.common.parties.party.util.PartyConstants;
 
 import java.util.function.Function;

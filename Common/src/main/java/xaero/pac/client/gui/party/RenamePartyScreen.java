@@ -20,7 +20,6 @@ package xaero.pac.client.gui.party;
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.client.gui.SimpleCreationScreen;
 import xaero.pac.common.packet.parties.ServerboundPartyRenamePacket;
