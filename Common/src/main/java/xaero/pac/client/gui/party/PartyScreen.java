@@ -648,9 +648,10 @@ public class PartyScreen extends XPACScreen {
 
 	public void onChatUpdate(int linesRemoved) {
 		if(linesRemoved > 0) {
-			if(!chatList.isScrolledToBottom())
+			if(!chatList.isScrolledToBottom()) {
 				chatList.setScrollPos(chatList.getScrollPos() - linesRemoved);
-			return;
+				return;
+			}
 		}
 		chatList.refresh();
 	}
