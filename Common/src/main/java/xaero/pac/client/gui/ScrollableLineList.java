@@ -368,6 +368,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	@Override
 	public boolean keyPressed(int code, int scancode, int mods) {
 		if(code == InputConstants.KEY_DOWN || code == InputConstants.KEY_UP){
+			if(lines.isEmpty())
+				return true;
 			int currentFocusedLineIndex = focusedLine == null ? -1 : lines.indexOf(focusedLine);
 			int direction = code == InputConstants.KEY_DOWN ? 1 : -1;
 			int newFocusedLineIndex = currentFocusedLineIndex == -1 ? 0 : currentFocusedLineIndex + direction;
