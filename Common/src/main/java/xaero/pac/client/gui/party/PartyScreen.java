@@ -20,21 +20,24 @@ package xaero.pac.client.gui.party;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import xaero.pac.OpenPartiesAndClaims;
@@ -59,6 +62,7 @@ import xaero.pac.common.parties.party.member.PartyMemberRank;
 import xaero.pac.common.platform.Services;
 import xaero.pac.common.util.FastStringSortedList;
 
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.IntFunction;
@@ -119,7 +123,7 @@ public class PartyScreen extends XPACScreen {
 			.<IPartyMember, IPartyMember>begin()
 			.setInitialDataGetter((pm, m) -> pm)
 			.setNarrationUpdater((pm, n) -> n.add(NarratedElementType.POSITION, pm.getUsername()))
-			.setRenderer((ps, pm, w, h, mx, my, d, selected, canSelectMore, tc) -> {
+			.setRenderer((gg, pm, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(pm == null)
 					return;
 				Component usernameComponent = Component.literal(pm.getUsername());
@@ -138,16 +142,15 @@ public class PartyScreen extends XPACScreen {
 				int playerFaceX = 14;
 				int playerFaceY = h / 2 - 4;
 				int playerFaceShadowColor = 0xFF3e3e3e;
-				GuiComponent.fill(ps, playerFaceX + 1, playerFaceY + 1, playerFaceX + 9, playerFaceY + 9, playerFaceShadowColor);
+				gg.fill(playerFaceX + 1, playerFaceY + 1, playerFaceX + 9, playerFaceY + 9, playerFaceShadowColor);
 				if(isOnline) {
 					Player player = Minecraft.getInstance().level.getPlayerByUUID(pm.getUUID());
 					ResourceLocation playerSkinLocation = playerInfo.getSkinLocation();
-					GuiPlayerIconUtils.renderIcon(ps, playerFaceX, playerFaceY, player, playerSkinLocation);
+					GuiPlayerIconUtils.renderIcon(gg, playerFaceX, playerFaceY, player, playerSkinLocation);
 				} else {
-					RenderSystem.setShaderTexture(0, GuiTextureLocations.MAIN);
-					GuiComponent.blit(ps, playerFaceX, playerFaceY, 0, 7, 8, 8, 256, 256);
+					gg.blit(GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 256, 256);
 				}
-				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, 24, (h - 7) / 2, color);
+				gg.drawString(Minecraft.getInstance().font, componentToRender, 24, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
 					return;
 				if(mx >= playerFaceX && mx < playerFaceX + 8 && my >= playerFaceY && my < playerFaceY + 8)
@@ -156,14 +159,14 @@ public class PartyScreen extends XPACScreen {
 					tc.accept(List.of(Component.literal(pm.getUUID() + "").getVisualOrderText()));
 			})
 			.setWidgetInit((data, w, h, widgets, screen) -> {
-				widgets.add(
-						new TexturedButton(
-								5, (h - 9) / 2, 8, 8,
-								7 * (data.getRank().ordinal() + (data.isOwner() ? 1 : 0)), 0, 7, 7,
-								GuiTextureLocations.MAIN,
-								b -> ((PartyScreen)screen).onMemberSelected(data),
-								buttonTooltip(screen, Component.literal(data.isOwner() ? "OWNER" : data.getRank().name()), 200)
-						));
+				TexturedButton rankButton = new TexturedButton(
+						5, (h - 9) / 2, 8, 8,
+						7 * (data.getRank().ordinal() + (data.isOwner() ? 1 : 0)), 0, 7, 7,
+						GuiTextureLocations.MAIN,
+						b -> ((PartyScreen)screen).onMemberSelected(data)
+				);
+				rankButton.setTooltip(Tooltip.create(Component.literal(data.isOwner() ? "OWNER" : data.getRank().name())));
+				widgets.add(rankButton);
 			})
 			.build();
 
@@ -171,7 +174,7 @@ public class PartyScreen extends XPACScreen {
 			.<IPartyPlayerInfo, IPartyPlayerInfo>begin()
 			.setInitialDataGetter((pi, m) -> pi)
 			.setNarrationUpdater((pi, n) -> n.add(NarratedElementType.POSITION, pi.getUsername()))
-			.setRenderer((ps, pi, w, h, mx, my, d, selected, canSelectMore, tc) -> {
+			.setRenderer((gg, pi, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(pi == null)
 					return;
 				Component usernameComponent = Component.literal(pi.getUsername());
@@ -185,7 +188,7 @@ public class PartyScreen extends XPACScreen {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
+				gg.drawString(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
 					return;
 				tc.accept(List.of(Component.literal(pi.getUUID() + "").getVisualOrderText()));
@@ -196,7 +199,7 @@ public class PartyScreen extends XPACScreen {
 			.<IClientPartyAllyInfo, IClientPartyAllyInfo>begin()
 			.setInitialDataGetter((a, m) -> a)
 			.setNarrationUpdater((a, n) -> n.add(NarratedElementType.POSITION, a.getEffectiveAllyName()))
-			.setRenderer((ps, a, w, h, mx, my, d, selected, canSelectMore, tc) -> {
+			.setRenderer((gg, a, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(a == null)
 					return;
 				int availableWidth = w - 5 - Minecraft.getInstance().font.width("...");
@@ -215,7 +218,7 @@ public class PartyScreen extends XPACScreen {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
+				gg.drawString(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 				if(mx >= 0 && mx < w && my >= 0 && my <= h)
 					tc.accept(List.of(Component.literal(a.getAllyDefaultName()).getVisualOrderText()));
 			})
@@ -250,7 +253,7 @@ public class PartyScreen extends XPACScreen {
 		onlineMemberList = new FastStringSortedList<>(1);
 		viewedTab = lastMembersTab;
 	}
-	
+
 	@Override
 	protected void init() {
 		super.init();
@@ -274,7 +277,6 @@ public class PartyScreen extends XPACScreen {
 					.setLineCountGetter(() -> partyStorage.getChat().getLineCount())
 					.setElementGetter(i -> partyStorage.getChat().get(i))
 					.setElementTypeGetter((i, element) -> ScrollableListCommonLineTypes.LEFT_TEXT)
-					.setFocusedGetter(l -> getFocused() == l)
 					.setAutoSelect(false)
 					.setMaxSelections(0)
 					.setAlwaysRenderScrollbar(true)
@@ -286,8 +288,8 @@ public class PartyScreen extends XPACScreen {
 			chatList.x = chatListX;
 			chatList.y = chatListY;
 			chatList.refresh();
-			chatField.x = chatFieldX;
-			chatField.y = chatFieldY;
+			chatField.setX(chatFieldX);
+			chatField.setY(chatFieldY);
 		}
 		addScrollableLineList(chatList);
 		addRenderableWidget(chatField);
@@ -308,7 +310,6 @@ public class PartyScreen extends XPACScreen {
 					.setW(110)
 					.setBackgroundColor(0x50000000)
 					.setVisibleNumberOfLines(11)
-					.setFocusedGetter(l -> getFocused() == l)
 					.setAutoSelect(true)
 					.setAlwaysRenderScrollbar(true)
 					.setMaxSelections(0);
@@ -328,8 +329,8 @@ public class PartyScreen extends XPACScreen {
 		lastSearchInput = searchField.getValue();
 		ScrollableLineList sideBarList = sideBarLists.get(viewedTab);
 		if(!tabCreationNeeded) {
-			searchField.x = playerListSearchX;
-			searchField.y = playerListSearchY;
+			searchField.setX(playerListSearchX);
+			searchField.setY(playerListSearchY);
 			sideBarList.x = playerListX;
 			sideBarList.y = playerListY;
 			sideBarList.refresh();
@@ -343,11 +344,9 @@ public class PartyScreen extends XPACScreen {
 				continue;
 			int buttonX = playerListX + 60 * (buttonsAdded & 1);
 			int buttonY = buttonsAdded > 1 ? playerListY + sideBarList.getTotalHeight() : playerListSearchY - 21;
-			Button button = new Button(
-					buttonX, buttonY, 60, 20,
-					tab.buttonName,
-					b -> onSideBarTabButton(tab)
-			);
+			Button button = Button.builder(tab.buttonName, b -> onSideBarTabButton(tab))
+					.bounds(buttonX, buttonY, 60, 20)
+					.build();
 			button.active = viewedTab != tab;
 			sideBarTabButtons.put(tab, button);
 			addRenderableWidget(button);
@@ -366,11 +365,11 @@ public class PartyScreen extends XPACScreen {
 				initForParty.getOwner().getUUID().equals(minecraft.player.getUUID()) ?
 				this::onDestroyButton :
 				this::onLeaveButton;
-		Button createLeaveDestroyButton = new Button(
-				createLeaveDestroyX, createLeaveDestroyY, 60, 20,
-				Component.translatable(createLeaveDestroyLabel),
-				createLeaveDestroyAction
-		);
+		Button createLeaveDestroyButton = Button.builder(
+						Component.translatable(createLeaveDestroyLabel), createLeaveDestroyAction
+				)
+				.bounds(createLeaveDestroyX, createLeaveDestroyY, 60, 20)
+				.build();
 		addRenderableWidget(createLeaveDestroyButton);
 
 		partyNameBGX = width / 2 - 210;
@@ -382,15 +381,14 @@ public class PartyScreen extends XPACScreen {
 					getRenameButtonX(), partyNameBGY + 1, 14, 14,
 					8, 7, 8, 8,
 					GuiTextureLocations.MAIN,
-					this::onRenameButton,
-					buttonTooltip(this, Component.translatable("gui.xaero_pac_ui_party_screen_rename_button_tooltip"), 200)
+					this::onRenameButton
 			);
+			renameButton.setTooltip(Tooltip.create(Component.translatable("gui.xaero_pac_ui_party_screen_rename_button_tooltip")));
 			renameButton.active = isRenameButtonActive();
 			addRenderableWidget(renameButton);
 		}
 		updateOnlineLists();
 		partiesEnabled = mainCap.getClientWorldData().serverHasMod() && mainCap.getClientWorldData().serverHasPartiesEnabled();
-		minecraft.keyboardHandler.setSendRepeatsToGui(true);
 	}
 
 	private int getRenameButtonX(){
@@ -517,7 +515,7 @@ public class PartyScreen extends XPACScreen {
 		if(chatField != null)
 			chatField.tick();
 	}
-	
+
 	@Override
 	public boolean keyPressed(int code, int scancode, int mods) {
 		GuiEventListener focused = getFocused();
@@ -541,9 +539,9 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	@Override
-	public void render(PoseStack poseStack, int mouseX, int mouseY, float partial) {
+	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
 		if(renameButton != null) {
-			renameButton.x = getRenameButtonX();
+			renameButton.setX(getRenameButtonX());
 			renameButton.active = isRenameButtonActive();
 		}
 		IClientPartyStorage<?, ?, ?> partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
@@ -552,16 +550,16 @@ public class PartyScreen extends XPACScreen {
 			init(minecraft, width, height);
 		if(viewedTab == SideBarTab.ONLINE && System.currentTimeMillis() - lastOnlineUpdateTime > 1000)
 			updateOnlineLists();
-		renderBackground(poseStack);
+		renderBackground(guiGraphics);
 
 		int partyNameBGH = 16;
 		int partyNameOutlineColor = 0xFFA0A0A0;
 		int partyNameBackgroundColor = 0x50000000;
-		hLine(poseStack, partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
-		hLine(poseStack, partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		vLine(poseStack, partyNameBGX, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		vLine(poseStack, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		fill(poseStack, partyNameBGX + 1, partyNameBGY + 1, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameBackgroundColor);
+		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
+		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.vLine(partyNameBGX, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.vLine(partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.fill(partyNameBGX + 1, partyNameBGY + 1, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameBackgroundColor);
 
 		EditBox currentSearchField = searchFields.get(viewedTab);
 		boolean searchBoxNeedsHint = !currentSearchField.isFocused() && currentSearchField.getValue().isEmpty() && viewedTab.searchHint != null;
@@ -578,7 +576,7 @@ public class PartyScreen extends XPACScreen {
 			chatField.setCursorPosition(0);
 			chatField.setHighlightPos(0);
 		}
-		super.render(poseStack, mouseX, mouseY, partial);
+		super.render(guiGraphics, mouseX, mouseY, partial);
 		if(searchBoxNeedsHint){
 			searchResponderPaused = true;
 			EditBoxUtils.setEditBoxValueChecked(currentSearchField, "", EditBox.DEFAULT_TEXT_COLOR);
@@ -588,29 +586,20 @@ public class PartyScreen extends XPACScreen {
 			EditBoxUtils.setEditBoxValueChecked(chatField, "", EditBox.DEFAULT_TEXT_COLOR);
 
 		if(currentParty != null && partyStorage.getPartyName() != null) {
-			drawCenteredString(
-					poseStack, font, partyStorage.getPartyName(),
+			guiGraphics.drawCenteredString(
+					font, partyStorage.getPartyName(),
 					partyNameBGX + partyNameBGW / 2, partyNameBGY + partyNameBGH / 2 - 4, -1
 			);
 			if(
-					nextTooltip == null &&
 					mouseX >= partyNameBGX && mouseX < partyNameBGX + partyNameBGW &&
 					mouseY >= partyNameBGY && mouseY < partyNameBGY + partyNameBGH
 			)
-				nextTooltip = List.of(Component.literal(currentParty.getDefaultName()).getVisualOrderText());
+				setTooltipForNextRenderPass(List.of(Component.literal(currentParty.getDefaultName()).getVisualOrderText()), DefaultTooltipPositioner.INSTANCE, false);
 		}
 		if(!partiesEnabled)
-			drawCenteredString(poseStack, font, PARTIES_DISABLED, width / 2, height / 2 + 100, 0xFFFF5555);
+			guiGraphics.drawCenteredString(font, PARTIES_DISABLED, width / 2, height / 2 + 100, 0xFFFF5555);
 		else if (OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage().isLoading())
-			drawCenteredString(poseStack, font, MainMenu.PARTY_SYNCING, width / 2, height / 2 + 100, -1);
-	}
-	
-	@Override
-	public void setFocused(GuiEventListener l) {//setFocused
-		GuiEventListener currentFocused = getFocused();
-		if(currentFocused != null && currentFocused != l && currentFocused instanceof EditBox)
-			((EditBox) currentFocused).setFocus(false);
-		super.setFocused(l);
+			guiGraphics.drawCenteredString(font, MainMenu.PARTY_SYNCING, width / 2, height / 2 + 100, -1);
 	}
 
 	@Override

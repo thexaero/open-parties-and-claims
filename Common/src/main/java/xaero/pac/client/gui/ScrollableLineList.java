@@ -19,26 +19,30 @@
 package xaero.pac.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationSupplier;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import xaero.pac.client.core.accessor.IAbstractWidget;
 
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.*;
 
-public class ScrollableLineList extends AbstractContainerEventHandler implements Widget, NarratableEntry {
+public class ScrollableLineList extends AbstractContainerEventHandler implements Renderable, NarratableEntry {
 
 	public static final int SCROLL_BAR_WIDTH = 10;
 	private static final Component USAGE_NARRATION = Component.translatable("gui.xaero_pac_line_list_usage_narration");
@@ -46,7 +50,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	private final Component title;
 	private final IntFunction<Object> elementGetter;
 	private final BiFunction<Integer, Object, ScrollableListLineType<?, ?>> elementTypeGetter;
-	private final Predicate<ScrollableLineList> focusedGetter;
 	private final BiPredicate<Object, ScrollableListLineType<?, ?>> selectableFilter;
 	private final IntSupplier lineCountGetter;
 	private final List<Line<?, ?>> lines;
@@ -75,6 +78,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	private int lastTotalLineCount;
 	private boolean shouldRefreshOnRender;
 	private boolean shouldRecreateLines;
+	private boolean focused;
 
 	private ScrollableLineList(
 			XPACScreen screen,
@@ -84,7 +88,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			int w,
 			IntFunction<Object> elementGetter,
 			BiFunction<Integer, Object, ScrollableListLineType<?, ?>> elementTypeGetter,
-			Predicate<ScrollableLineList> focusedGetter,
 			BiPredicate<Object, ScrollableListLineType<?, ?>> selectableFilter,
 			IntSupplier lineCountGetter,
 			List<Line<?, ?>> lines,
@@ -108,7 +111,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		this.w = w;
 		this.elementGetter = elementGetter;
 		this.elementTypeGetter = elementTypeGetter;
-		this.focusedGetter = focusedGetter;
 		this.selectableFilter = selectableFilter;
 		this.lineCountGetter = lineCountGetter;
 		this.lines = lines;
@@ -166,7 +168,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public void render(PoseStack poseStack, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
 		hovered = isActive() && isMouseOver(mouseX, mouseY);
 		if(!hovered)
 			lineToNarrate = focusedLine;
@@ -188,7 +190,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		int totalLines = lineCountGetter.getAsInt();
 		boolean renderingScrollbar = alwaysRenderScrollbar || totalLines > visibleNumberOfLines;
 		if(backgroundColor != 0)
-			fill(poseStack, x + 1, y + 1, x + w, y + totalHeight - 1, backgroundColor);
+			guiGraphics.fill(x + 1, y + 1, x + w, y + totalHeight - 1, backgroundColor);
 		int effectiveWidth = w;
 		if(renderingScrollbar)
 			effectiveWidth += SCROLL_BAR_WIDTH;
@@ -197,24 +199,23 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			effectiveOutlineColor = -1;
 		if(effectiveOutlineColor != 0){
 			int rightPos = x + effectiveWidth;
-			hLine(poseStack, x, rightPos - 1, y, effectiveOutlineColor);
-			hLine(poseStack, x, rightPos - 1, y + totalHeight - 1, effectiveOutlineColor);
-			vLine(poseStack, x, y, y + totalHeight - 1, effectiveOutlineColor);
-			vLine(poseStack, rightPos - 1, y, y + totalHeight - 1, effectiveOutlineColor);
+			guiGraphics.hLine(x, rightPos - 1, y, effectiveOutlineColor);
+			guiGraphics.hLine(x, rightPos - 1, y + totalHeight - 1, effectiveOutlineColor);
+			guiGraphics.vLine(x, y, y + totalHeight - 1, effectiveOutlineColor);
+			guiGraphics.vLine(rightPos - 1, y, y + totalHeight - 1, effectiveOutlineColor);
 		}
 		for(int i = 0; i < lines.size(); i++){
 			int lineY = y + i * lineHeight;
 			Line<?, ?> line = lines.get(i);
-			line.render(poseStack, x, lineY, mouseX, mouseY, delta);
+			line.render(guiGraphics, x, lineY, mouseX, mouseY, delta);
 		}
 		if(renderingScrollbar){
-			fill(poseStack, x + w, y + 1, x + effectiveWidth - 1, y + totalHeight - 1, backgroundColor);
+			guiGraphics.fill(x + w, y + 1, x + effectiveWidth - 1, y + totalHeight - 1, backgroundColor);
 			boolean scrollSliderHovered = scrollSliderGrabOffset != null || isScrollSliderHovered(mouseX) && isMouseOver(mouseX, mouseY);
 			int scrollSliderTopPos = getScrollSliderTop();
 			int scrollSliderBottomPos = scrollSliderTopPos + getScrollSliderSize();
 			int sliderColor = scrollSliderHovered ? 0xAAFFFFFF : 0x55FFFFFF;
-			fill(
-					poseStack,
+			guiGraphics.fill(
 					x + effectiveWidth - 4,
 					y + 2 + scrollSliderTopPos,
 					x + effectiveWidth - 2,
@@ -275,16 +276,16 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	public void setFocused(@Nullable GuiEventListener line) {
 		focusedLine = (Line<?, ?>) line;
 		lineToNarrate = focusedLine;
+		super.setFocused(line);
 	}
 
-	@Nullable
+	public boolean isFocused() {
+		return focused;
+	}
+
 	@Override
-	public GuiEventListener getFocused() {
-		return focusedLine;
-	}
-
-	protected boolean isFocused() {
-		return focusedGetter.test(this);
+	public void setFocused(boolean focused) {
+		this.focused = focused;
 	}
 
 	@Override
@@ -307,11 +308,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		}
 		if(isFocused())
 			narrationElementOutput.add(NarratedElementType.USAGE, USAGE_NARRATION);
-	}
-
-	@Override
-	public boolean changeFocus(boolean forward) {
-		return !focusedGetter.test(this);
 	}
 
 	private boolean isScrollSliderHovered(double mouseX){
@@ -391,13 +387,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			if(focusedLine != null && lineToFocus != focusedLine)
 				focusedLine.unfocusWidgets();
 			setFocused(lineToFocus);
-			return true;
-		}
-		if(code == InputConstants.KEY_LEFT || code == InputConstants.KEY_RIGHT){
-			if(focusedLine != null){
-				boolean forward = code == InputConstants.KEY_RIGHT;
-				focusedLine.changeFocus(forward);
-			}
 			return true;
 		}
 		boolean result = super.keyPressed(code, scancode, mods);
@@ -501,6 +490,25 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		return scrolledToBottom;
 	}
 
+	@Nullable
+	@Override
+	public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+		if(!isFocused())
+			return ComponentPath.leaf(this);
+		if(event instanceof FocusNavigationEvent.TabNavigation)
+			return null;
+		return super.nextFocusPath(event);
+	}
+
+	@Nullable
+	@Override
+	public ComponentPath getCurrentFocusPath() {
+		ComponentPath subPath = super.getCurrentFocusPath();
+		if(subPath == null && isFocused())
+			return ComponentPath.leaf(this);
+		return subPath;
+	}
+
 	public static final class Builder {
 
 		private XPACScreen screen;
@@ -510,7 +518,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		private int w;
 		private IntFunction<Object> elementGetter;
 		private BiFunction<Integer, Object, ScrollableListLineType<?, ?>> elementTypeGetter;
-		private Predicate<ScrollableLineList> focusedGetter;
 		private BiPredicate<Object, ScrollableListLineType<?, ?>> selectableFilter;
 		private IntSupplier lineCountGetter;
 		private int visibleNumberOfLines;
@@ -534,7 +541,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			setW(0);
 			setElementGetter(null);
 			setElementTypeGetter(null);
-			setFocusedGetter(null);
 			setSelectableFilter((e, t) -> true);
 			setLineCountGetter(null);
 			setVisibleNumberOfLines(10);
@@ -582,11 +588,6 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 
 		public Builder setElementTypeGetter(BiFunction<Integer, Object, ScrollableListLineType<?, ?>> elementTypeGetter) {
 			this.elementTypeGetter = elementTypeGetter;
-			return this;
-		}
-
-		public Builder setFocusedGetter(Predicate<ScrollableLineList> focusedGetter) {
-			this.focusedGetter = focusedGetter;
 			return this;
 		}
 
@@ -651,13 +652,13 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		}
 
 		public ScrollableLineList build(){
-			if(screen == null || title == null || elementGetter == null || elementTypeGetter == null || focusedGetter == null ||
+			if(screen == null || title == null || elementGetter == null || elementTypeGetter == null ||
 					selectableFilter == null || lineCountGetter == null || w == 0)
 				throw new IllegalStateException();
 			return new ScrollableLineList(
 					screen, title, x, y,
 					w, elementGetter, elementTypeGetter,
-					focusedGetter, selectableFilter, lineCountGetter,
+					selectableFilter, lineCountGetter,
 					new ArrayList<>(), new HashMap<>(), outlineColor,
 					backgroundColor, new HashMap<>(),
 					visibleNumberOfLines, lineHeight, autoSelect, maxSelections,
@@ -680,6 +681,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		private final E element;
 		private final D data;
 		private final List<AbstractWidget> widgets;
+		private boolean focused;
+		private List<FormattedCharSequence> nonWidgetTooltip;
 
 		public Line(ScrollableListLineType<E, D> type, E element) {
 			this.type = type;
@@ -689,11 +692,26 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			if(element == null)
 				return;
 			ScrollableLineList.WidgetInit<D> widgetInit = type.getWidgetInit();
-			if(widgetInit != null)
+			if(widgetInit != null) {
 				widgetInit.init(data, w, lineHeight, widgets, screen);
+				for (AbstractWidget widget : widgets) {
+					((IAbstractWidget)widget).setXaero_OPAC_relativeX(widget.getX());
+					((IAbstractWidget)widget).setXaero_OPAC_relativeY(widget.getY());
+				}
+			}
 		}
 
-		public void render(PoseStack poseStack, int x, int y, int mouseX, int mouseY, float delta) {
+		@Override
+		public void setFocused(boolean focused) {
+			this.focused = focused;
+		}
+
+		@Override
+		public boolean isFocused() {
+			return focused;
+		}
+
+		public void render(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, float delta) {
 			int relativeMouseX = mouseX - x;
 			int relativeMouseY = mouseY - y;
 			boolean hovered = isMouseOver(relativeMouseX, mouseY - ScrollableLineList.this.y);
@@ -702,29 +720,36 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				lineToNarrate = this;
 			}
 			boolean selected = selectedElements.containsKey(element);
-			poseStack.pushPose();
-			poseStack.translate(x, y, 0);
+			guiGraphics.pose().pushPose();
+			guiGraphics.pose().translate(x, y, 0);
 			int effectiveRight = w;
 			if(alwaysRenderScrollbar || lineCountGetter.getAsInt() > lines.size())
 				effectiveRight += SCROLL_BAR_WIDTH;
 			if(focusedLine == this){
 				int focusColor = outlineColor;
-				if(isFocused())
+				if(ScrollableLineList.this.isFocused())
 					focusColor = -1;
-				hLine(poseStack, 1, effectiveRight - 2, 0, focusColor);
-				hLine(poseStack, 1, effectiveRight - 2, lineHeight - 1, focusColor);
+				guiGraphics.hLine(1, effectiveRight - 2, 0, focusColor);
+				guiGraphics.hLine(1, effectiveRight - 2, lineHeight - 1, focusColor);
 			}
 			if(hovered || focusedLine == this)
-				fill(poseStack, 1, 1, effectiveRight - 1, lineHeight - 1, 0x11FFFFFF);
+				guiGraphics.fill(1, 1, effectiveRight - 1, lineHeight - 1, 0x11FFFFFF);
 			boolean canSelectMore = maxSelections <= 1 || selectedElements.size() < maxSelections;
+			nonWidgetTooltip = null;
 			type.getRenderer().render(
-					poseStack, data, w, lineHeight, relativeMouseX, relativeMouseY,
+					guiGraphics, data, w, lineHeight, relativeMouseX, relativeMouseY,
 					delta, selected, canSelectMore,
-					tt -> screen.nextTooltip = tt
+					tt -> nonWidgetTooltip = tt
 			);
-			for (AbstractWidget widget : widgets)
-				widget.render(poseStack, relativeMouseX, relativeMouseY, delta);
-			poseStack.popPose();
+			guiGraphics.pose().popPose();
+			for (AbstractWidget widget : widgets) {
+				IAbstractWidget widgetAccessor = (IAbstractWidget) widget;
+				widget.setX(widgetAccessor.getXaero_OPAC_relativeX() + x);
+				widget.setY(widgetAccessor.getXaero_OPAC_relativeY() + y);
+				widget.render(guiGraphics, mouseX, mouseY, delta);
+			}
+			if(nonWidgetTooltip != null)//prioritizing widget tooltips
+				screen.setTooltipForNextRenderPass(nonWidgetTooltip, OPACTooltipPositioner.INSTANCE, false);
 		}
 
 		@Override
@@ -792,16 +817,20 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			return mouseX >= 0 && mouseX < w && mouseY >= lineY && mouseY < lineY + lineHeight;
 		}
 
-		@Override
-		public boolean changeFocus(boolean forward) {
-			if(getFocused() == null && ScrollableLineList.this.getFocused() != this)
-				return true;
-			return super.changeFocus(forward);
+		public void unfocusWidgets(){
+			setFocused(null);
 		}
 
-		public void unfocusWidgets(){
-			while(changeFocus(true)){
-			}
+		@Nullable
+		@Override
+		public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+			if(!isFocused())
+				return ComponentPath.leaf(this);
+			ComponentPath subPath = super.nextFocusPath(event);
+			if(subPath == null && event instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation &&
+					arrowNavigation.direction().getAxis() == ScreenAxis.HORIZONTAL)
+				return ComponentPath.leaf(this);
+			return subPath;
 		}
 
 	}
@@ -809,7 +838,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	public interface LineRenderer<D> {
 
 		void render(
-				PoseStack poseStack,
+				GuiGraphics guiGraphics,
 				D data,
 				int w, int h,
 				int mouseX, int mouseY,

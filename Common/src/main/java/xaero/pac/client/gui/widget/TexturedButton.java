@@ -19,9 +19,11 @@
 package xaero.pac.client.gui.widget;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 
 public class TexturedButton extends Button {
@@ -31,14 +33,9 @@ public class TexturedButton extends Button {
 	protected int textureW;
 	protected int textureH;
 	protected ResourceLocation texture;
-	private Component tooltipText;
 
 	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, ResourceLocation texture, Button.OnPress onPress) {
-		this(x, y, w, h, textureX, textureY, textureW, textureH, texture, onPress, NO_TOOLTIP);
-	}
-
-	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, ResourceLocation texture, Button.OnPress onPress, OnTooltip onTooltip) {
-		super(x, y, w, h, Component.literal(""), onPress, onTooltip);
+		super(x, y, w, h, Component.literal(""), onPress, DEFAULT_NARRATION);
 		this.textureX = textureX;
 		this.textureY = textureY;
 		this.textureW = textureW;
@@ -47,18 +44,9 @@ public class TexturedButton extends Button {
 	}
 	
 	@Override
-	public Component getMessage() {
-		if(tooltipText != null)
-			return tooltipText;
-		return super.getMessage();
-	}
-	
-	@Override
-	public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float delta) {
-		onTooltip.narrateTooltip(tt -> tooltipText = tt);
-		RenderSystem.setShaderTexture(0, texture);
-		int iconX = x + width / 2 - textureW / 2;
-		int iconY = y + height / 2 - textureH / 2;
+	public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+		int iconX = getX() + width / 2 - textureW / 2;
+		int iconY = getY() + height / 2 - textureH / 2;
 		if(active) {
 			if(isHovered) {
 				iconY -= 1;
@@ -68,11 +56,13 @@ public class TexturedButton extends Button {
 		} else
 			RenderSystem.setShaderColor(0.25f, 0.25f, 0.25f, 1f);
 		if(isFocused())
-			fill(matrixStack, iconX, iconY, iconX + textureW, iconY + textureH, 0x55FFFFFF);
-		blit(matrixStack, iconX, iconY, textureX, textureY, textureW, textureH);
+			guiGraphics.fill(iconX, iconY, iconX + textureW, iconY + textureH, 0x55FFFFFF);
+		guiGraphics.blit(texture, iconX, iconY, textureX, textureY, textureW, textureH);
 		RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-		if (this.isHoveredOrFocused())
-			this.renderToolTip(matrixStack, mouseX, mouseY);
+	}
+
+	@Override
+	public void updateWidgetNarration(NarrationElementOutput output) {
 	}
 
 }

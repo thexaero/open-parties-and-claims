@@ -19,7 +19,6 @@
 package xaero.pac.client.gui;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.network.chat.Component;
 import xaero.pac.client.gui.util.GuiConstants;
@@ -30,7 +29,7 @@ public class ScrollableListCommonLineTypes {
 			.<Component, Component>begin()
 			.setInitialDataGetter((c, m) -> c)
 			.setNarrationUpdater((c, n) -> n.add(NarratedElementType.POSITION, c))
-			.setRenderer((ps, c, w, h, mx, my, d, selected, canSelectMore, tc) -> {
+			.setRenderer((gg, c, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(c == null)
 					return;
 				Component componentToRender = c;
@@ -43,7 +42,7 @@ public class ScrollableListCommonLineTypes {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
+				gg.drawString(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 			})
 			.build();
 
@@ -51,7 +50,7 @@ public class ScrollableListCommonLineTypes {
 			.<Component, Component>begin()
 			.setInitialDataGetter((c, m) -> c)
 			.setNarrationUpdater((c, n) -> n.add(NarratedElementType.POSITION, c))
-			.setRenderer((ps, c, w, h, mx, my, d, selected, canSelectMore, tc) -> {
+			.setRenderer((gg, c, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(c == null)
 					return;
 				Component componentToRender = c;
@@ -64,7 +63,7 @@ public class ScrollableListCommonLineTypes {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				GuiComponent.drawCenteredString(ps, Minecraft.getInstance().font, componentToRender, w / 2, (h - 7) / 2, color);
+				gg.drawCenteredString(Minecraft.getInstance().font, componentToRender, w / 2, (h - 7) / 2, color);
 			})
 			.build();
 
@@ -72,7 +71,7 @@ public class ScrollableListCommonLineTypes {
 			.<Component, Component>begin()
 			.setInitialDataGetter((c, m) -> c)
 			.setNarrationUpdater((c, n) -> n.add(NarratedElementType.POSITION, c))
-			.setRenderer((ps, c, w, h, mx, my, d, selected, canSelectMore, tc) -> {
+			.setRenderer((gg, c, w, h, mx, my, d, selected, canSelectMore, tc) -> {
 				if(c == null)
 					return;
 				Component componentToRender = c;
@@ -85,7 +84,7 @@ public class ScrollableListCommonLineTypes {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				GuiComponent.drawString(ps, Minecraft.getInstance().font, componentToRender, w - 5 - Minecraft.getInstance().font.width(componentToRender), (h - 7) / 2, color);
+				gg.drawString(Minecraft.getInstance().font, componentToRender, w - 5 - Minecraft.getInstance().font.width(componentToRender), (h - 7) / 2, color);
 			})
 			.build();
 
@@ -93,8 +92,8 @@ public class ScrollableListCommonLineTypes {
 			.<ScrollableListActionOption, ScrollableListActionOption>begin()
 			.setInitialDataGetter((o, m) -> o)
 			.setNarrationUpdater((o, n) -> n.add(NarratedElementType.POSITION, o.getLabel()))
-			.setRenderer((ps, o, w, h, mx, my, d, selected, canSelectMore, tc) ->
-				LEFT_TEXT.getRenderer().render(ps, o.getLabel(), w, h, mx, my, d, selected, canSelectMore, tc)
+			.setRenderer((gg, o, w, h, mx, my, d, selected, canSelectMore, tc) ->
+				LEFT_TEXT.getRenderer().render(gg, o.getLabel(), w, h, mx, my, d, selected, canSelectMore, tc)
 			)
 			.build();
 
