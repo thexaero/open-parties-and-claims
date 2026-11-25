@@ -175,7 +175,7 @@ public final class ServerPlayerClaimInfoManager extends PlayerClaimInfoManager<S
 		else if(partyBonusConfig instanceof ForgeConfigSpec.DoubleValue partyBonusConfigDouble)
 			partyBonusConfigValue = partyBonusConfigDouble.get();
 		double result = memberCount * partyBonusConfigValue;
-		if(memberCount > 0) {
+		if(memberCount >= ServerConfig.CONFIG.memberCountForPartyOwnerBonus.get() - 1) {
 			double partyOwnerBonusConfigValue = 0;
 			if(partyOwnerBonusConfig instanceof ForgeConfigSpec.IntValue partyOwnerBonusConfigInt)
 				partyOwnerBonusConfigValue = partyOwnerBonusConfigInt.get();

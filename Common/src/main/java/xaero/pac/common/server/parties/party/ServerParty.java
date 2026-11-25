@@ -18,17 +18,38 @@
 
 package xaero.pac.common.server.parties.party;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.*;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
+import xaero.pac.common.claims.player.IPlayerChunkClaim;
+import xaero.pac.common.claims.player.IPlayerClaimPosList;
+import xaero.pac.common.claims.player.IPlayerDimensionClaims;
+import xaero.pac.common.parties.party.IPartyPlayerInfo;
 import xaero.pac.common.parties.party.Party;
+import xaero.pac.common.parties.party.ally.IPartyAlly;
 import xaero.pac.common.parties.party.ally.PartyAlly;
+import xaero.pac.common.parties.party.member.IPartyMember;
 import xaero.pac.common.parties.party.member.PartyInvite;
 import xaero.pac.common.parties.party.member.PartyMember;
 import xaero.pac.common.parties.party.member.PartyMemberRank;
+import xaero.pac.common.parties.party.util.PartyUtils;
+import xaero.pac.common.platform.Services;
+import xaero.pac.common.server.IServerData;
+import xaero.pac.common.server.ServerData;
+import xaero.pac.common.server.claims.IServerClaimsManager;
+import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
+import xaero.pac.common.server.claims.IServerRegionClaims;
+import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.expiration.ObjectManagerIOExpirableObject;
 import xaero.pac.common.server.info.ServerInfo;
+import xaero.pac.common.server.parties.command.PartyCommandRegister;
 import xaero.pac.common.server.player.config.IPlayerConfig;
+import xaero.pac.common.server.player.config.api.v2.IPlayerConfigAPI;
 import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
+import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.util.linked.ILinkedChainNode;
 import xaero.pac.common.util.linked.LinkedChain;
 
@@ -263,6 +284,246 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		String usernameLowercase = username.toLowerCase();
 		allyByUsername.put(usernameLowercase, getAlly(allyId));
 		usernameByAlly.put(allyId, usernameLowercase);
+	}
+
+	@Override
+	public PartyActionResult tryInvitePlayer(ServerPlayer byPlayer, UUID contextPlayerId, UUID targetPlayerId) {
+		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
+		if(contextPlayerInfo.getRank().ordinal() < PartyMemberRank.MODERATOR.ordinal())
+			return PartyActionResult.CANT_INVITE;
+		if(getMemberInfo(targetPlayerId) != null)
+			return PartyActionResult.INVITING_ALREADY_YOUR_PARTY;
+		if(managedBy.getPartyByMember(targetPlayerId) != null)
+			return PartyActionResult.INVITING_ALREADY_A_PARTY;
+		else if(getInviteCount() >= ServerConfig.CONFIG.maxPartyInvites.get())
+			return PartyActionResult.INVITE_LIMIT;
+		if(getMemberCount() >= ServerConfig.CONFIG.maxPartyMembers.get())
+			return PartyActionResult.MEMBER_LIMIT;
+
+		MinecraftServer server = byPlayer.getServer();
+		ServerPlayer targetPlayer = server.getPlayerList().getPlayer(targetPlayerId);
+		if(targetPlayer == null)
+			return PartyActionResult.INVITE_NOT_ONLINE;
+
+		String targetName = targetPlayer.getGameProfile().getName();
+		invitePlayer(targetPlayerId, targetName);
+
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
+				serverData = ServerData.from(server);
+		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component targetNameComponent = Component.literal(targetName).withStyle(ChatFormatting.YELLOW);
+
+		Component acceptComponent = adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message", callerName, getDefaultName());
+		acceptComponent.getSiblings().add(Component.literal(" "));
+		acceptComponent.getSiblings().add(
+				adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept")
+				.withStyle(s -> s.withColor(ChatFormatting.GREEN)
+						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + PartyCommandRegister.COMMAND_PREFIX + " join " + getId()))
+						.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept_tooltip")))
+				)
+		);
+		targetPlayer.sendSystemMessage(acceptComponent);
+		Services.PLATFORM.getEntityAccess().getPersistentData(targetPlayer).putUUID("xaero_OPAC_LastInviteId", getId());
+
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_invite_party_message", callerName, targetNameComponent));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryKickPlayer(ServerPlayer byPlayer, UUID contextPlayerId, String targetUsername){
+		IPartyPlayerInfo targetPlayerInfo = getMemberInfo(targetUsername);
+		if(targetPlayerInfo == null)
+			targetPlayerInfo = getInvite(targetUsername);
+		if(targetPlayerInfo == null)
+			return PartyActionResult.KICKING_NOT_MEMBER;
+		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
+		if(contextPlayerInfo.getRank().ordinal() < PartyMemberRank.MODERATOR.ordinal())
+			return PartyActionResult.CANT_KICK;
+		boolean targetIsMember = targetPlayerInfo instanceof IPartyMember;
+		boolean contextIsOwner = getOwner() == contextPlayerInfo;
+
+		if(targetIsMember) {
+			IPartyMember targetMember = (IPartyMember) targetPlayerInfo;
+			if(targetMember == getOwner())
+				return PartyActionResult.KICKING_OWNER;
+			if(!contextIsOwner && targetMember.getRank().ordinal() > contextPlayerInfo.getRank().ordinal())
+				return PartyActionResult.KICKING_HIGHER_RANK;
+		}
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
+				serverData = ServerData.from(server);
+		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+		UUID targetPlayerId = targetPlayerInfo.getUUID();
+		uninvitePlayer(targetPlayerId);
+		if(targetIsMember) {
+			removeMember(targetPlayerId);
+
+			ServerPlayer kickedPlayer = server.getPlayerList().getPlayer(targetPlayerId);
+			if(kickedPlayer != null) {
+				serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(kickedPlayer, serverData, false);
+
+				Component acceptComponent = adaptiveLocalizer.getFor(kickedPlayer, "gui.xaero_parties_kick_target_message", getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.RED));
+				kickedPlayer.sendSystemMessage(acceptComponent);
+			}
+		}
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false,
+				PartyUtils.getKickMessage(byPlayer, targetPlayerInfo.getUsername()));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryRankPlayer(ServerPlayer byPlayer, UUID contextPlayerId, String targetUsername, PartyMemberRank rank) {
+		PartyMember targetMember = getMemberInfo(targetUsername);
+		if(targetMember == null)
+			return PartyActionResult.RANKING_NOT_MEMBER;
+		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
+		boolean contextIsOwner = getOwner() == contextPlayerInfo;
+
+		if(!contextIsOwner && targetMember.getRank().ordinal() >= contextPlayerInfo.getRank().ordinal() || targetMember == getOwner())
+			return PartyActionResult.RANKING_TARGET_HIGHEREQ;
+
+		if(!contextIsOwner && rank.ordinal() >= contextPlayerInfo.getRank().ordinal())
+			return PartyActionResult.RANKING_RANK_HIGHEREQ;
+
+		setRankTyped(targetMember, rank);
+
+		UUID targetPlayerId = targetMember.getUUID();
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
+				serverData = ServerData.from(server);
+		ServerPlayer rankedPlayer = server.getPlayerList().getPlayer(targetPlayerId);
+		if(rankedPlayer != null)
+			serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(rankedPlayer, serverData, false);
+
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component targetName = Component.literal(targetMember.getUsername()).withStyle(ChatFormatting.YELLOW);
+
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_rank_party_message", callerName, targetName, Component.literal(rank.toString()).withStyle(s -> s.withColor(rank.getColor()))));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult trySendPartyMessage(ServerPlayer byPlayer, UUID contextPlayerId, String message) {
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
+				serverData = ServerData.from(server);
+		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
+		Component rankComponent = Component.literal((getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
+		Component nameComponent = Component.literal("<" + byPlayer.getGameProfile().getName() + "> ");
+		Component contentComponent = Component.literal(message).withStyle(s -> s.withColor(ChatFormatting.GRAY));
+		Component messageComponent = Component.literal("");
+		messageComponent.getSiblings().add(rankComponent);
+		messageComponent.getSiblings().add(nameComponent);
+		messageComponent.getSiblings().add(contentComponent);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, messageComponent);
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryLeave(ServerPlayer byPlayer, UUID contextPlayerId, String contextPlayerName){
+		IPartyMember memberToRemove = getMemberInfo(contextPlayerId);
+		if(memberToRemove == null)
+			return PartyActionResult.KICKING_NOT_MEMBER;
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
+				ServerData.from(server);
+		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
+		boolean contextIsOwner = getOwner() == contextPlayerInfo;
+		if(contextIsOwner)
+			return PartyActionResult.LEAVING_OWN_PARTY;
+		removeMember(memberToRemove.getUUID());
+
+		UUID byPlayerId = byPlayer.getUUID();
+		Component message;
+		if(byPlayerId.equals(contextPlayerId))
+			message = Component.translatable("gui.xaero_parties_leave_party_message", Component.literal(memberToRemove.getUsername()).withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
+		else
+			message = PartyUtils.getKickMessage(byPlayer, contextPlayerName);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, message);
+
+		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(byPlayer, serverData, false);
+		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_leave_caster_message", getDefaultName()));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryAddAlly(ServerPlayer byPlayer, UUID contextPlayerId, UUID allyId) {
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
+				ServerData.from(server);
+		ServerParty targetPlayerParty = allyId == null ? null : managedBy.getPartyById(allyId);
+		if(targetPlayerParty == this)
+			return PartyActionResult.ALLY_TARGET_IN_YOUR_PARTY;
+		if(targetPlayerParty == null)
+			return PartyActionResult.ALLY_TARGET_NOT_IN_PARTY;
+		if(isAlly(targetPlayerParty.getId()))
+			return PartyActionResult.ALREADY_ALLY;
+		if(getAllyCount() >= ServerConfig.CONFIG.maxPartyAllies.get())
+			return PartyActionResult.ALLY_LIMIT;
+		addAllyParty(targetPlayerParty.getId());
+
+		new PartyOnActionUpdater().update(byPlayer, serverData, targetPlayerParty, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_ally_player_target_party_info", Component.literal(getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)), targetPlayerParty.getDefaultName()));
+
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component targetPartyName = Component.literal(targetPlayerParty.getDefaultName()).withStyle(ChatFormatting.YELLOW);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_ally_caster_party_info", callerName, targetPartyName));
+
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryRemoveAlly(ServerPlayer byPlayer, UUID contextPlayerId, UUID allyId) {
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
+				ServerData.from(server);
+		ServerParty targetPlayerParty = allyId == null ? null : managedBy.getPartyById(allyId);
+
+		if(targetPlayerParty == null)
+			return PartyActionResult.UNALLY_NOT_FOUND;
+
+		removeAllyParty(targetPlayerParty.getId());
+
+		Component targetName = Component.literal(targetPlayerParty.getDefaultName()).withStyle(ChatFormatting.YELLOW);
+
+		new PartyOnActionUpdater().update(byPlayer, serverData, targetPlayerParty, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_unally_target_party_message", Component.literal(getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.DARK_GREEN)), targetName));
+
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_unally_caster_party_message", callerName, targetName));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryRename(ServerPlayer byPlayer, UUID contextPlayerId, String name) {
+		IPartyMember contextMember = getMemberInfo(contextPlayerId);
+		if(contextMember == null || contextMember.getRank().ordinal() < PartyMemberRank.ADMIN.ordinal())
+			return PartyActionResult.RENAME_NOT_ADMIN;
+		IPlayerConfig partyOwnerConfig = managedBy.getPlayerConfigs().getLoadedConfig(owner.getUUID());
+		IPlayerConfigAPI.SetResult setResult = partyOwnerConfig.tryToSet(PlayerConfigOptions.PARTY_NAME, name);
+		if(setResult == IPlayerConfigAPI.SetResult.DEFAULTED)
+			return PartyActionResult.RENAME_DEFAULTED;
+		if(setResult != IPlayerConfigAPI.SetResult.SUCCESS)
+			return PartyActionResult.RENAME_INVALID;
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
+				ServerData.from(server);
+		Component callerName = Component.literal(byPlayer.getGameProfile().getName()).withStyle(ChatFormatting.DARK_GREEN);
+		Component nameComponent = Component.literal(name).withStyle(ChatFormatting.YELLOW);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_rename_success", callerName, nameComponent));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Nonnull
+	@Override
+	public String getEffectiveName() {
+		IPlayerConfig partyOwnerConfig = managedBy.getPlayerConfigs().getLoadedConfig(owner.getUUID());
+		String configuredAllyName = partyOwnerConfig.getEffective(PlayerConfigOptions.PARTY_NAME);
+		if(!configuredAllyName.isEmpty())
+			return configuredAllyName;
+		return getDefaultName();
 	}
 
 	@Nonnull

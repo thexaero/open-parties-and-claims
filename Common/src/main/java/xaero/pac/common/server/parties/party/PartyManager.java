@@ -19,15 +19,25 @@
 package xaero.pac.common.server.parties.party;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import xaero.pac.common.claims.player.IPlayerChunkClaim;
+import xaero.pac.common.claims.player.IPlayerClaimPosList;
+import xaero.pac.common.claims.player.IPlayerDimensionClaims;
 import xaero.pac.common.parties.party.IPartyPlayerInfo;
 import xaero.pac.common.parties.party.ally.IPartyAlly;
 import xaero.pac.common.parties.party.member.IPartyMember;
 import xaero.pac.common.parties.party.member.PartyMember;
 import xaero.pac.common.parties.party.member.PartyMemberRank;
+import xaero.pac.common.server.IServerData;
 import xaero.pac.common.server.ServerData;
+import xaero.pac.common.server.claims.IServerClaimsManager;
+import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
+import xaero.pac.common.server.claims.IServerRegionClaims;
+import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.expiration.ObjectManagerIOExpirableObjectManager;
 import xaero.pac.common.server.io.ObjectManagerIO;
@@ -39,6 +49,7 @@ import xaero.pac.common.server.parties.party.sync.PartySynchronizer;
 import xaero.pac.common.server.parties.party.task.PartyRemovalSpreadoutTask;
 import xaero.pac.common.server.parties.system.impl.DefaultPlayerPartySystem;
 import xaero.pac.common.server.player.config.IPlayerConfigManager;
+import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.player.party.ServerPlayerPartyOnlineCounterUpdater;
 import xaero.pac.common.server.task.ServerSpreadoutQueuedTaskHandler;
 import xaero.pac.common.util.linked.LinkedChain;
@@ -281,6 +292,40 @@ public final class PartyManager implements IPartyManager<ServerParty>, ObjectMan
 		partiesByOwner.put(newOwner.getUUID(), party);
 		if (loaded)
 			playerPartyOnlineCounterUpdater.onDefaultPartyOwnerChange(this, party, oldOwner.getUUID(), newOwner.getUUID());
+	}
+
+	@Override
+	public PartyActionResult tryCreate(ServerPlayer byPlayer, GameProfile ownerProfile) {
+		if(!ServerConfig.CONFIG.partiesEnabled.get())
+			return PartyActionResult.DISABLED;
+		MinecraftServer server = byPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
+				ServerData.from(server);
+		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+		if(getPartyByOwner(ownerProfile.getId()) != null)
+			return PartyActionResult.PARTY_ALREADY_CREATED;
+		IServerParty<?, ?, ?> party = createPartyForOwner(ownerProfile);
+		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_party_created"));
+		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(byPlayer, serverData, false);
+		return PartyActionResult.SUCCESS;
+	}
+
+	public PartyActionResult tryDestroy(ServerPlayer serverPlayer, UUID contextPlayerId, ServerParty party) {
+		if(!ServerConfig.CONFIG.partiesEnabled.get())
+			return PartyActionResult.DISABLED;
+		if(!party.getOwner().getUUID().equals(contextPlayerId))
+			return PartyActionResult.DESTROYING_NOT_OWNER;
+		removeTypedParty(party);
+		MinecraftServer server = serverPlayer.getServer();
+		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
+				ServerData.from(server);
+		new PartyOnActionUpdater().update(serverPlayer, serverData, party, serverData.getPlayerConfigManager(), mi -> true, Component.translatable("gui.xaero_parties_party_destroy_members_info", Component.literal(serverPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.YELLOW))));
+		return PartyActionResult.SUCCESS;
+	}
+
+	@Override
+	public PartyActionResult tryDestroy(ServerPlayer serverPlayer, UUID contextPlayerId, IServerParty<?, ?, ?> party) {
+		return tryDestroy(serverPlayer, contextPlayerId, (ServerParty)party);
 	}
 
 	@Override

@@ -22,6 +22,7 @@ import com.google.common.collect.Lists;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.client.player.config.PlayerConfigClientStorage;
 import xaero.pac.common.claims.util.ClaimsConstants;
+import xaero.pac.common.parties.party.util.PartyConstants;
 import xaero.pac.common.player.config.PlayerConfigConstants;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.player.config.*;
@@ -482,7 +483,7 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "parties.name")
 				.setDefaultValue("")
 				.setValueValidator(s -> s.matches("^(\\p{L}|[0-9 _'\"!?,\\-&%*\\(\\):])*$"))
-				.setMaxLength(100)
+				.setMaxLength(PartyConstants.MAX_PARTY_NAME_LENGTH)
 				.setComment("When not empty, used in some places as the name for the parties that you create.")
 				.setCategory(PlayerConfigOptionCategory.GENERAL_PARTY)
 				.setOverridable(false)
@@ -618,8 +619,7 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.fullAccess")
 				.setDefaultValue(PlayerConfigConstants.PARTY_EXCEPTION_ID)
 				.setComment(
-						"The chosen group gets full access to the chunks claimed with this config.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+						"The chosen group gets full access to the chunks claimed with this config."
 				)
 				.setCategory(PlayerConfigOptionCategory.GENERAL_CLAIMS)
 				.build(allOptions);
@@ -629,8 +629,7 @@ public class PlayerConfigOptions {
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for players in " +
 								"the group breaking or otherwise interacting with blocks. Block placing is usually " +
-								"additionally controlled by the item use protection.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"additionally controlled by the item use protection."
 				)
 				.setCategory(PlayerConfigOptionCategory.BLOCK_PROTECTION)
 				.build(allOptions);
@@ -638,14 +637,14 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.blocksByMobs")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for mobs " +
-								"breaking/placing blocks (e.g. endermen) if the mob is owned by any player in the group. " +
-								"Chunks directly next to the protected chunks are also partially protected when " +
-								"protection is based on the mob griefing rule check. Protection should work for vanilla mob " +
+						"When option Every is chosen, claimed chunk protection makes an exception for any mob " +
+								"breaking/placing blocks (e.g. endermen). " +
+								"Chunks directly next to the protected chunks are also partially protected " +
+								"for certain mechanics. Protection should work for all vanilla mob " +
 								"behavior. Modded mob behavior is likely not to be protected. Feel free to set the " +
 								"vanilla game rule for mob griefing for extra safety. Keep in mind that creeper " +
-								"explosions are also affected by the explosion-related options.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"explosions are also affected by the explosion-related options." +
+								PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.BLOCK_PROTECTION)
 				.build(allOptions);
@@ -653,12 +652,12 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.blocksByOther")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for non-living " +
-								"entities breaking/placing blocks if the entity is owned by any player in the group." +
+						"When option Every is chosen, claimed chunk protection makes an exception for any non-living " +
+								"entity breaking/placing blocks. " +
 								"Protection should work for vanilla entity behavior, unless another mod breaks it. " +
 								"Modded entity behavior is likely not to be protected. Keep in mind that explosions " +
-								"use separate explosion-related options.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"use separate explosion-related options." +
+								PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_OTHER
 				)
 				.setCategory(PlayerConfigOptionCategory.BLOCK_PROTECTION)
 				.build(allOptions);
@@ -685,8 +684,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for frost walking " +
-						"by players in the group or entities owned by any player in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP
+						"by players in the group or entities owned by any player in the group."
 				)
 				.setCategory(PlayerConfigOptionCategory.BLOCK_PROTECTION)
 				.build(allOptions);
@@ -714,8 +712,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for buttons being " +
-							"pressed by projectiles owned by the players in the group.\n" +
-						PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+							"pressed by projectiles owned by the players in the group."
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -725,8 +722,7 @@ public class PlayerConfigOptions {
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for target blocks " +
 								"(the vanilla block called that) being hit by projectiles owned by the players in " +
-								"the group.\n" +
-						PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"the group."
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -735,8 +731,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for pressure plates " +
-								"being pressed by players in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"being pressed by players in the group."
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -744,9 +739,9 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.platesByMobs")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for pressure plates " +
-								"being pressed by mobs owned by players in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for pressure plates " +
+								"being pressed by any mob."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -754,9 +749,9 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.platesByOther")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for pressure plates " +
-								"being pressed by non-living entities owned by players in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for pressure plates " +
+								"being pressed by any non-living entity."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_OTHER
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -765,8 +760,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for tripwires being " +
-								"triggered by players in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"triggered by players in the group."
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -774,9 +768,9 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.tripwireByMobs")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for tripwires being " +
-								"triggered by mobs owned by players in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for tripwires being " +
+								"triggered by any mob."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -784,9 +778,9 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.tripwireByOther")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for tripwires being " +
-								"triggered by non-living entities owned by players in the group.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for tripwires being " +
+								"triggered by any non-living entity."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_OTHER
 				)
 				.setCategory(PlayerConfigOptionCategory.TRIGGER_BLOCKS)
 				.build(allOptions);
@@ -795,8 +789,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for players " +
-								"in the group interacting with friendly (+ server configured) entities.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"in the group interacting with protected entities."
 				)
 				.setCategory(PlayerConfigOptionCategory.ENTITY_PROTECTION)
 				.build(allOptions);
@@ -804,11 +797,11 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.entitiesByMobs")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for mobs owned " +
-								"by any player in the group interacting with friendly (+ server configured) entities. " +
-								"Chunks directly next to the protected chunks are also partially protected when " +
-								"protection is based on the mob griefing rule check.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for any mob " +
+								"interacting with protected entities. " +
+								"Chunks directly next to the protected chunks are also partially protected from certain " +
+								"interactions."
+								+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.ENTITY_PROTECTION)
 				.build(allOptions);
@@ -816,10 +809,9 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.entitiesByOther")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for non-living " +
-								"entities (e.g. arrows, falling anvils, activated TNT) owned by any player in the " +
-								"group interacting with friendly (+ server configured) entities.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for any non-living " +
+								"entity (e.g. arrows, falling anvils, activated TNT) interacting with protected entities."
+								+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_OTHER
 				)
 				.setCategory(PlayerConfigOptionCategory.ENTITY_PROTECTION)
 				.build(allOptions);
@@ -833,8 +825,8 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.entitiesByExplosions")
 				.setDefaultValue(false)
 				.setComment(
-						"When enabled, claimed chunk protection makes an exception for friendly " +
-						"(+ server configured) entities in the chunks being affected by explosions. Explosions " +
+						"When enabled, claimed chunk protection makes an exception for protected " +
+						"entities in the chunks being affected by explosions. Explosions " +
 						"directly activated by the chunk owner are unprotected by default."
 				)
 				.setCategory(PlayerConfigOptionCategory.ENTITY_PROTECTION)
@@ -843,8 +835,8 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.entitiesByFire")
 				.setDefaultValue(false)
 				.setComment(
-						"When enabled, claimed chunk protection makes an exception for friendly " +
-								"(+ server configured) entities in the chunks being hurt by fire."
+						"When enabled, claimed chunk protection makes an exception for protected " +
+								"entities in the chunks being hurt by fire."
 				)
 				.setCategory(PlayerConfigOptionCategory.ENTITY_PROTECTION)
 				.build(allOptions);
@@ -862,7 +854,7 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.playersByPlayers")
 				.setDefaultValue(true)
 				.setComment("When enabled, claimed chunk protection makes an exception for players interacting with players, including combat. " +
-						"Non-combat interaction can be allowed through an entity exception group (option Interact (Players) by default).")
+						"Just non-combat interaction can be allowed through an entity exception group (option Interact (Players) by default).")
 				.setCategory(PlayerConfigOptionCategory.ENTITY_PROTECTION)
 				.build(allOptions);
 		CLAIM_EXCEPTION_PLAYERS_BY_MOBS = PlayerConfigOptionSpec.FinalBuilder.begin(PlayerConfigOptionValueTypes.BOOLEAN)
@@ -889,8 +881,7 @@ public class PlayerConfigOptions {
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for lightning " +
 								"directly caused by players (e.g. with the trident) affecting blocks and entities. " +
-								"Chunks directly next to the protected chunks are also partially protected.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"Chunks directly next to the protected chunks are also partially protected."
 				)
 				.setCategory(PlayerConfigOptionCategory.MIXED_PROTECTION)
 				.build(allOptions);
@@ -899,8 +890,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for " +
-								"chorus fruit teleportation.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP
+								"chorus fruit teleportation."
 				)
 				.setCategory(PlayerConfigOptionCategory.MOVEMENT)
 				.build(allOptions);
@@ -909,8 +899,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for nether portal " +
-								"usage by players. \n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"usage by players."
 				)
 				.setCategory(PlayerConfigOptionCategory.MOVEMENT)
 				.build(allOptions);
@@ -918,11 +907,11 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.netherPortalsMobs")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for nether portal " +
-								"usage by mobs. Even after the exception is turned on, a recently stopped entity is " +
+						"When option Every is chosen, claimed chunk protection makes an exception for nether portal " +
+								"usage by any mob. Even after the exception is turned on, a recently stopped entity is " +
 								"still on a short cooldown. You must let it finish without constantly retrying to " +
-								"push it through the portal, which restarts the cooldown.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"push it through the portal, which restarts the cooldown."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.MOVEMENT)
 				.build(allOptions);
@@ -930,11 +919,11 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.netherPortalsOther")
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for nether portal " +
-								"usage by non-living entities. Even after the exception is turned on, a recently " +
+						"When option Every is chosen, claimed chunk protection makes an exception for nether portal " +
+								"usage by any non-living entity. Even after the exception is turned on, a recently " +
 								"stopped entity is still on a short cooldown. You must let it finish without " +
-								"constantly retrying to push it through the portal, which restarts the cooldown.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"constantly retrying to push it through the portal, which restarts the cooldown."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_OTHER
 				)
 				.setCategory(PlayerConfigOptionCategory.MOVEMENT)
 				.build(allOptions);
@@ -943,12 +932,11 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.NO_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for right-click " +
-								"held item use. On Fabric, allowed item use means being able to place blocks on " +
+								"held item use. Allowed item use means also being able to place blocks on " +
 								"blocks that you can interact with, e.g. exception blocks, even if block protection " +
 								"is enabled! Right-click item use can also break blocks, if that is the item's " +
 								"right-click mechanic. Some item use in a chunk might also be prevented by neighbor " +
-								"item use protection in neighbor chunks.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"item use protection in neighbor chunks."
 				)
 				.setCategory(PlayerConfigOptionCategory.PROTECTION_FROM_ITEMS)
 				.build(allOptions);
@@ -970,8 +958,7 @@ public class PlayerConfigOptions {
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for " +
 								"item tossing by players in the group.\nDying can be used to circumvent " +
-								"the protection, so it is recommended to enable keepInventory or use a gravestone mod.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"the protection, so it is recommended to enable keepInventory or use a gravestone mod."
 				)
 				.setCategory(PlayerConfigOptionCategory.MIXED_PROTECTION)
 				.build(allOptions);
@@ -979,12 +966,12 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.itemTossMobs")
 				.setDefaultValue(PlayerConfigConstants.EVERYONE_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for " +
-								"item tossing by mobs owned by any player in the group. Some modded mob tossing isn't " +
+						"When option Every is chosen, claimed chunk protection makes an exception for " +
+								"item tossing by any mob. Some modded mob tossing isn't " +
 								"protected to begin with. It requires the tossing mob to be set as the item's thrower." +
 								"\nModded mobs are pretty likely to do it themselves or have it done by this mod. " +
-								"Otherwise, the toss won't be prevented.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"Otherwise, the toss won't be prevented."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.MIXED_PROTECTION)
 				.build(allOptions);
@@ -992,11 +979,11 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.itemTossOther")
 				.setDefaultValue(PlayerConfigConstants.EVERYONE_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for " +
-								"item tossing by non-living entities owned by any player in the group. " +
-								"The protection requires the tossing mob to be set as the item's thrower. " +
-								"Some modded entities might not be protected from to begin with.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+						"When option Every is chosen, claimed chunk protection makes an exception for " +
+								"item tossing by any non-living entity. " +
+								"The protection requires the tossing entity to be set as the item's thrower. " +
+								"Some modded entities might not be protected from to begin with."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_OTHER
 				)
 				.setCategory(PlayerConfigOptionCategory.MIXED_PROTECTION)
 				.build(allOptions);
@@ -1012,8 +999,7 @@ public class PlayerConfigOptions {
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for loot being " +
 								"dropped when mobs are killed by players in the group. Any non-living entity spawned " +
-								"on a mob's death is considered loot.\n"
-								+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"on a mob's death is considered loot."
 				)
 				.setCategory(PlayerConfigOptionCategory.MIXED_PROTECTION)
 				.build(allOptions);
@@ -1024,8 +1010,7 @@ public class PlayerConfigOptions {
 						"When a player group is chosen, claimed chunk protection includes protection for items and " +
 								"experience that have been dropped on a player death, if the player is in the group, " +
 								"even if the standard item pickup is allowed. The protected items are only accessible to " +
-								"the player that dropped them and the entity/player that killed the player.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"the player that dropped them and the entity/player that killed the player."
 				)
 				.setCategory(PlayerConfigOptionCategory.PICKUP_PROTECTION)
 				.build(allOptions);
@@ -1034,8 +1019,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.EVERYONE_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for " +
-								"players picking up items they don't own.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"players picking up items they don't own."
 				)
 				.setCategory(PlayerConfigOptionCategory.PICKUP_PROTECTION)
 				.build(allOptions);
@@ -1043,11 +1027,11 @@ public class PlayerConfigOptions {
 				.setId(PlayerConfig.PLAYER_CONFIG_ROOT_DOT + "claims.protection.exceptions.itemPickupMobs")
 				.setDefaultValue(PlayerConfigConstants.EVERYONE_EXCEPTION_ID)
 				.setComment(
-						"When a player group is chosen, claimed chunk protection makes an exception for " +
-								"mobs picking up items they don't own. " +
+						"When option Every is chosen, claimed chunk protection makes an exception for " +
+								"any mob picking up items it doesn't own. " +
 								"Protection might not work for some mobs. Chunks directly next to the protected chunks are " +
-								"also partially protected when protection is based on the mob griefing rule check.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED
+								"also partially protected for certain mobs."
+						+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_MOBS
 				)
 				.setCategory(PlayerConfigOptionCategory.PICKUP_PROTECTION)
 				.build(allOptions);
@@ -1062,8 +1046,7 @@ public class PlayerConfigOptions {
 				.setDefaultValue(PlayerConfigConstants.EVERYONE_EXCEPTION_ID)
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for players picking " +
-								"up experience orbs they don't own.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+								"up experience orbs they don't own."
 				)
 				.setCategory(PlayerConfigOptionCategory.PICKUP_PROTECTION)
 				.build(allOptions);
@@ -1109,8 +1092,7 @@ public class PlayerConfigOptions {
 				.setComment(
 						"When a player group is chosen, claimed chunk protection makes an exception for projectiles " +
 								"owned by any player in the group spawning hostile mobs when they land (e.g. endermites). " +
-								"Protection might not work with projectiles from mods that don't implement this mod's API.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PROJECTILE
+								"Protection might not work with projectiles from mods that don't implement this mod's API."
 				)
 				.setCategory(PlayerConfigOptionCategory.SPAWN_PROTECTION)
 				.build(allOptions);
@@ -1121,8 +1103,7 @@ public class PlayerConfigOptions {
 						"When a player group is chosen, claimed chunk protection makes an exception for projectiles " +
 								"owned by any player in the group spawning non-hostile mobs when they land " +
 								"(e.g. chicken). Protection might not work with projectiles from mods that don't " +
-								"implement this mod's API.\n"
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PROJECTILE
+								"implement this mod's API."
 				)
 				.setCategory(PlayerConfigOptionCategory.SPAWN_PROTECTION)
 				.build(allOptions);
@@ -1134,9 +1115,7 @@ public class PlayerConfigOptions {
 						"""
 						When a player group is chosen, every player in the group can reclaim the chunk(s)
 						that use this (sub-)config as their own. This is mainly meant for land plots you want other
-						players to be able to take from you.
-						"""
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+						players to be able to take from you."""
 				)
 				.setCategory(PlayerConfigOptionCategory.GENERAL_CLAIMS)
 				.build(allOptions);
@@ -1149,9 +1128,7 @@ public class PlayerConfigOptions {
 						If touching claims aren't allowed by default on the server, you can claim next to claims owned
 						by the players in the chosen group if they can also claim next to yours.
 						Chunks next to claims can be partially protected against item use, mob griefing and more, so you can
-						accidentally prevent yourself from doing certain things in your own claim.
-						"""
-						+ PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS
+						accidentally prevent yourself from doing certain things in your own claim."""
 				)
 				.setCategory(PlayerConfigOptionCategory.GENERAL_CLAIMS)
 				.build(allOptions);
