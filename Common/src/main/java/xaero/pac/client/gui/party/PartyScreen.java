@@ -485,7 +485,7 @@ public class PartyScreen extends XPACScreen {
 			String text = editBox.getValue();
 			if(!text.isEmpty()) {
 //				OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyMessagePacket(text));
-				minecraft.player.commandSigned(CHAT_MESSAGE_COMMAND_PREFIX + text, null);
+				minecraft.getConnection().sendCommand(CHAT_MESSAGE_COMMAND_PREFIX + text);
 				editBox.setValue("");
 				editBox.setCursorPosition(0);
 				editBox.setHighlightPos(0);

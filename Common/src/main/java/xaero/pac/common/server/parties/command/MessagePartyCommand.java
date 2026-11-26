@@ -25,6 +25,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -50,7 +51,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 public class MessagePartyCommand {
-	
+
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandRequirementProvider commandRequirementProvider) {
 		Predicate<CommandSourceStack> requirement = commandRequirementProvider.getMemberRequirement((party, mi) -> true);
 		Command<CommandSourceStack> action = context -> {
@@ -65,9 +66,9 @@ public class MessagePartyCommand {
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 			IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 
-			MessageArgument.ChatMessage inputMessage = MessageArgument.getChatMessage(context, "message");
+			PlayerChatMessage inputMessage = context.getSource().getSigningContext().getArgument("message");
 
-			PartyActionResult result = playerParty.trySendPartyMessage(player, contextPlayerId, inputMessage.signedArgument());
+			PartyActionResult result = playerParty.trySendPartyMessage(player, contextPlayerId, inputMessage);
 			if(!result.isSuccess()){
 				Component failureMessage = result.getMessage(null);
 				if(failureMessage != null)

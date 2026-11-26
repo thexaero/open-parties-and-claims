@@ -20,6 +20,7 @@ package xaero.pac.common.server.parties.party;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -85,7 +86,7 @@ public class PartyOnActionUpdater {
 		if(ServerConfig.CONFIG.partyChatLogging.get()) {
 			String logMessage = partyNameComponent.getString();
 			if(playerChatMessage != null)
-				logMessage += playerChatMessage.signedContent().plain();
+				logMessage += playerChatMessage.signedContent();
 			else
 				logMessage += serverMessageContent.getString();
 			OpenPartiesAndClaims.LOGGER.info(logMessage);
@@ -134,10 +135,10 @@ public class PartyOnActionUpdater {
 			serverMessageWithPartyName.getSiblings().add(adaptedServerMessage);
 			memberPlayer.sendSystemMessage(serverMessageWithPartyName);
 		} else {
-			Registry<ChatType> chatTypeRegistry = commandCaller.level.registryAccess().registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
+			Registry<ChatType> chatTypeRegistry = commandCaller.level().registryAccess().registryOrThrow(Registries.CHAT_TYPE);
 			ChatType chatType = chatTypeRegistry.get(ChatType.TEAM_MSG_COMMAND_INCOMING);
 			memberPlayer.sendChatMessage(
-					OutgoingPlayerChatMessage.create(playerChatMessage),
+					OutgoingChatMessage.create(playerChatMessage),
 					commandCaller.shouldFilterMessageTo(memberPlayer),
 					new ChatType.Bound(chatType, messageSenderName, partyNameComponent)
 			);
@@ -153,7 +154,7 @@ public class PartyOnActionUpdater {
 			memberServerMessage.getSiblings().add(Component.literal("<"));
 			memberServerMessage.getSiblings().add(messageSenderName);
 			memberServerMessage.getSiblings().add(Component.literal("> "));
-			memberServerMessage.getSiblings().add(playerChatMessage.signedContent().decorated());
+			memberServerMessage.getSiblings().add(playerChatMessage.decoratedContent());
 		} else
 			memberServerMessage.getSiblings().add(adaptedServerMessage);
 		serverData.getPartyManager().getPartySynchronizer().sendPartyChatMessage(memberPlayer, memberServerMessage);
