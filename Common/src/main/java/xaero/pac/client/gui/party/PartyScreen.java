@@ -18,7 +18,6 @@
 
 package xaero.pac.client.gui.party;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -48,7 +47,6 @@ import xaero.pac.client.gui.util.EditBoxUtils;
 import xaero.pac.client.gui.util.GuiConstants;
 import xaero.pac.client.gui.util.GuiPlayerIconUtils;
 import xaero.pac.client.gui.util.GuiTextureLocations;
-import xaero.pac.client.gui.widget.FixedEditBox;
 import xaero.pac.client.gui.widget.TexturedButton;
 import xaero.pac.client.parties.party.IClientParty;
 import xaero.pac.client.parties.party.IClientPartyAllyInfo;
@@ -146,7 +144,7 @@ public class PartyScreen extends XPACScreen {
 				gg.fill(playerFaceX + 1, playerFaceY + 1, playerFaceX + 9, playerFaceY + 9, playerFaceShadowColor);
 				if(isOnline) {
 					Player player = Minecraft.getInstance().level.getPlayerByUUID(pm.getUUID());
-					ResourceLocation playerSkinLocation = playerInfo.getSkinLocation();
+					ResourceLocation playerSkinLocation = playerInfo.getSkin().texture();
 					GuiPlayerIconUtils.renderIcon(gg, playerFaceX, playerFaceY, player, playerSkinLocation);
 				} else {
 					gg.blit(GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 256, 256);
@@ -283,7 +281,7 @@ public class PartyScreen extends XPACScreen {
 					.setAlwaysRenderScrollbar(true)
 					.setScrolledToBottom(true)
 					.build();
-			chatField = new FixedEditBox(font, chatFieldX, chatFieldY, 297, 14, Component.translatable("gui.xaero_pac_ui_party_screen_chat_field_narration"));
+			chatField = new EditBox(font, chatFieldX, chatFieldY, 297, 14, Component.translatable("gui.xaero_pac_ui_party_screen_chat_field_narration"));
 			chatField.setMaxLength(256 - CHAT_MESSAGE_COMMAND_PREFIX.length());
 		} else {
 			chatList.x = chatListX;
@@ -317,7 +315,7 @@ public class PartyScreen extends XPACScreen {
 			for (SideBarTab tab : SideBarTab.values()) {
 				ScrollableLineList sideBarList = tab.listCreator.apply(this, sideBarListBuilder);
 				sideBarLists.put(tab, sideBarList);
-				EditBox searchField = new FixedEditBox(font, playerListSearchX, playerListSearchY, 118, 14, tab.searchNarration);
+				EditBox searchField = new EditBox(font, playerListSearchX, playerListSearchY, 118, 14, tab.searchNarration);
 				if(tab.searchResolver == null) {
 					searchField.setEditable(false);
 					searchField.active = false;

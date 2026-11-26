@@ -22,7 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.FormattedText.StyledContentConsumer;
-import net.minecraft.network.chat.contents.LiteralContents;
+import net.minecraft.network.chat.contents.PlainTextContents;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -181,7 +181,7 @@ public class TextSplitter {
 				stringBuilder.append(" ");
 			if(multiword != null) {
 				for (Component component : multiword) {
-					String text = ((LiteralContents)component.getContents()).text();
+					String text = ((PlainTextContents)component.getContents()).text();
 					Style style = component.getStyle();
 					confirmWordPart(text, style);
 				}

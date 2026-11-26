@@ -346,8 +346,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-		if(super.mouseScrolled(mouseX - x, mouseY - y, amount))
+	public boolean mouseScrolled(double mouseX, double mouseY, double hAmount, double amount) {
+		if(super.mouseScrolled(mouseX - x, mouseY - y, hAmount, amount))
 			return true;
 		int intAmount = (int)amount;
 		if(intAmount == 0)
@@ -807,10 +807,10 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		}
 
 		@Override
-		public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+		public boolean mouseScrolled(double mouseX, double mouseY, double hAmount, double amount) {
 			int lineY = visibleIndex * lineHeight;
 			double relativeMouseY = mouseY - lineY;
-			return super.mouseScrolled(mouseX, relativeMouseY, amount);
+			return super.mouseScrolled(mouseX, relativeMouseY, hAmount, amount);
 		}
 
 		@Override
