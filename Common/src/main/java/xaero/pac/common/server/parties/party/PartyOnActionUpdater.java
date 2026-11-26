@@ -19,8 +19,8 @@
 package xaero.pac.common.server.parties.party;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.core.Registry;
+import net.minecraft.network.chat.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.OpenPartiesAndClaims;
@@ -38,27 +38,56 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 public class PartyOnActionUpdater {
-	
+
 	public <M extends IPartyMember, I extends IPartyPlayerInfo, A extends IPartyAlly> void update(
 			ServerPlayer commandCaller,
 			IServerData<?,?> serverData,
 			IServerParty<M, I, A> party,
 			IPlayerConfigManager configs,
 			Predicate<IPartyMember> shouldUpdateCommandsForMember,
-			Component massMessageContent
+			Component serverMessageContent
+	) {
+		update(commandCaller, serverData, party, configs, shouldUpdateCommandsForMember, null, serverMessageContent, null);
+	}
+
+	public <M extends IPartyMember, I extends IPartyPlayerInfo, A extends IPartyAlly> void update(
+			ServerPlayer commandCaller,
+			IServerData<?,?> serverData,
+			IServerParty<M, I, A> party,
+			IPlayerConfigManager configs,
+			Predicate<IPartyMember> shouldUpdateCommandsForMember,
+			Component messageSenderName,
+			PlayerChatMessage playerChatMessage
+	) {
+		update(commandCaller, serverData, party, configs, shouldUpdateCommandsForMember, messageSenderName, null, playerChatMessage);
+	}
+	
+	private <M extends IPartyMember, I extends IPartyPlayerInfo, A extends IPartyAlly> void update(
+			ServerPlayer commandCaller,
+			IServerData<?,?> serverData,
+			IServerParty<M, I, A> party,
+			IPlayerConfigManager configs,
+			Predicate<IPartyMember> shouldUpdateCommandsForMember,
+			Component messageSenderName,
+			Component serverMessageContent,
+			PlayerChatMessage playerChatMessage
 	) {
 		String partyName = party.getDefaultName();
 		String partyCustomName = configs.getLoadedConfig(party.getOwner().getUUID()).getEffective(PlayerConfigOptions.PARTY_NAME);
 		if(!partyCustomName.isEmpty())
 			partyName = partyCustomName;
-		Component partyNameComponent = Component.literal("[" + partyName + "] ").withStyle(s ->
+		Component partyNameComponent = Component.literal("[" + partyName + "]").withStyle(s ->
 				s.withColor(ChatFormatting.GOLD).withHoverEvent(
 						new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(party.getDefaultName()))
 				)
 		);
 
 		if(ServerConfig.CONFIG.partyChatLogging.get()) {
-			String logMessage = partyNameComponent.getString() + massMessageContent.getString();
+			String logMessage = partyNameComponent.getString();
+			if(playerChatMessage != null)
+				logMessage += playerChatMessage.signedContent().plain();
+			else
+				logMessage += serverMessageContent.getString();
 			OpenPartiesAndClaims.LOGGER.info(logMessage);
 		}
 		MinecraftServer server = serverData.getServer();
@@ -73,39 +102,61 @@ public class PartyOnActionUpdater {
 				if(shouldUpdateCommandsForMember.test(effectiveMemberInfo))
 					serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(player, serverData, false);
 				sendMessage(
-						partyNameComponent, massMessageContent, player, adaptiveLocalizer, serverData, commandCaller,
+						messageSenderName, partyNameComponent, serverMessageContent, playerChatMessage, player, adaptiveLocalizer, serverData, commandCaller,
 						actualMemberInfo != null
 				);
 				continue;
 			}
 			if(playerData.isPartiesAdminMode())
 				sendMessage(
-						partyNameComponent, massMessageContent, player, adaptiveLocalizer, serverData, commandCaller,
+						messageSenderName, partyNameComponent, serverMessageContent, playerChatMessage, player, adaptiveLocalizer, serverData, commandCaller,
 						false
 				);
 		}
 	}
 
 	private <M extends IPartyMember> void sendMessage(
+			Component messageSenderName,
 			Component partyNameComponent,
-			Component massMessageContent,
+			Component serverMessageContent,
+			PlayerChatMessage playerChatMessage,
 			ServerPlayer memberPlayer,
 			AdaptiveLocalizer adaptiveLocalizer,
 			IServerData<?,?> serverData,
 			ServerPlayer commandCaller,
 			boolean packet
 	) {
-		Component messageWithoutPartyName = adaptiveLocalizer.getFor(memberPlayer, massMessageContent);
-		Component memberMessage = Component.literal("");//can't reuse because onlineMember.sendMessage might not encode the message immediately, which can cause a race condition
-		memberMessage.getSiblings().add(partyNameComponent);
-		memberMessage.getSiblings().add(messageWithoutPartyName);
-		memberPlayer.sendSystemMessage(memberMessage);
+		Component adaptedServerMessage = serverMessageContent == null ? null : adaptiveLocalizer.getFor(memberPlayer, serverMessageContent);
+		if(playerChatMessage == null) {
+			Component serverMessageWithPartyName = Component.literal("");//can't reuse because onlineMember.sendMessage might not encode the message immediately, which can cause a race condition
+			serverMessageWithPartyName.getSiblings().add(partyNameComponent);
+			serverMessageWithPartyName.getSiblings().add(Component.literal(" "));
+			serverMessageWithPartyName.getSiblings().add(adaptedServerMessage);
+			memberPlayer.sendSystemMessage(serverMessageWithPartyName);
+		} else {
+			Registry<ChatType> chatTypeRegistry = commandCaller.level.registryAccess().registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
+			ChatType chatType = chatTypeRegistry.get(ChatType.TEAM_MSG_COMMAND_INCOMING);
+			memberPlayer.sendChatMessage(
+					OutgoingPlayerChatMessage.create(playerChatMessage),
+					commandCaller.shouldFilterMessageTo(memberPlayer),
+					new ChatType.Bound(chatType, messageSenderName, partyNameComponent)
+			);
+		}
 		if(!packet)
 			return;
 		//party screen chat doesn't consider admin mode
 		ServerPlayerData memberPlayerData = (ServerPlayerData) ServerPlayerData.from(memberPlayer);
-		if(memberPlayerData.hasMod())
-			serverData.getPartyManager().getPartySynchronizer().sendPartyChatMessage(memberPlayer, messageWithoutPartyName);
+		if(!memberPlayerData.hasMod())
+			return;
+		Component memberServerMessage = Component.literal("");//can't reuse because onlineMember.sendMessage might not encode the message immediately, which can cause a race condition
+		if(playerChatMessage != null) {
+			memberServerMessage.getSiblings().add(Component.literal("<"));
+			memberServerMessage.getSiblings().add(messageSenderName);
+			memberServerMessage.getSiblings().add(Component.literal("> "));
+			memberServerMessage.getSiblings().add(playerChatMessage.signedContent().decorated());
+		} else
+			memberServerMessage.getSiblings().add(adaptedServerMessage);
+		serverData.getPartyManager().getPartySynchronizer().sendPartyChatMessage(memberPlayer, memberServerMessage);
 	}
 
 }

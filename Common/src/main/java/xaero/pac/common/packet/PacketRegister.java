@@ -215,12 +215,12 @@ public class PacketRegister {
 				partyKickCodec, partyKickCodec, new ServerboundPartyKickPacket.ServerHandler(), null
 		);
 
-		ServerboundPartyMessagePacket.Codec serverPartyChatMessageCodec = new ServerboundPartyMessagePacket.Codec();
-		packetHandler.register(54, ServerboundPartyMessagePacket.class,
-				serverPartyChatMessageCodec, serverPartyChatMessageCodec,
-				new ServerboundPartyMessagePacket.ServerHandler(),
-				null
-		);
+//		ServerboundPartyMessagePacket.Codec serverPartyChatMessageCodec = new ServerboundPartyMessagePacket.Codec();
+//		packetHandler.register(54, ServerboundPartyMessagePacket.class,
+//				serverPartyChatMessageCodec, serverPartyChatMessageCodec,
+//				new ServerboundPartyMessagePacket.ServerHandler(),
+//				null
+//		);
 
 		ServerboundPartyRankPacket.Codec partyRankCodec = new ServerboundPartyRankPacket.Codec();
 		packetHandler.register(55, ServerboundPartyRankPacket.class,

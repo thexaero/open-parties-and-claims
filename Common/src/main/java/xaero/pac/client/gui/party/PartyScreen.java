@@ -34,7 +34,9 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import xaero.pac.OpenPartiesAndClaims;
@@ -65,6 +67,7 @@ import java.util.function.IntFunction;
 
 public class PartyScreen extends XPACScreen {
 
+	public static final String CHAT_MESSAGE_COMMAND_PREFIX = "opm ";
 	public static final int CHAT_WIDTH = 299 - ScrollableLineList.SCROLL_BAR_WIDTH;
 	private static Component STAFF_LABEL = Component.translatable("gui.xaero_pac_ui_party_screen_staff_label")
 			.withStyle(ChatFormatting.GRAY);
@@ -281,7 +284,7 @@ public class PartyScreen extends XPACScreen {
 					.setScrolledToBottom(true)
 					.build();
 			chatField = new FixedEditBox(font, chatFieldX, chatFieldY, 297, 14, Component.translatable("gui.xaero_pac_ui_party_screen_chat_field_narration"));
-			chatField.setMaxLength(256);
+			chatField.setMaxLength(256 - CHAT_MESSAGE_COMMAND_PREFIX.length());
 		} else {
 			chatList.x = chatListX;
 			chatList.y = chatListY;
@@ -485,7 +488,8 @@ public class PartyScreen extends XPACScreen {
 		if(editBox == chatField){
 			String text = editBox.getValue();
 			if(!text.isEmpty()) {
-				OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyMessagePacket(text));
+//				OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyMessagePacket(text));
+				minecraft.player.commandSigned(CHAT_MESSAGE_COMMAND_PREFIX + text, null);
 				editBox.setValue("");
 				editBox.setCursorPosition(0);
 				editBox.setHighlightPos(0);
