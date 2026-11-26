@@ -411,11 +411,12 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 				serverData = ServerData.from(server);
 		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
 		Component rankComponent = new TextComponent((getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
-		Component nameComponent = new TextComponent("<" + byPlayer.getGameProfile().getName() + "> ");
-		Component contentComponent = new TextComponent(message).withStyle(s -> s.withColor(ChatFormatting.GRAY));
-		Component messageComponent = new TextComponent("");
+		Component nameComponent = new TextComponent(byPlayer.getGameProfile().getName());
+		Component contentComponent = new TextComponent(message);
+		Component messageComponent = new TextComponent("<");
 		messageComponent.getSiblings().add(rankComponent);
 		messageComponent.getSiblings().add(nameComponent);
+		messageComponent.getSiblings().add(new TextComponent("> "));
 		messageComponent.getSiblings().add(contentComponent);
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, messageComponent);
 		return PartyActionResult.SUCCESS;
