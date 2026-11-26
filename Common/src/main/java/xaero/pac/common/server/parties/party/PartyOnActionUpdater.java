@@ -84,7 +84,7 @@ public class PartyOnActionUpdater {
 		);
 
 		if(ServerConfig.CONFIG.partyChatLogging.get()) {
-			String logMessage = partyNameComponent.getString();
+			String logMessage = partyNameComponent.getString() + " ";
 			if(playerChatMessage != null)
 				logMessage += playerChatMessage.signedContent();
 			else
