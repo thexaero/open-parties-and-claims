@@ -35,6 +35,10 @@ public interface IParty<M extends IPartyMember, I extends IPartyPlayerInfo, A ex
 	@Nullable
 	public M getMemberInfo(@Nonnull UUID memberUUID);
 
+	@Nullable
+	@Override
+	I getInvite(@Nonnull UUID playerId);
+
 	@Nonnull
 	@Override
 	M getOwner();

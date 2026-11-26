@@ -6,6 +6,7 @@
     "refmap": "${mod_id}.refmap.json",
     "compatibilityLevel": "JAVA_17",
     "mixins": [
+        "MixinAbstractWidget",
         "MixinBasePressurePlateBlock",
         "MixinBehaviorUtils",
         "MixinBlockAttachedEntity",
@@ -40,7 +41,8 @@
     "client": [
         "MixinClientLevel",
         "MixinClientPacketListener",
-        "MixinIntegratedServer"
+        "MixinIntegratedServer",
+        "MixinStringSplitter"
     ],
     "server": [
 

@@ -16,29 +16,30 @@
  * If not, see <https://www.gnu.org/licenses/>.
  */
 
-package xaero.pac.client.gui.group;
+package xaero.pac.client.gui;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.apache.commons.lang3.tuple.Pair;
 import org.lwjgl.glfw.GLFW;
 import xaero.pac.OpenPartiesAndClaims;
-import xaero.pac.client.gui.XPACScreen;
-import xaero.pac.client.gui.widget.dropdown.DropDownWidget;
-import xaero.pac.client.gui.widget.dropdown.IDropDownWidgetCallback;
-import xaero.pac.client.player.config.PlayerConfigClientStorage;
-import xaero.pac.common.player.config.group.custom.CustomPlayerConfigGroupData;
 
 import java.util.function.Consumer;
 
-public abstract class IncludeElementScreen extends XPACScreen implements IDropDownWidgetCallback {
+public abstract class IncludeElementScreen<O> extends XPACScreen {
 
-	protected final PlayerConfigClientStorage configData;
-	protected final CustomPlayerConfigGroupData groupData;
-	private final Consumer<String> listener;
-	private final String[] options;
+	public static final ScrollableListLineType<Pair<String, String>, Component> INCLUSION_OPTION_LINE_TYPE = ScrollableListLineType.Builder
+			.<Pair<String, String>, Component>begin()
+			.setInitialDataGetter((c, m) -> Component.literal(c.getRight()))
+			.setNarrationUpdater(ScrollableListCommonLineTypes.CENTERED_TEXT.getNarrationUpdater())
+			.setRenderer(ScrollableListCommonLineTypes.CENTERED_TEXT.getRenderer())
+			.build();
+
+	private final Consumer<O> listener;
+	private final O[] options;
 	private final String[] optionNames;
 	private final Component selectionMenuNarration;
 	private final Component selectionMenuHint;
@@ -47,20 +48,21 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 	private final Component manualInputNarration;
 	private final Component manualInputHint;
 	private final int manualInputMaxLength;
+	private final int maxSelections;
 	private EditBox manualInputBox;
-	private DropDownWidget selectionMenu;
+	private ScrollableLineList selectionMenu;
 	private Button confirmButton;
 	private boolean needsButtonUpdate;
+	private int selectionMenuX;
 	private int selectionMenuY;
+	private int manualInputX;
 
 	protected IncludeElementScreen(
 			Screen escape,
 			Screen parent,
 			Component title,
-			PlayerConfigClientStorage configData,
-			CustomPlayerConfigGroupData groupData,
-			Consumer<String> listener,
-			String[] options,
+			Consumer<O> listener,
+			O[] options,
 			String[] optionNames,
 			Component selectionMenuNarration,
 			Component selectionMenuHint,
@@ -68,11 +70,10 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 			boolean allowManualInput,
 			Component manualInputNarration,
 			Component manualInputHint,
-			int manualInputMaxLength
+			int manualInputMaxLength,
+			int maxSelections
 	) {
 		super(escape, parent, title);
-		this.configData = configData;
-		this.groupData = groupData;
 		this.listener = listener;
 		this.options = options;
 		this.optionNames = optionNames;
@@ -83,16 +84,18 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 		this.manualInputNarration = manualInputNarration;
 		this.manualInputHint = manualInputHint;
 		this.manualInputMaxLength = manualInputMaxLength;
+		this.maxSelections = maxSelections;
 	}
 
 	@Override
 	protected void init() {
 		super.init();
-		Integer existingInput = selectionMenu == null ? null : selectionMenu.getSelected();
-		selectionMenuY = height / 7 + 65;
+		selectionMenuX = width / 2 - 75;
+		selectionMenuY = height / 7 + 25;
 		if(allowManualInput){
+			manualInputX = width / 2 + (options.length > 0 ? 5 : -75);
 			String existingManualInput = manualInputBox == null ? null : manualInputBox.getValue();
-			manualInputBox = new EditBox(font, width / 2 - 99, height / 7 + 65, 200, 20, manualInputNarration);
+			manualInputBox = new EditBox(font, manualInputX, height / 7 + 60, 150, 20, manualInputNarration);
 			manualInputBox.setMaxLength(manualInputMaxLength);
 			addRenderableWidget(manualInputBox);
 			if(existingManualInput != null)
@@ -101,20 +104,30 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 			setFocused(manualInputBox);
 			manualInputBox.setFocused(true);
 			manualInputBox.setEditable(false);//so that space doesn't get typed when you enter the screen using it
-			selectionMenuY -= 40;
+			selectionMenuX -= 80;
 		}
 		if(options.length > 0) {
-			selectionMenu = DropDownWidget.Builder.begin()
-					.setX(width / 2 - 100)
-					.setY(selectionMenuY)
-					.setW(200)
-					.setContainer(this)
-					.setCallback(this)
-					.setOptions(optionNames)
-					.setNarrationTitle(selectionMenuNarration)
-					.setSelected(existingInput == null ? 0 : existingInput)
-					.build();
-			addRenderableWidget(selectionMenu);
+			if (selectionMenu == null) {
+				selectionMenu = ScrollableLineList.Builder.begin()
+						.setScreen(this)
+						.setTitle(selectionMenuNarration)
+						.setX(selectionMenuX)
+						.setY(selectionMenuY)
+						.setW(150)
+						.setBackgroundColor(0x50000000)
+						.setVisibleNumberOfLines(6)
+						.setLineCountGetter(() -> options.length)
+						.setElementGetter(i -> Pair.of(options[i], optionNames[i]))
+						.setElementTypeGetter((i, element) -> INCLUSION_OPTION_LINE_TYPE)
+						.setAutoSelect(true)
+						.setMaxSelections(maxSelections)
+						.setChangeCallback(this::onMenuChange)
+						.build();
+			} else {
+				selectionMenu.x = selectionMenuX;
+				selectionMenu.y = selectionMenuY;
+			}
+			addScrollableLineList(selectionMenu);
 		}
 		addRenderableWidget(
 				confirmButton = Button.builder(
@@ -141,31 +154,44 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 	private void onConfirm(Button button) {
 		if(!confirmButtonIsActive())
 			return;
-		String input = getInput();
-		includeInData(input);
-		syncInclusion(input);
-		if(listener != null)
-			listener.accept(input);
+		onConfirmInput(getValueForManualInput(getManualInput()));
+		if (selectionMenu != null) {
+			selectionMenu.copySelectedElements().forEach(o -> {
+				@SuppressWarnings("unchecked")
+				Pair<O, String> selectedOption = (Pair<O, String>) o;
+				onConfirmInput(selectedOption.getLeft());
+			});
+		}
 		goBack();
 	}
 
-	private void syncInclusion(String input){
+	private void onConfirmInput(O input) {
+		if(input == null)
+			return;
+		if(!onInclusion(input))
+			return;
+		syncInclusion(input);
+		if(listener != null)
+			listener.accept(input);
+	}
+
+	private void syncInclusion(O input){
 		OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(createPacket(input));
 	}
 
-	private String getInput(){
-		if(manualInputBox != null)
-			return manualInputBox.getValue();
-		if(selectionMenu == null)
+	private String getManualInput(){
+		if(manualInputBox == null)
 			return null;
-		return options[selectionMenu.getSelected()];
+		return manualInputBox.getValue();
 	}
 
 	private boolean confirmButtonIsActive(){
-		String input = getInput();
-		if(input == null || input.isEmpty())
-			return false;
-		return inputIsValid(input) && !alreadyIncluded(input);
+		String manualInput = getManualInput();
+		if(manualInput == null || manualInput.isEmpty())
+			return selectionMenu != null && selectionMenu.hasSomethingSelected();
+		if(stringInputIsValid(manualInput) && !isAlreadyIncluded(getValueForManualInput(manualInput)))
+			return selectionMenu == null || selectionMenu.getSelectionCount() < maxSelections;
+		return false;
 	}
 
 	@Override
@@ -193,21 +219,13 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 		if(selectionMenu == null)
 			guiGraphics.drawCenteredString(font, allIncludedErrorMessage, width / 2, selectionMenuY, -1);
 		else
-			guiGraphics.drawCenteredString(font, selectionMenuHint, width / 2, selectionMenuY - 15, -1);
+			guiGraphics.drawCenteredString(font, selectionMenuHint, selectionMenuX + 75, selectionMenuY - 15, -1);
 		if(allowManualInput)
-			guiGraphics.drawCenteredString(font, manualInputHint, width / 2, height / 7 + 50, -1);
+			guiGraphics.drawCenteredString(font, manualInputHint, manualInputX + 75, height / 7 + 45, -1);
 	}
 
-	@Override
-	public boolean onSelected(DropDownWidget menu, int selected) {
-		if(manualInputBox != null) {
-			manualInputBox.setValue(options[selected]);
-			setFocused(manualInputBox);
-			manualInputBox.setFocused(true);
-			manualInputBox.setEditable(false);//so that space doesn't get typed when you use it on the dropdown menu
-		}
+	public void onMenuChange(ScrollableLineList scrollableLineList) {
 		needsButtonUpdate = true;
-		return true;
 	}
 
 	@Override
@@ -215,22 +233,23 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 		super.tick();
 	}
 
-	protected abstract void includeInData(String input);
+	protected abstract O getValueForManualInput(String manualInput);
 
-	protected abstract boolean alreadyIncluded(String input);
+	protected abstract boolean onInclusion(O input);
 
-	protected abstract Object createPacket(String input);
+	protected abstract boolean isAlreadyIncluded(O input);
 
-	protected abstract boolean inputIsValid(String input);
+	protected abstract Object createPacket(O input);
 
-	public static abstract class Builder<B extends Builder<B>> {
+	protected abstract boolean stringInputIsValid(String input);
+
+	public static abstract class Builder<O, B extends Builder<O, B>> {
 
 		protected Screen parent;
-		protected PlayerConfigClientStorage configData;
-		protected CustomPlayerConfigGroupData groupData;
-		protected Consumer<String> listener;
+		protected Consumer<O> listener;
 		protected boolean allowManualInput;
 		protected int manualInputMaxLength;
+		protected int maxSelections;
 
 		protected final B self;
 
@@ -241,9 +260,9 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 
 		public B setDefault(){
 			setParent(null);
-			setConfigData(null);
 			setListener(null);
 			setManualInputMaxLength(0);
+			setMaxSelections(0);
 			return self;
 		}
 
@@ -252,17 +271,7 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 			return self;
 		}
 
-		public B setConfigData(PlayerConfigClientStorage configData) {
-			this.configData = configData;
-			return self;
-		}
-
-		public B setGroupData(CustomPlayerConfigGroupData groupData) {
-			this.groupData = groupData;
-			return self;
-		}
-
-		public B setListener(Consumer<String> listener) {
+		public B setListener(Consumer<O> listener) {
 			this.listener = listener;
 			return self;
 		}
@@ -277,8 +286,13 @@ public abstract class IncludeElementScreen extends XPACScreen implements IDropDo
 			return self;
 		}
 
+		public B setMaxSelections(int maxSelections) {
+			this.maxSelections = maxSelections;
+			return self;
+		}
+
 		public IncludeElementScreen build(){
-			if(configData == null)
+			if(maxSelections == 0)
 				throw new IllegalStateException();
 			if(allowManualInput && manualInputMaxLength <= 0)
 				throw new IllegalStateException();

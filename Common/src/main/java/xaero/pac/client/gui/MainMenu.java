@@ -41,6 +41,7 @@ import xaero.pac.client.claims.player.mode.ClientClaimingModeHandler;
 import xaero.pac.client.command.util.CommandUtil;
 import xaero.pac.client.controls.keybinding.IKeyBindingHelper;
 import xaero.pac.client.gui.component.CachedComponentSupplier;
+import xaero.pac.client.gui.party.PartyScreen;
 import xaero.pac.client.gui.widget.dropdown.DropDownWidget;
 import xaero.pac.client.gui.widget.dropdown.IDropDownContainer;
 import xaero.pac.client.parties.party.IClientParty;
@@ -56,6 +57,7 @@ import xaero.pac.common.claims.player.IPlayerDimensionClaims;
 import xaero.pac.common.claims.player.mode.ClaimingMode;
 import xaero.pac.common.claims.player.mode.api.ClaimingModes;
 import xaero.pac.common.claims.player.mode.api.IClaimingModeAPI;
+import xaero.pac.common.packet.parties.ServerboundPartyCreatePacket;
 import xaero.pac.common.parties.party.IPartyMemberDynamicInfoSyncable;
 import xaero.pac.common.parties.party.IPartyPlayerInfo;
 import xaero.pac.common.parties.party.ally.IPartyAlly;
@@ -76,8 +78,11 @@ public class MainMenu extends XPACScreen {
 	public static final Component NO_CLAIMS = Component.translatable("gui.xaero_pac_ui_claims_disabled");
 	public static final Component PARTY_SYNCING = Component.translatable("gui.xaero_pac_ui_party_syncing");
 	public static final Component CLAIMS_SYNCING = Component.translatable("gui.xaero_pac_ui_claims_syncing");
-	
-	private static final Component ABOUT_PARTY_COMMAND = Component.literal("/" + PartyCommandRegister.COMMAND_PREFIX + " about");
+
+	public static final Component VIEW_PARTY = Component.translatable("gui.xaero_pac_ui_view_party");
+	public static final Component VIEW_PARTY_TOOLTIP = Component.translatable("gui.xaero_pac_ui_view_party_tooltip");
+	public static final Component CREATE_PARTY = Component.translatable("gui.xaero_pac_ui_create_party");
+	private static final Component CREATE_PARTY_COMMAND = Component.literal("/" + PartyCommandRegister.COMMAND_PREFIX + " create");
 
 	public static final Component CLAIM = Component.translatable("gui.xaero_pac_ui_claim");
 	public static final Component UNCLAIM = Component.translatable("gui.xaero_pac_ui_unclaim");
@@ -156,7 +161,7 @@ public class MainMenu extends XPACScreen {
 	private boolean serverHasClaimsEnabled;
 	private boolean serverHasPartiesEnabled;
 	private Button configsButton;
-	private Button aboutPartyButton;
+	private Button partyButton;
 	private Button claimButton;
 	private Button forceloadButton;
 	private Button anchorButton;
@@ -180,7 +185,7 @@ public class MainMenu extends XPACScreen {
 		super.init();
 		addRenderableWidget(configsButton = Button.builder(Component.translatable("gui.xaero_pac_ui_config_menu"), this::onConfigsButton).bounds(width / 2 - 100, height / 7, 200, 20).build());
 
-		aboutPartyButton = Button.builder(Component.translatable("gui.xaero_pac_ui_about_party"), this::onAboutPartyButton).tooltip(Tooltip.create(ABOUT_PARTY_COMMAND)).bounds(width / 2 - 100, height / 7 + 28, 70, 20).build();
+		partyButton = Button.builder(Component.translatable("gui.xaero_pac_ui_view_party"), this::onPartyButton).tooltip(Tooltip.create(VIEW_PARTY_TOOLTIP)).bounds(width / 2 - 100, height / 7 + 28, 70, 20).build();
 
 		claimButton = Button.builder(CLAIM, this::onClaimButton).tooltip(Tooltip.create(CLAIM_COMMAND)).bounds(width / 2 - 100, height / 7 + 100, 70, 20).build();
 		
@@ -213,7 +218,7 @@ public class MainMenu extends XPACScreen {
 		updateWidgets();
 
 		if(serverHasPartiesEnabled){
-			addRenderableWidget(aboutPartyButton);
+			addRenderableWidget(partyButton);
 		}
 		if(serverHasClaimsEnabled){
 			addRenderableWidget(claimingModeMenu = setupClaimModeDropdown());
@@ -351,7 +356,10 @@ public class MainMenu extends XPACScreen {
 		serverHasClaimsEnabled = mainCap.getClientWorldData().serverHasClaimsEnabled();
 		serverHasPartiesEnabled = mainCap.getClientWorldData().serverHasPartiesEnabled();
 		if(serverHasPartiesEnabled) {
-			aboutPartyButton.active = serverHasMod && OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage().getParty() != null;
+			IClientPartyStorage<?, ?, ?> partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
+			partyButton.setMessage(partyStorage.getParty() == null ? CREATE_PARTY : VIEW_PARTY);
+			partyButton.setTooltip(Tooltip.create(partyStorage.getParty() == null ? CREATE_PARTY_COMMAND : VIEW_PARTY_TOOLTIP));
+			partyButton.active = serverHasMod;
 		}
 		forceloadButton.active = false;
 		IClientClaimsManager<?, ?, ?> claimsManager = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClaimsManager();
@@ -421,9 +429,11 @@ public class MainMenu extends XPACScreen {
 		minecraft.setScreen(new ConfigMenu(escape, this));
 	}
 	
-	private void onAboutPartyButton(Button b) {
-		CommandUtil.sendCommand(minecraft, ABOUT_PARTY_COMMAND.getString().substring(1));
-		minecraft.setScreen(null);
+	private void onPartyButton(Button b) {
+		IClientPartyStorage<?, ?, ?> partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
+		if(partyStorage.getParty() == null)
+			OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyCreatePacket());
+		minecraft.setScreen(new PartyScreen(this, this));
 	}
 
 	private boolean wouldClaim(IPlayerChunkClaim currentClaim){

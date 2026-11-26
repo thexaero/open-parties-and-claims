@@ -73,7 +73,7 @@ public class ServerConfig {
 	public final ModConfigSpec.ConfigValue<List<? extends String>> completelyDisabledItemInteractions;
 	public final ModConfigSpec.ConfigValue<List<? extends String>> completelyDisabledBlockInteractions;
 	public final ModConfigSpec.ConfigValue<List<? extends String>> completelyDisabledEntityInteractions;
-	public final ModConfigSpec.BooleanValue alwaysProtectBlocksFromEnchantments;
+	public final ModConfigSpec.BooleanValue completelyDisableFrostWalking;
 	public final ModConfigSpec.BooleanValue reducedBoatEntityCollisions;
 	public final ModConfigSpec.IntValue maxClaimDistance;
 	public final ModConfigSpec.ConfigValue<List<? extends String>> claimableDimensionsList;
@@ -116,6 +116,7 @@ public class ServerConfig {
 	public final ModConfigSpec.IntValue claimBonusForPartyOwner;
 	public final ModConfigSpec.IntValue forceloadBonusForPartyOwner;
 	public final ModConfigSpec.IntValue claimingAnchorBonusForPartyOwner;
+	public final ModConfigSpec.IntValue memberCountForPartyOwnerBonus;
 	public final ModConfigSpec.IntValue overLimitClaimAccessCooldown;
 	public final ModConfigSpec.BooleanValue allowTouchingClaims;
 	public final ModConfigSpec.BooleanValue anchorBasedClaiming;
@@ -302,30 +303,37 @@ public class ServerConfig {
 
 		claimBonusForPartyOwner = builder
 			.comment("""
-					How much the party's claim limit should be increased when a player's party has at least another member and
+					How much the party's claim limit should be increased when a player's party has at least "memberCountForPartyOwnerBonus" members and
 					"partyOwnedClaims" is enabled. This bonus is added on top of "claimBonusPerPartyMember". The main use for this
-					is to prevent players from claiming until they have started a party with another player ("maxPlayerClaims" should be 0).""")
+					is to prevent players from claiming until they have started a party ("maxPlayerClaims" should be 0).""")
 			.translation("gui.xaero_pac_config_claims_claim_bonus_for_party_owner")
 			.worldRestart()
 			.defineInRange("claimBonusForPartyOwner", 0, 0, Integer.MAX_VALUE);
 
 		forceloadBonusForPartyOwner = builder
 			.comment("""
-					How much the party's forceload limit should be increased when a player's party has at least another member and
+					How much the party's forceload limit should be increased when a player's party has at least "memberCountForPartyOwnerBonus" members and
 					"partyOwnedClaims" is enabled. This bonus is added on top of "forceloadBonusPerPartyMember". The main use for this
-					is to prevent players from forceloading until they have started a party with another player ("maxPlayerClaimForceloads" should be 0).""")
+					is to prevent players from forceloading until they have started a party ("maxPlayerClaimForceloads" should be 0).""")
 			.translation("gui.xaero_pac_config_claims_forceload_bonus_for_party_owner")
 			.worldRestart()
 			.defineInRange("forceloadBonusForPartyOwner", 0, 0, Integer.MAX_VALUE);
 
 		claimingAnchorBonusForPartyOwner = builder
 			.comment("""
-					How much the party's claiming anchor limit should be increased when a player's party has at least another member and
+					How much the party's claiming anchor limit should be increased when a player's party has at least "memberCountForPartyOwnerBonus" members and
 					"partyOwnedClaims" is enabled. This bonus is added on top of "claimingAnchorBonusPerPartyMember". The main use for this
-					is to prevent players from claiming until they have started a party with another player ("maxPlayerClaimingAnchors" should be 0).""")
+					is to prevent players from claiming until they have started a party ("maxPlayerClaimingAnchors" should be 0).""")
 			.translation("gui.xaero_pac_config_claims_anchor_bonus_for_party_owner")
 			.worldRestart()
 			.defineInRange("claimingAnchorBonusForPartyOwner", 0, 0, Integer.MAX_VALUE);
+
+		memberCountForPartyOwnerBonus = builder
+			.comment("""
+					The minimum of members a party must have to receive the party owner bonuses for the claim, forceloading and claiming anchor limits.""")
+			.translation("gui.xaero_pac_config_claims_member_count_for_party_owner_bonus")
+			.worldRestart()
+			.defineInRange("memberCountForPartyOwnerBonus", 2, 1, Integer.MAX_VALUE);
 
 		allowTouchingClaims = builder
 			.comment(

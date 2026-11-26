@@ -21,6 +21,8 @@ package xaero.pac.client.gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -33,6 +35,7 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 
 	private final Component editBoxName;
 	private final int maxInputLength;
+	private final String initialInput;
 	private EditBox idTextBox;
 	private Button confirmButton;
 
@@ -44,7 +47,8 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 			Component rules1,
 			Component rules2,
 			Component editBoxName,
-			int maxInputLength
+			int maxInputLength,
+			String initialInput
 	) {
 		super(escape, parent, title);
 		this.chooseId = chooseId;
@@ -52,6 +56,7 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 		this.rules2 = rules2;
 		this.editBoxName = editBoxName;
 		this.maxInputLength = maxInputLength;
+		this.initialInput = initialInput;
 	}
 
 	@Override
@@ -63,9 +68,11 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 				200, 20,
 				editBoxName
 		);
+		idTextBox.setMaxLength(maxInputLength);
 		if(existingInput != null)
 			idTextBox.setValue(existingInput);
-		idTextBox.setMaxLength(maxInputLength);
+		else if(initialInput != null)
+			idTextBox.setValue(initialInput);
 		addRenderableWidget(idTextBox);
 		idTextBox.setResponder(this::onIdTextBox);
 		addRenderableWidget(
@@ -130,6 +137,17 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 			guiGraphics.drawCenteredString(font, validityMessage, width / 2, height / 7 + 86, 0xFFFF5555);
 	}
 
+	@Override
+	protected void updateNarrationState(NarrationElementOutput output) {
+		super.updateNarrationState(output);
+		Component hintNarration = chooseId.copy();
+		hintNarration.getSiblings().add(Component.literal(" "));
+		hintNarration.getSiblings().add(rules1);
+		hintNarration.getSiblings().add(Component.literal(" "));
+		hintNarration.getSiblings().add(rules2);
+		output.add(NarratedElementType.HINT, hintNarration);
+	}
+
 	protected abstract V getInputValidity(String input);
 	protected abstract boolean isValid(V validity);
 	protected abstract Component getValidityMessage(V validity);
@@ -145,6 +163,7 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 		protected Component rules2;
 		protected Component editBoxName;
 		protected int maxInputLength;
+		protected String initialInput;
 
 		@SuppressWarnings("unchecked")
 		protected Builder(){
@@ -158,6 +177,7 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 			setMaxInputLength(0);
 			setRules1(null);
 			setRules2(null);
+			setInitialInput(null);
 			return self;
 		}
 
@@ -193,6 +213,11 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 
 		public B setEditBoxName(Component editBoxName) {
 			this.editBoxName = editBoxName;
+			return self;
+		}
+
+		public B setInitialInput(String initialInput) {
+			this.initialInput = initialInput;
 			return self;
 		}
 
