@@ -20,10 +20,10 @@ package xaero.pac.common.server.parties.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,9 +65,9 @@ public class MessagePartyCommand {
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 			IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 
-			String inputMessage = StringArgumentType.getString(context, "message");
+			MessageArgument.ChatMessage inputMessage = MessageArgument.getChatMessage(context, "message");
 
-			PartyActionResult result = playerParty.trySendPartyMessage(player, contextPlayerId, inputMessage);
+			PartyActionResult result = playerParty.trySendPartyMessage(player, contextPlayerId, inputMessage.signedArgument());
 			if(!result.isSuccess()){
 				Component failureMessage = result.getMessage(null);
 				if(failureMessage != null)
@@ -79,13 +79,13 @@ public class MessagePartyCommand {
 		
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get()).then(Commands.literal("chat")
 				.requires(requirement)
-				.then(Commands.argument("message", StringArgumentType.greedyString())
+				.then(Commands.argument("message", MessageArgument.message())
 				.executes(action)));
 		dispatcher.register(command);
 		
 		LiteralArgumentBuilder<CommandSourceStack> shortCommand = Commands.literal("opm")
 				.requires(c -> ServerConfig.CONFIG.partiesEnabled.get() && requirement.test(c))
-				.then(Commands.argument("message", StringArgumentType.greedyString())
+				.then(Commands.argument("message", MessageArgument.message())
 				.executes(action));
 		dispatcher.register(shortCommand);
 	}

@@ -19,7 +19,10 @@
 package xaero.pac.common.server.parties.party;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
@@ -405,19 +408,19 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 	}
 
 	@Override
-	public PartyActionResult trySendPartyMessage(ServerPlayer byPlayer, UUID contextPlayerId, String message) {
+	public PartyActionResult trySendPartyMessage(ServerPlayer byPlayer, UUID contextPlayerId, PlayerChatMessage message) {
 		MinecraftServer server = byPlayer.getServer();
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 				serverData = ServerData.from(server);
 		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
 		Component rankComponent = Component.literal((getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
-		Component nameComponent = Component.literal("<" + byPlayer.getGameProfile().getName() + "> ");
-		Component contentComponent = Component.literal(message).withStyle(s -> s.withColor(ChatFormatting.GRAY));
-		Component messageComponent = Component.literal("");
-		messageComponent.getSiblings().add(rankComponent);
-		messageComponent.getSiblings().add(nameComponent);
-		messageComponent.getSiblings().add(contentComponent);
-		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, messageComponent);
+		Component nameComponent = Component.literal(byPlayer.getGameProfile().getName());
+//		Component contentComponent = Component.literal(message).withStyle(s -> s.withColor(ChatFormatting.GRAY));
+		Component messageSenderComponent = Component.literal("");
+		messageSenderComponent.getSiblings().add(rankComponent);
+		messageSenderComponent.getSiblings().add(nameComponent);
+//		messageComponent.getSiblings().add(contentComponent);
+		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, messageSenderComponent, message);
 		return PartyActionResult.SUCCESS;
 	}
 

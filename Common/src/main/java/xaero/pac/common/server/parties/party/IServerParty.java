@@ -18,6 +18,7 @@
 
 package xaero.pac.common.server.parties.party;
 
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.parties.party.IParty;
 import xaero.pac.common.parties.party.IPartyPlayerInfo;
@@ -101,7 +102,7 @@ public interface IServerParty
 
 	PartyActionResult tryRankPlayer(ServerPlayer byPlayer, UUID contextPlayerId, String targetUsername, PartyMemberRank rank);
 
-	PartyActionResult trySendPartyMessage(ServerPlayer byPlayer, UUID contextPlayerId, String message);
+	PartyActionResult trySendPartyMessage(ServerPlayer byPlayer, UUID contextPlayerId, PlayerChatMessage message);
 
 	PartyActionResult tryLeave(ServerPlayer byPlayer, UUID contextPlayerId, String contextPlayerName);
 
