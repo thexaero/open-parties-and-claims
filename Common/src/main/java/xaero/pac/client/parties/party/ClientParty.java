@@ -56,6 +56,20 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 	}
 
 	@Override
+	public boolean changeOwner(UUID newOwnerId, String newOwnerUsername) {
+		PartyMember newOwnerOldInfo = getMemberInfo(newOwnerId);
+		if(!super.changeOwner(newOwnerId, newOwnerUsername))
+			return false;
+		if(newOwnerOldInfo == null || newOwnerOldInfo.getRank() != PartyMemberRank.MEMBER)
+			return true;
+		String key = newOwnerOldInfo.getUsername().toLowerCase();
+		sortedUnrankedMemberInfo.remove(key, newOwnerOldInfo);
+		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+			partyScreen.onMembersUpdate();
+		return true;
+	}
+
+	@Override
 	protected boolean addStaff(PartyMember m) {
 		if(super.addStaff(m)){
 			String key = m.getUsername().toLowerCase();
