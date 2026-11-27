@@ -410,7 +410,8 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 				serverData = ServerData.from(server);
 		IPartyMember contextPlayerInfo = getMemberInfo(contextPlayerId);
-		Component rankComponent = Component.literal((getOwner() == contextPlayerInfo ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ").withStyle(s -> s.withColor(contextPlayerInfo.getRank().getColor()));
+		Component rankComponent = Component.literal((contextPlayerInfo.isOwner() ? "OWNER" : contextPlayerInfo.getRank().toString()) + " ")
+				.withStyle(s -> s.withColor(contextPlayerInfo.isOwner() ? ChatFormatting.YELLOW : contextPlayerInfo.getRank().getColor()));
 		Component nameComponent = Component.literal(byPlayer.getGameProfile().getName());
 		Component contentComponent = Component.literal(message);
 		Component messageComponent = Component.literal("<");
