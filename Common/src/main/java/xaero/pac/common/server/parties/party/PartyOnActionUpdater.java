@@ -19,6 +19,7 @@
 package xaero.pac.common.server.parties.party;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.*;
@@ -35,6 +36,7 @@ import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -136,11 +138,11 @@ public class PartyOnActionUpdater {
 			memberPlayer.sendSystemMessage(serverMessageWithPartyName);
 		} else {
 			Registry<ChatType> chatTypeRegistry = commandCaller.level().registryAccess().registryOrThrow(Registries.CHAT_TYPE);
-			ChatType chatType = chatTypeRegistry.get(ChatType.TEAM_MSG_COMMAND_INCOMING);
+			Holder.Reference<ChatType> chatType = chatTypeRegistry.getHolderOrThrow(ChatType.TEAM_MSG_COMMAND_INCOMING);
 			memberPlayer.sendChatMessage(
 					OutgoingChatMessage.create(playerChatMessage),
 					commandCaller.shouldFilterMessageTo(memberPlayer),
-					new ChatType.Bound(chatType, messageSenderName, partyNameComponent)
+					new ChatType.Bound(chatType, messageSenderName, Optional.of(partyNameComponent))
 			);
 		}
 		if(!packet)

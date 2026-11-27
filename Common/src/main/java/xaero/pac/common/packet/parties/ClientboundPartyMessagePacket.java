@@ -19,9 +19,11 @@
 package xaero.pac.common.packet.parties;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import xaero.pac.OpenPartiesAndClaims;
+import xaero.pac.common.util.json.XaeroJsonUtils;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -43,11 +45,11 @@ public class ClientboundPartyMessagePacket {
 			try {
 				if(input.readableBytes() > 262144)
 					return null;
-				CompoundTag tag = input.readAnySizeNbt();
+				CompoundTag tag = (CompoundTag) input.readNbt(NbtAccounter.unlimitedHeap());
 				if(tag == null)
 					return null;
 				String messageJson = tag.getString("m");
-				Component message = Component.Serializer.fromJson(messageJson);
+				Component message = XaeroJsonUtils.fromJson(messageJson);
 				return new ClientboundPartyMessagePacket(message);
 			} catch(Throwable t){
 				OpenPartiesAndClaims.LOGGER.error("invalid packet", t);
@@ -58,7 +60,7 @@ public class ClientboundPartyMessagePacket {
 		@Override
 		public void accept(ClientboundPartyMessagePacket t, FriendlyByteBuf u) {
 			CompoundTag tag = new CompoundTag();
-			String messageJson = Component.Serializer.toJson(t.message);
+			String messageJson = XaeroJsonUtils.toJson(t.message);
 			tag.putString("m", messageJson);
 			u.writeNbt(tag);
 		}

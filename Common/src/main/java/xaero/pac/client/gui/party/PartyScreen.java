@@ -18,6 +18,7 @@
 
 package xaero.pac.client.gui.party;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -244,6 +245,7 @@ public class PartyScreen extends XPACScreen {
 	private int partyNameBGX;
 	private int partyNameBGY;
 	private int partyNameBGW;
+	private int partyNameBGH;
 	private static SideBarTab lastMembersTab = SideBarTab.MEMBERS;
 
 	public PartyScreen(Screen escape, Screen parent) {
@@ -262,8 +264,8 @@ public class PartyScreen extends XPACScreen {
 
 		int chatListX = width / 2 - 210;
 		int chatListY = this.height / 2 - 91 + 17;
-		int chatFieldX = width / 2 - 209;
-		int chatFieldY = this.height / 2 - 91 + 167;
+		int chatFieldX = chatListX;
+		int chatFieldY = this.height / 2 - 91 + 166;
 		if(chatList == null) {
 			chatList = ScrollableLineList.Builder.begin()
 					.setScreen(this)
@@ -281,7 +283,7 @@ public class PartyScreen extends XPACScreen {
 					.setAlwaysRenderScrollbar(true)
 					.setScrolledToBottom(true)
 					.build();
-			chatField = new EditBox(font, chatFieldX, chatFieldY, 297, 14, Component.translatable("gui.xaero_pac_ui_party_screen_chat_field_narration"));
+			chatField = new EditBox(font, chatFieldX, chatFieldY, CHAT_WIDTH + ScrollableLineList.SCROLL_BAR_WIDTH, 16, Component.translatable("gui.xaero_pac_ui_party_screen_chat_field_narration"));
 			chatField.setMaxLength(256 - CHAT_MESSAGE_COMMAND_PREFIX.length());
 		} else {
 			chatList.x = chatListX;
@@ -293,9 +295,9 @@ public class PartyScreen extends XPACScreen {
 		addScrollableLineList(chatList);
 		addRenderableWidget(chatField);
 
-		int playerListSearchX = width / 2 + 91;
-		int playerListSearchY = this.height / 2 - 91 + 1;
-		int playerListX = width / 2 + 90;
+		int playerListSearchX = width / 2 + 90;
+		int playerListSearchY = this.height / 2 - 91;
+		int playerListX = playerListSearchX;
 		int playerListY = this.height / 2 - 91 + 17;
 
 		boolean tabCreationNeeded = sideBarLists == null;
@@ -315,7 +317,7 @@ public class PartyScreen extends XPACScreen {
 			for (SideBarTab tab : SideBarTab.values()) {
 				ScrollableLineList sideBarList = tab.listCreator.apply(this, sideBarListBuilder);
 				sideBarLists.put(tab, sideBarList);
-				EditBox searchField = new EditBox(font, playerListSearchX, playerListSearchY, 118, 14, tab.searchNarration);
+				EditBox searchField = new EditBox(font, playerListSearchX, playerListSearchY, 120, 16, tab.searchNarration);
 				if(tab.searchResolver == null) {
 					searchField.setEditable(false);
 					searchField.active = false;
@@ -342,7 +344,7 @@ public class PartyScreen extends XPACScreen {
 			if(tab.buttonName == null)
 				continue;
 			int buttonX = playerListX + 60 * (buttonsAdded & 1);
-			int buttonY = buttonsAdded > 1 ? playerListY + sideBarList.getTotalHeight() : playerListSearchY - 21;
+			int buttonY = buttonsAdded > 1 ? playerListY + sideBarList.getTotalHeight() : playerListSearchY - 20;
 			Button button = Button.builder(tab.buttonName, b -> onSideBarTabButton(tab))
 					.bounds(buttonX, buttonY, 60, 20)
 					.build();
@@ -374,6 +376,7 @@ public class PartyScreen extends XPACScreen {
 		partyNameBGX = width / 2 - 210;
 		partyNameBGY = this.height / 2 - 91;
 		partyNameBGW = 299;
+		partyNameBGH = 16;
 		String partyName = partyStorage.getPartyName();
 		if(initForParty != null && partyName != null) {
 			renameButton = new TexturedButton(
@@ -509,11 +512,6 @@ public class PartyScreen extends XPACScreen {
 	@Override
 	public void tick() {
 		super.tick();
-		EditBox currentSearchField = searchFields.get(viewedTab);
-		if(currentSearchField != null)
-			currentSearchField.tick();
-		if(chatField != null)
-			chatField.tick();
 	}
 
 	@Override
@@ -539,6 +537,18 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	@Override
+	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+		super.renderBackground(guiGraphics, mouseX, mouseY, partial);
+		int partyNameOutlineColor = 0xFFA0A0A0;
+		int partyNameBackgroundColor = 0x50000000;
+		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
+		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.vLine(partyNameBGX, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.vLine(partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.fill(partyNameBGX + 1, partyNameBGY + 1, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameBackgroundColor);
+	}
+
+	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
 		if(renameButton != null) {
 			renameButton.setX(getRenameButtonX());
@@ -550,17 +560,6 @@ public class PartyScreen extends XPACScreen {
 			init(minecraft, width, height);
 		if(viewedTab == SideBarTab.ONLINE && System.currentTimeMillis() - lastOnlineUpdateTime > 1000)
 			updateOnlineLists();
-		renderBackground(guiGraphics);
-
-		int partyNameBGH = 16;
-		int partyNameOutlineColor = 0xFFA0A0A0;
-		int partyNameBackgroundColor = 0x50000000;
-		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
-		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		guiGraphics.vLine(partyNameBGX, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		guiGraphics.vLine(partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		guiGraphics.fill(partyNameBGX + 1, partyNameBGY + 1, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameBackgroundColor);
-
 		EditBox currentSearchField = searchFields.get(viewedTab);
 		boolean searchBoxNeedsHint = !currentSearchField.isFocused() && currentSearchField.getValue().isEmpty() && viewedTab.searchHint != null;
 		if(searchBoxNeedsHint){

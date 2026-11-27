@@ -20,6 +20,7 @@ package xaero.pac.common.packet.parties;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import xaero.pac.OpenPartiesAndClaims;
@@ -47,7 +48,7 @@ public class ClientboundPartyActionResultPacket {
 			try {
 				if(input.readableBytes() > 512)
 					return null;
-				CompoundTag tag = input.readAnySizeNbt();
+				CompoundTag tag = (CompoundTag) input.readNbt(NbtAccounter.unlimitedHeap());
 				if(tag == null)
 					return null;
 				int resultIndex = tag.getInt("r");

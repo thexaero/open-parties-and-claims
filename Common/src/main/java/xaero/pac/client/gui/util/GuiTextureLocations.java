@@ -23,6 +23,6 @@ import xaero.pac.OpenPartiesAndClaims;
 
 public class GuiTextureLocations {
 
-	public static ResourceLocation MAIN = new ResourceLocation(OpenPartiesAndClaims.MOD_ID, "gui/gui.png");
+	public static ResourceLocation MAIN = ResourceLocation.fromNamespaceAndPath(OpenPartiesAndClaims.MOD_ID, "gui/gui.png");
 
 }
