@@ -51,7 +51,7 @@ dependencies {
      compileOnly group:'org.spongepowered', name:'mixin', version:'0.8.5'
      compileOnly group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
 
-     implementation "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:21.6.2"//source: https://github.com/Fuzss/forgeconfigapiport-fabric
+     implementation "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:26.3.1"//source: https://github.com/Fuzss/forgeconfigapiport-fabric
 
      //same as neoforge for the deobfuscated class names in the api
      compileOnly "curse.maven:ftbranks-314905:7921450"//home: https://www.curseforge.com/minecraft/mc-mods/ftb-ranks-forge

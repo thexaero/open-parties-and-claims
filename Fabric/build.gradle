@@ -28,7 +28,7 @@ dependencies {
     //TODO restore when create updates
 //    compileOnly project(":CreateSupportCommon")
 
-    implementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:26.2.0")//source: https://github.com/Fuzss/forgeconfigapiport-fabric
+    implementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:26.3.1")//source: https://github.com/Fuzss/forgeconfigapiport-fabric
 
     compileOnly "curse.maven:ftbranks-472659:7921451"//home: https://www.curseforge.com/minecraft/mc-mods/ftb-ranks-fabric
     compileOnly "curse.maven:architectury-419699:8429874"//home: https://www.curseforge.com/minecraft/mc-mods/architectury-api
