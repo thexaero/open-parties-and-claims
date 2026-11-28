@@ -18,26 +18,24 @@
 
 package xaero.pac.client.gui.group;
 
-import com.google.common.collect.Streams;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import xaero.pac.client.gui.widget.dropdown.IDropDownWidgetCallback;
 import xaero.pac.client.player.config.PlayerConfigClientStorage;
+import xaero.pac.client.player.util.ClientPlayerUtils;
 import xaero.pac.common.packet.config.group.PlayerConfigGroupMemberPacket;
 import xaero.pac.common.player.config.PlayerConfigConstants;
 import xaero.pac.common.player.config.group.custom.CustomPlayerConfigGroupData;
 import xaero.pac.common.player.config.group.custom.CustomPlayerGroupMember;
 import xaero.pac.common.server.player.config.api.PlayerConfigType;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
-public class IncludePlayerScreen extends IncludeElementScreen implements IDropDownWidgetCallback {
+public class IncludePlayerScreen extends IncludeGroupElementScreen {
 
 	private static final Component TITLE =
 			Component.translatable("gui.xaero_pac_ui_player_config_player_groups_include_player_title");
@@ -62,22 +60,26 @@ public class IncludePlayerScreen extends IncludeElementScreen implements IDropDo
 			String[] options,
 			String[] optionNames,
 			boolean allowManualInput,
-			int manualInputMaxLength
+			int manualInputMaxLength,
+			int maxSelections
 	) {
 		super(
 				escape, parent, TITLE, configData, groupData,
 				listener, options, optionNames, PLAYER_SELECTION_MENU, HINT, ALL_INCLUDED,
-				allowManualInput, MANUAL_INPUT_BOX, MANUAL_INPUT_HINT, manualInputMaxLength
+				allowManualInput, MANUAL_INPUT_BOX, MANUAL_INPUT_HINT, manualInputMaxLength, maxSelections
 		);
 	}
 
 	@Override
-	protected void includeInData(String input) {
+	protected boolean onInclusion(String input) {
+		if(!super.onInclusion(input))
+			return false;
 		groupData.includeMember(new CustomPlayerGroupMember(null, input));
+		return true;
 	}
 
 	@Override
-	protected boolean alreadyIncluded(String input) {
+	protected boolean isAlreadyIncluded(String input) {
 		return groupData.playerNameIsIncluded(input);
 	}
 
@@ -91,11 +93,11 @@ public class IncludePlayerScreen extends IncludeElementScreen implements IDropDo
 	}
 
 	@Override
-	protected boolean inputIsValid(String input) {
+	protected boolean stringInputIsValid(String input) {
 		return CustomPlayerConfigGroupData.isValidPlayerName(input);
 	}
 
-	public static final class Builder extends IncludeElementScreen.Builder<Builder> {
+	public static final class Builder extends IncludeGroupElementScreen.Builder<Builder> {
 
 		private Builder(){}
 
@@ -113,30 +115,24 @@ public class IncludePlayerScreen extends IncludeElementScreen implements IDropDo
 		}
 
 		@Override
-		protected IncludeElementScreen buildInternally(Screen escape) {
+		protected IncludeGroupElementScreen buildInternally(Screen escape) {
 			Minecraft mc = Minecraft.getInstance();
-			if(mc.getConnection() == null)
-				return null;
 			if(mc.player == null)
 				return null;
-			List<String> allOnlinePlayers = Streams.concat(
-					Stream.of(""),
-					mc.getConnection().getOnlinePlayers().stream()
-							.map(PlayerInfo::getProfile)
-							.map(GameProfile::name)
-			).toList();
 			String excludedName =
 					configData.getType() == PlayerConfigType.PLAYER &&
-					configData.getOwner() == mc.player.getUUID() ?
+							configData.getOwner() == mc.player.getUUID() ?
 							mc.player.getGameProfile().name() : null;
-			List<String> filteredPlayers = allOnlinePlayers.stream()
+			List<String> filteredOnlinePlayers = ClientPlayerUtils.getOnlinePlayers()
+					.map(GameProfile::name)
 					.filter(s -> !s.equals(excludedName) && !groupData.playerNameIsIncluded(s))
+					.sorted(Comparator.comparing(String::toLowerCase))
 					.toList();
-			String[] playerNames = filteredPlayers.toArray(new String[0]);
+			String[] playerNames = filteredOnlinePlayers.toArray(new String[0]);
 			return new IncludePlayerScreen(
 					escape, parent, configData,
 					groupData, listener, playerNames, playerNames,
-					allowManualInput, manualInputMaxLength
+					allowManualInput, manualInputMaxLength, maxSelections
 			);
 		}
 

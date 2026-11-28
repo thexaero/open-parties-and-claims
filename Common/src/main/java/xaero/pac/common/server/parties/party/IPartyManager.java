@@ -19,6 +19,7 @@
 package xaero.pac.common.server.parties.party;
 
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import xaero.pac.common.server.parties.party.api.IPartyManagerAPI;
 import xaero.pac.common.server.parties.party.api.IServerPartyAPI;
@@ -86,5 +87,9 @@ public interface IPartyManager<
 	}
 
 	DefaultPlayerPartySystem getPartySystem();
+
+	PartyActionResult tryDestroy(ServerPlayer serverPlayer, UUID contextPlayerId, IServerParty<?, ?, ?> party);
+
+	PartyActionResult tryCreate(ServerPlayer player, NameAndId ownerProfile);
 
 }
