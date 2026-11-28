@@ -1117,7 +1117,7 @@ public class PartyScreen extends XPACScreen {
 								Component allyNameComponent = new TextComponent(effectiveAllyName)
 										.withStyle(ChatFormatting.RED);
 								if(!allyToRemove.getAllyName().isEmpty())
-									allyNameComponent.getSiblings().add(new TextComponent("(" + allyToRemove.getAllyDefaultName() + ")"));
+									allyNameComponent.getSiblings().add(new TextComponent(" (" + allyToRemove.getAllyDefaultName() + ")"));
 								Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
 									if(result) {
 										OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyUnallyPacket(allyToRemove.getAllyId()));
