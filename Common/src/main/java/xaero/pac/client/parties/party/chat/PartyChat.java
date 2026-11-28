@@ -45,7 +45,7 @@ public class PartyChat implements IPartyChat {
 			newLines.addAll(lines.subList(linesToRemove, lines.size()));
 			lines = newLines;
 		}
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onChatUpdate(linesToRemove);
 	}
 

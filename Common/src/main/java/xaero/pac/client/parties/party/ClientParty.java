@@ -64,7 +64,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 			return true;
 		String key = newOwnerOldInfo.getUsername().toLowerCase();
 		sortedUnrankedMemberInfo.remove(key, newOwnerOldInfo);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onMembersUpdate();
 		return true;
 	}
@@ -74,7 +74,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 		if(super.addStaff(m)){
 			String key = m.getUsername().toLowerCase();
 			sortedRankedMemberInfo.add(key, m);
-			if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+			if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 				partyScreen.onMembersUpdate();
 			return true;
 		}
@@ -86,7 +86,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 		if(super.removeStaff(m)){
 			String key = m.getUsername().toLowerCase();
 			sortedRankedMemberInfo.remove(key, m);
-			if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+			if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 				partyScreen.onMembersUpdate();
 			return true;
 		}
@@ -102,7 +102,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 		if(addedMember.getRank() != PartyMemberRank.MEMBER)
 			return addedMember;
 		sortedUnrankedMemberInfo.add(key, addedMember);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onMembersUpdate();
 		return addedMember;
 	}
@@ -116,7 +116,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 		if(removedMember.getRank() != PartyMemberRank.MEMBER)
 			return removedMember;
 		sortedUnrankedMemberInfo.remove(key, removedMember);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onMembersUpdate();
 		return removedMember;
 	}
@@ -128,7 +128,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 			return null;
 		String key = invite.getUsername().toLowerCase();
 		sortedInvites.add(key, invite);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onInvitesUpdate();
 		return invite;
 	}
@@ -140,7 +140,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 			return null;
 		String key = removedInvite.getUsername().toLowerCase();
 		sortedInvites.remove(key, removedInvite);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onInvitesUpdate();
 		return removedInvite;
 	}

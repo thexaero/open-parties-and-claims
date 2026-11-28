@@ -79,7 +79,7 @@ public final class RenamePartyScreen extends SimpleCreationScreen<RenamePartyScr
 	@Override
 	protected void handleConfirmation(String input) {
 		OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyRenamePacket(input));
-		minecraft.setScreen(parent);
+		minecraft.gui.setScreen(parent);
 	}
 
 	public enum InputValidity {

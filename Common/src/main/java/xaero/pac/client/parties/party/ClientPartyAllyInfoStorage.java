@@ -51,7 +51,7 @@ public class ClientPartyAllyInfoStorage implements IClientPartyAllyInfoStorage<C
 			sortedAllies.remove(current.getEffectiveAllyName().toLowerCase(), current);
 		allies.put(info.getAllyId(), info);
 		sortedAllies.add(info.getEffectiveAllyName().toLowerCase(), info);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onAlliesUpdate();
 	}
 
@@ -59,7 +59,7 @@ public class ClientPartyAllyInfoStorage implements IClientPartyAllyInfoStorage<C
 	public void remove(UUID id) {
 		ClientPartyAllyInfo removedAlly = allies.remove(id);
 		sortedAllies.remove(removedAlly.getEffectiveAllyName().toLowerCase(), removedAlly);
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onAlliesUpdate();
 	}
 
@@ -67,7 +67,7 @@ public class ClientPartyAllyInfoStorage implements IClientPartyAllyInfoStorage<C
 	public void clear() {
 		allies.clear();
 		sortedAllies.clear();
-		if(Minecraft.getInstance().screen instanceof PartyScreen partyScreen)
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
 			partyScreen.onAlliesUpdate();
 	}
 

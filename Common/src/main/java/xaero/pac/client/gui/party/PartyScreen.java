@@ -407,22 +407,22 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	private void onRenameButton(Button button) {
-		Minecraft.getInstance().setScreen(RenamePartyScreen.Builder.begin().setParent(this).build());
+		Minecraft.getInstance().gui.setScreen(RenamePartyScreen.Builder.begin().setParent(this).build());
 	}
 
 	private void onLeaveButton(Button button) {
-		Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
+		Minecraft.getInstance().gui.setScreen(new ConfirmScreen(result -> {
 			if(result)
 				OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyLeavePacket());
-			Minecraft.getInstance().setScreen(this);
+			Minecraft.getInstance().gui.setScreen(this);
 		}, LEAVE_CONFIRM1, LEAVE_CONFIRM2));
 	}
 
 	private void onDestroyButton(Button button) {
-		Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
+		Minecraft.getInstance().gui.setScreen(new ConfirmScreen(result -> {
 			if(result)
 				OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyDestroyPacket());
-			Minecraft.getInstance().setScreen(this);
+			Minecraft.getInstance().gui.setScreen(this);
 		}, DESTROY_CONFIRM1, DESTROY_CONFIRM2));
 	}
 
@@ -794,7 +794,7 @@ public class PartyScreen extends XPACScreen {
 										screen.initForParty.getInviteCount();
 								if(invitesLeft < 1)
 									invitesLeft = 1;
-								Minecraft.getInstance().setScreen(
+								Minecraft.getInstance().gui.setScreen(
 										InvitePartyPlayersScreen.Builder.begin()
 												.setParent(screen)
 												.setMaxSelections(Math.min(20, invitesLeft))
@@ -859,7 +859,7 @@ public class PartyScreen extends XPACScreen {
 										screen.initForParty.getAllyCount();
 								if(alliesLeft < 1)
 									alliesLeft = 1;
-								Minecraft.getInstance().setScreen(
+								Minecraft.getInstance().gui.setScreen(
 										AddPartyAlliesScreen.Builder.begin()
 												.setParent(screen)
 												.setMaxSelections(Math.min(20, alliesLeft))
@@ -935,13 +935,13 @@ public class PartyScreen extends XPACScreen {
 								return new ScrollableListActionOption(KICK_LABEL, () -> {
 									Component usernameComponent = Component.literal(memberToKick.getUsername())
 											.withStyle(ChatFormatting.RED);
-									Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
+									Minecraft.getInstance().gui.setScreen(new ConfirmScreen(result -> {
 										if(result) {
 											OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyKickPacket(memberToKick.getUUID()));
 											if (screen.viewedMemberFromTab != null)
 												screen.onSideBarTabButton(screen.viewedMemberFromTab);
 										}
-										Minecraft.getInstance().setScreen(screen);
+										Minecraft.getInstance().gui.setScreen(screen);
 									}, KICK_CONFIRM, usernameComponent));
 									return false;
 								});
@@ -970,7 +970,7 @@ public class PartyScreen extends XPACScreen {
 							Component usernameComponent = Component.literal(memberToRank.getUsername())
 									.withStyle(ChatFormatting.YELLOW);
 							Component rankNameComponent = Component.literal(targetRank.name()).withStyle(ChatFormatting.GREEN);
-							Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
+							Minecraft.getInstance().gui.setScreen(new ConfirmScreen(result -> {
 								if(result) {
 									OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyRankPacket(memberToRank.getUUID(), targetRank));
 									if (screen.viewedMemberFromTab != null) {
@@ -979,7 +979,7 @@ public class PartyScreen extends XPACScreen {
 										screen.onSideBarTabButton(screen.viewedMemberFromTab);
 									}
 								}
-								Minecraft.getInstance().setScreen(screen);
+								Minecraft.getInstance().gui.setScreen(screen);
 							}, Component.translatable("gui.xaero_pac_ui_party_screen_member_option_set_rank_confirm1", rankNameComponent),
 									usernameComponent
 							));
@@ -1041,12 +1041,12 @@ public class PartyScreen extends XPACScreen {
 							return new ScrollableListActionOption(UNINVITE_LABEL, () -> {
 								Component usernameComponent = Component.literal(inviteToRemove.getUsername())
 										.withStyle(ChatFormatting.RED);
-								Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
+								Minecraft.getInstance().gui.setScreen(new ConfirmScreen(result -> {
 									if(result) {
 										OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyKickPacket(inviteToRemove.getUUID()));
 										screen.onSideBarTabButton(SideBarTab.INVITES);
 									}
-									Minecraft.getInstance().setScreen(screen);
+									Minecraft.getInstance().gui.setScreen(screen);
 								}, UNINVITE_CONFIRM, usernameComponent));
 								return false;
 							});
@@ -1108,12 +1108,12 @@ public class PartyScreen extends XPACScreen {
 										.withStyle(ChatFormatting.RED);
 								if(!allyToRemove.getAllyName().isEmpty())
 									allyNameComponent.getSiblings().add(Component.literal(" (" + allyToRemove.getAllyDefaultName() + ")"));
-								Minecraft.getInstance().setScreen(new ConfirmScreen(result -> {
+								Minecraft.getInstance().gui.setScreen(new ConfirmScreen(result -> {
 									if(result) {
 										OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToServer(new ServerboundPartyUnallyPacket(allyToRemove.getAllyId()));
 										screen.onSideBarTabButton(SideBarTab.ALLIES);
 									}
-									Minecraft.getInstance().setScreen(screen);
+									Minecraft.getInstance().gui.setScreen(screen);
 								}, UNALLY_CONFIRM, allyNameComponent));
 								return false;
 							});
