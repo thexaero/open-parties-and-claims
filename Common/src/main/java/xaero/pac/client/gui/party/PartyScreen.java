@@ -526,9 +526,9 @@ public class PartyScreen extends XPACScreen {
 			IKeyBindingHelper keyBindingHelper = Services.PLATFORM.getKeyBindingHelper();
 			KeyMapping openKeyMapping = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getKeyBindings().openModMenu;
 			KeyMapping openPartyScreen = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getKeyBindings().openPartyScreen;
-			if (keyBindingHelper.getBoundKey(openKeyMapping).getType() == InputConstants.Type.KEYSYM &&
+			if (keyBindingHelper.getBoundKey(openKeyMapping).getType() == InputConstants.Type.KEYBOARD &&
 					code == keyBindingHelper.getBoundKey(openKeyMapping).getValue() ||
-					keyBindingHelper.getBoundKey(openPartyScreen).getType() == InputConstants.Type.KEYSYM &&
+					keyBindingHelper.getBoundKey(openPartyScreen).getType() == InputConstants.Type.KEYBOARD &&
 							code == keyBindingHelper.getBoundKey(openPartyScreen).getValue()
 			) {
 				onClose();
