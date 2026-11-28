@@ -791,7 +791,7 @@
 	"gui.xaero_pac_ui_party_screen_add_allies" : "+ Add Ally Parties",
 	"gui.xaero_pac_ui_party_screen_add_allies_selection_menu" : "Online player selection menu",
 	"gui.xaero_pac_ui_party_screen_add_allies_hint" : "Select players to add their parties as allies:",
-	"gui.xaero_pac_ui_party_screen_add_allies_nobody_online" : "There are no other players online on the server!",
+	"gui.xaero_pac_ui_party_screen_add_allies_nobody_online" : "There aren't any players not from your party online on the server!",
 	"gui.xaero_pac_ui_party_screen_rename_button_tooltip" : "Rename Party",
 	"gui.xaero_pac_ui_party_screen_chat_hint" : "Type here and press Enter to chat...",
 	"gui.xaero_pac_ui_party_screen_disabled" : "Parties are disabled!",
