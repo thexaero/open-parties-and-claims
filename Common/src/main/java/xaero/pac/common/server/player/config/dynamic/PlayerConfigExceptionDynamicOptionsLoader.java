@@ -55,41 +55,40 @@ public class PlayerConfigExceptionDynamicOptionsLoader {
 		String comment;
 		String translation;
 		String commentTranslation;
-		String interactionOptionsTooltip = "\n" + PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP;
 		String defaultValue = PlayerConfigConstants.NO_EXCEPTION_ID;
 		if(group.isOfSubjects() && group.getType() == ChunkProtectionExceptionType.INTERACTION) {
 			optionId = OPTION_ROOT + category + "." + INTERACT;
-			comment = "When a player group is chosen, claimed chunk protection makes an exception for interaction with " +
-					"the following " + categoryPlural + ": %1$s, if the interacting entity is a player in the group or " +
-					"is owned by one." + interactionOptionsTooltip;
+			comment = "When option Every is chosen, claimed chunk protection makes an exception for interaction with " +
+					"the following " + categoryPlural + ": %1$s."
+					+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_GENERAL;
 			translation = TRANSLATION_ROOT + category + "." + INTERACT;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + INTERACT;
 		} else if(group.isOfSubjects() && group.getType() == ChunkProtectionExceptionType.EMPTY_HAND_INTERACTION) {
 			optionId = OPTION_ROOT + category + "." + HAND_INTERACT;
-			comment = "When a player group is chosen, claimed chunk protection makes an exception for interaction with " +
-					"an empty hand with the following " + categoryPlural + ": %1$s, if the interacting entity is a " +
-					"player in the group or is owned by one." + interactionOptionsTooltip;
+			comment = "When option Every is chosen, claimed chunk protection makes an exception for interaction with " +
+					"an empty hand with the following " + categoryPlural + ": %1$s."
+					+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_GENERAL;
 			translation = TRANSLATION_ROOT + category + "." + HAND_INTERACT;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + HAND_INTERACT;
 		} else if(group.isOfSubjects() && group.getType() == ChunkProtectionExceptionType.ANY_ITEM_INTERACTION) {
 			optionId = OPTION_ROOT + category + "." + ANY_ITEM_INTERACT;
-			comment = "When a player group is chosen, claimed chunk protection makes an exception for interaction with " +
-					"any item held with the following " + categoryPlural + ": %1$s, if the interacting entity is a " +
-					"player in the group or is owned by one." + interactionOptionsTooltip;
+			comment = "When option Every is chosen, claimed chunk protection makes an exception for interaction with " +
+					"any item held with the following " + categoryPlural + ": %1$s."
+					+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_GENERAL;
 			translation = TRANSLATION_ROOT + category + "." + ANY_ITEM_INTERACT;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + ANY_ITEM_INTERACT;
 		} else if(group.isOfSubjects() && group.getType() == ChunkProtectionExceptionType.BREAK){
 			optionId = OPTION_ROOT + category + "." + BREAK;
-			comment = "When a player group is chosen, claimed chunk protection makes an exception for destruction of " +
-					"the following " + categoryPlural + ": %1$s, if the interacting entity is a " +
-					"player in the group or is owned by one." + interactionOptionsTooltip;
+			comment = "When option Every is chosen, claimed chunk protection makes an exception for destruction of " +
+					"the following " + categoryPlural + ": %1$s."
+					+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_GENERAL;
 			translation = TRANSLATION_ROOT + category + "." + BREAK;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + BREAK;
 		} else if(group.getType() == ChunkProtectionExceptionType.BARRIER){
 			optionId = OPTION_ROOT + category + "." + BARRIER;
-			comment = "When a player group is chosen, claimed chunk protection prevents the following additional " +
-					categoryPlural + " from entering the claim (except wilderness): %1$s, unless it is a player in the " +
-					"group or an entity owned by one.\n" + PlayerConfig.BUILTIN_EXCEPTION_LEVELS_TOOLTIP;
+			comment = "When option Nobody is chosen, claimed chunk protection prevents the following " +
+					categoryPlural + " from entering the claim (except wilderness): %1$s. " +
+					"Choose a player group to allow some to pass based on who owns them.";
 			translation = TRANSLATION_ROOT + category + "." + BARRIER;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + BARRIER;
 			defaultValue = PlayerConfigConstants.EVERYONE_EXCEPTION_ID;
@@ -105,10 +104,11 @@ public class PlayerConfigExceptionDynamicOptionsLoader {
 					group.getSubjectType() == Player.class ? "player" :
 							"dropped item";
 			optionId = OPTION_ROOT + category + "." + accessType;
-			comment = "When a player group is chosen, claimed chunk protection makes an exception for unlimited " + accessName +
-					" access by the following " + categoryPlural + ": %1$s, if they are owned by a player in the group. " +
-					"If the " + accessName + " protection is based on the mob griefing rule check, then the claimed " +
-					"neighbor chunks must also allow the " + accessName + " access." + interactionOptionsTooltip;
+			comment = "When option Every is chosen, claimed chunk protection makes an exception for unlimited " + accessName +
+					" access by the following " + categoryPlural + ": %1$s."
+					+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_GENERAL +
+					"\nFor certain " + accessName + " interactions, the claimed " +
+					"neighbor chunks must also allow the " + accessName + " access.";
 			translation = TRANSLATION_ROOT + category + "." + accessType;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + accessType;
 		} else if(!group.isOfSubjects()){
@@ -130,10 +130,11 @@ public class PlayerConfigExceptionDynamicOptionsLoader {
 						"entity interaction";
 			}
 			optionId = OPTION_ROOT + category + "." + accessType;
-			comment = "When a player group is chosen, claimed chunk protection makes an exception for " + accessName +
-					" by the following " + categoryPlural + ": %1$s, if they are owned by a player in the group. If the " +
-					accessName + " protection is based on the mob griefing rule check, then the claimed neighbor chunks " +
-					"must also allow the " + accessName + "." + interactionOptionsTooltip;
+			comment = "When option Every is chosen, claimed chunk protection makes an exception for " + accessName +
+					" by the following " + categoryPlural + ": %1$s."
+					+ PlayerConfigConstants.PLAYER_GROUP_TOOLTIP_GENERAL +
+					"\nFor certain " + accessName + " interactions, the claimed neighbor chunks " +
+					"must also allow the " + accessName + ".";
 			translation = TRANSLATION_ROOT + category + "." + accessType;
 			commentTranslation = COMMENT_TRANSLATION_ROOT + category + "." + accessType;
 		} else {

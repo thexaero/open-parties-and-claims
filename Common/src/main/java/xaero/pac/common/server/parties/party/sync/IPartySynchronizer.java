@@ -18,8 +18,10 @@
 
 package xaero.pac.common.server.parties.party.sync;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 
 public interface IPartySynchronizer
 <
@@ -34,4 +36,6 @@ public interface IPartySynchronizer
 	public IPartyMemberDynamicInfoSynchronizer<P> getOftenSyncedInfoSync();
 	public void onServerTick();
 	public void onLazyPacketsDropped(ServerPlayer player);
+	public void sendPartyChatMessage(ServerPlayer player, Component message);
+	public void sendPartyActionResult(ServerPlayer player, PartyActionResult result, String targetName);
 }
