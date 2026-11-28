@@ -18,15 +18,13 @@
 
 package xaero.pac.common.server.parties.party.sync;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import xaero.pac.client.parties.party.ClientPartyAllyInfo;
 import xaero.pac.common.packet.ClientboundLoadingPacket;
-import xaero.pac.common.packet.parties.ClientboundPartyAllyPacket;
-import xaero.pac.common.packet.parties.ClientboundPartyNamePacket;
-import xaero.pac.common.packet.parties.ClientboundPartyPacket;
-import xaero.pac.common.packet.parties.ClientboundPartyPlayerPacket;
+import xaero.pac.common.packet.parties.*;
 import xaero.pac.common.packet.parties.ClientboundPartyPlayerPacket.Action;
 import xaero.pac.common.packet.parties.ClientboundPartyPlayerPacket.Type;
 import xaero.pac.common.parties.party.IPartyPlayerInfo;
@@ -35,6 +33,7 @@ import xaero.pac.common.parties.party.member.PartyInvite;
 import xaero.pac.common.parties.party.member.PartyMember;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.lazypacket.task.schedule.LazyPacketScheduleTaskHandler;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.parties.party.PartyManager;
 import xaero.pac.common.server.parties.party.ServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
@@ -277,6 +276,16 @@ public class PartySynchronizer extends AbstractPartySynchronizer implements IPar
 				(player.getUUID().equals(lastPartyOwner) || player.getUUID().equals(partyOwner)))//don't need a resync in such cases because nothing changes
 			return;
 		serverData.getServerClaimsManager().getClaimsManagerSynchronizer().fullClaimsSync(player, true);
+	}
+
+	@Override
+	public void sendPartyChatMessage(ServerPlayer player, Component message){
+		sendToClient(player, new ClientboundPartyMessagePacket(message), true);
+	}
+
+	@Override
+	public void sendPartyActionResult(ServerPlayer player, PartyActionResult result, String targetName) {
+		sendToClient(player, new ClientboundPartyActionResultPacket(result, targetName), true);
 	}
 
 	@Override

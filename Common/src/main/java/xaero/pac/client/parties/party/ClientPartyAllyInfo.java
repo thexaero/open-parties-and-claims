@@ -52,4 +52,12 @@ public class ClientPartyAllyInfo implements IClientPartyAllyInfo {
 		return allyDefaultName;
 	}
 
+	@Nonnull
+	@Override
+	public String getEffectiveAllyName() {
+		if(!allyName.isEmpty())
+			return allyName;
+		return allyDefaultName;
+	}
+
 }

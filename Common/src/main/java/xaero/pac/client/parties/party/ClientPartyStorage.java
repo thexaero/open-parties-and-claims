@@ -18,6 +18,7 @@
 
 package xaero.pac.client.parties.party;
 
+import xaero.pac.client.parties.party.chat.PartyChat;
 import xaero.pac.common.parties.party.IParty;
 
 import javax.annotation.Nonnull;
@@ -36,11 +37,17 @@ public class ClientPartyStorage implements IClientPartyStorage<ClientPartyAllyIn
 	private int loadingAllyLimit;
 	private final ClientPartyAllyInfoStorage allyInfoStorage;
 	private final ClientPartyMemberDynamicInfoSyncableStorage partyMemberDynamicInfoSyncableStorage;
+	private final PartyChat chat;
 	
-	private ClientPartyStorage(ClientPartyAllyInfoStorage allyInfoStorage, ClientPartyMemberDynamicInfoSyncableStorage partyMemberDynamicInfoSyncableStorage) {
+	private ClientPartyStorage(
+			ClientPartyAllyInfoStorage allyInfoStorage,
+			ClientPartyMemberDynamicInfoSyncableStorage partyMemberDynamicInfoSyncableStorage,
+			PartyChat chat
+	) {
 		super();
 		this.allyInfoStorage = allyInfoStorage;
 		this.partyMemberDynamicInfoSyncableStorage = partyMemberDynamicInfoSyncableStorage;
+		this.chat = chat;
 	}
 
 	@Override
@@ -127,6 +134,7 @@ public class ClientPartyStorage implements IClientPartyStorage<ClientPartyAllyIn
 			allyInfoStorage.clear();
 			partyMemberDynamicInfoSyncableStorage.clear();
 		}
+		chat.clear();
 	}
 
 	@Override
@@ -165,6 +173,11 @@ public class ClientPartyStorage implements IClientPartyStorage<ClientPartyAllyIn
 		return this.partyMemberDynamicInfoSyncableStorage;
 	}
 
+	@Override
+	public PartyChat getChat() {
+		return chat;
+	}
+
 	public void reset() {
 		setParty(null);
 	}
@@ -174,7 +187,11 @@ public class ClientPartyStorage implements IClientPartyStorage<ClientPartyAllyIn
 		private Builder() {}
 		
 		public ClientPartyStorage build() {
-			return new ClientPartyStorage(ClientPartyAllyInfoStorage.Builder.begin().build(), ClientPartyMemberDynamicInfoSyncableStorage.Builder.begin().build());
+			return new ClientPartyStorage(
+					ClientPartyAllyInfoStorage.Builder.begin().build(),
+					ClientPartyMemberDynamicInfoSyncableStorage.Builder.begin().build(),
+					PartyChat.Builder.begin().setMaxLines(30).build()
+			);
 		}
 		
 		public static Builder begin() {

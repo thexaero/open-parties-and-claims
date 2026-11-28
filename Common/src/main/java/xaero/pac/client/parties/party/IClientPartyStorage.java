@@ -19,6 +19,7 @@
 package xaero.pac.client.parties.party;
 
 import xaero.pac.client.parties.party.api.IClientPartyStorageAPI;
+import xaero.pac.client.parties.party.chat.IPartyChat;
 import xaero.pac.common.parties.party.IParty;
 
 import javax.annotation.Nonnull;
@@ -64,5 +65,7 @@ public interface IClientPartyStorage
 	public void setAllyLimit(int allyLimit);
 	
 	public void setInviteLimit(int inviteLimit);
+
+	public IPartyChat getChat();
 	
 }

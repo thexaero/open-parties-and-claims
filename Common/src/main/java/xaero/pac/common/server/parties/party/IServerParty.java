@@ -18,6 +18,8 @@
 
 package xaero.pac.common.server.parties.party;
 
+import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.parties.party.IParty;
 import xaero.pac.common.parties.party.IPartyPlayerInfo;
 import xaero.pac.common.parties.party.ally.IPartyAlly;
@@ -27,11 +29,11 @@ import xaero.pac.common.parties.party.member.IPartyMember;
 import xaero.pac.common.parties.party.member.PartyMemberRank;
 import xaero.pac.common.parties.party.member.api.IPartyMemberAPI;
 import xaero.pac.common.server.expiration.ObjectManagerIOExpirableObject;
-import xaero.pac.common.server.info.ServerInfo;
 import xaero.pac.common.server.parties.party.api.IServerPartyAPI;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 public interface IServerParty
@@ -93,5 +95,21 @@ public interface IServerParty
 	default boolean setRank(@Nonnull IPartyMemberAPI member, @Nonnull PartyMemberRank rank) {
 		return setRankTyped((M)member, rank);
 	}
+
+	PartyActionResult tryInvitePlayer(ServerPlayer byPlayer, UUID contextPlayerId, UUID targetPlayerId);
+
+	PartyActionResult tryKickPlayer(ServerPlayer byPlayer, UUID contextPlayerId, String targetUsername);
+
+	PartyActionResult tryRankPlayer(ServerPlayer byPlayer, UUID contextPlayerId, String targetUsername, PartyMemberRank rank);
+
+	PartyActionResult trySendPartyMessage(ServerPlayer byPlayer, UUID contextPlayerId, PlayerChatMessage message);
+
+	PartyActionResult tryLeave(ServerPlayer byPlayer, UUID contextPlayerId, String contextPlayerName);
+
+	PartyActionResult tryAddAlly(ServerPlayer byPlayer, UUID contextPlayerId, UUID allyId);
+
+	PartyActionResult tryRemoveAlly(ServerPlayer byPlayer, UUID contextPlayerId, UUID allyId);
+
+	PartyActionResult tryRename(ServerPlayer byPlayer, UUID contextPlayerId, String name);
 
 }
