@@ -23,9 +23,9 @@ import net.minecraft.ChatFormatting;
 public enum PartyMemberRank {
 	
 	MEMBER(ChatFormatting.GRAY),
-	CLAIMER(ChatFormatting.GREEN),
-	MODERATOR(ChatFormatting.AQUA),
-	ADMIN(ChatFormatting.YELLOW);
+	CLAIMER(ChatFormatting.GRAY),
+	MODERATOR(ChatFormatting.GREEN),
+	ADMIN(ChatFormatting.AQUA);
 	
 	private final ChatFormatting color;
 	private PartyMemberRank(ChatFormatting color) {

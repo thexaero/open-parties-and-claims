@@ -85,7 +85,11 @@ public interface IServerPartyAPI extends IPartyAPI {
 	@Nonnull
 	@Override
 	public String getDefaultName();
-	
+
+	@Nonnull
+	@Override
+	String getEffectiveName();
+
 	@Override
 	public boolean setRank(@Nonnull IPartyMemberAPI member, @Nonnull PartyMemberRank rank);
 
