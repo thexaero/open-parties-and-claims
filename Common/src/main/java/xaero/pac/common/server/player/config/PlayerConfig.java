@@ -67,35 +67,6 @@ public class PlayerConfig
 	public final static String PLAYER_CONFIG_ROOT = "playerConfig";
 	public final static String PLAYER_CONFIG_ROOT_DOT = PLAYER_CONFIG_ROOT + ".";
 
-	public static final String BUILTIN_EXCEPTION_LEVELS_TOOLTIP = """
-					The built-in player groups are:
-					
-					(N) Nobody
-					(P) Party - players or entities owned by players in the same party as you.
-					(A) Allies - players or entities owned by players in parties that are allied by yours.
-					(E) Every - all players/entities, even if not owned by anyone.""";
-	public static final String BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PLAYERS = """
-					The built-in player groups are:
-					
-					(N) Nobody
-					(P) Party - players in the same party as you.
-					(A) Allies - players in parties that are allied by yours.
-					(E) Every - all players.""";
-	public static final String BUILTIN_EXCEPTION_LEVELS_TOOLTIP_OWNED = """
-					The built-in player groups are:
-					
-					(N) Nobody
-					(P) Party - entities owned by players in the same party as you.
-					(A) Allies - entities owned by players in parties that are allied by yours.
-					(E) Every - all entities, even if not owned by anyone.""";
-	public static final String BUILTIN_EXCEPTION_LEVELS_TOOLTIP_PROJECTILE = """
-					The built-in player groups are:
-					
-					(N) Nobody
-					(P) Party - projectiles owned by players in the same party as you.
-					(A) Allies - projectiles owned by players in parties that are allied by yours.
-					(E) Every - all projectiles, even if not owned by anyone.""";
-
 	protected final PlayerConfigManager<P, ?> manager;
 	private final PlayerConfigType type;
 	private final UUID playerId;
