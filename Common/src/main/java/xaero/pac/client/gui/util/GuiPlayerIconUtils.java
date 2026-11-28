@@ -18,7 +18,7 @@
 
 package xaero.pac.client.gui.util;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -36,7 +36,7 @@ public class GuiPlayerIconUtils {
 		return "Dinnerbone".equals(playerName) || "Grumm".equals(playerName);
 	}
 
-	public static void renderIcon(GuiGraphics guiGraphics, int x, int y, Player player, Identifier skinTextureLocation) {
+	public static void renderIcon(GuiGraphicsExtractor guiGraphics, int x, int y, Player player, Identifier skinTextureLocation) {
 		boolean upsideDown = player != null && isPlayerUpsideDown(player);
 
 		int textureY = 8 + (upsideDown ? 8 : 0);

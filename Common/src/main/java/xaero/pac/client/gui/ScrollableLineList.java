@@ -21,7 +21,7 @@ package xaero.pac.client.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -170,7 +170,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
 		hovered = isActive() && isMouseOver(mouseX, mouseY);
 		if(!hovered)
 			lineToNarrate = focusedLine;
@@ -201,15 +201,15 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			effectiveOutlineColor = -1;
 		if(effectiveOutlineColor != 0){
 			int rightPos = x + effectiveWidth;
-			guiGraphics.hLine(x, rightPos - 1, y, effectiveOutlineColor);
-			guiGraphics.hLine(x, rightPos - 1, y + totalHeight - 1, effectiveOutlineColor);
-			guiGraphics.vLine(x, y, y + totalHeight - 1, effectiveOutlineColor);
-			guiGraphics.vLine(rightPos - 1, y, y + totalHeight - 1, effectiveOutlineColor);
+			guiGraphics.horizontalLine(x, rightPos - 1, y, effectiveOutlineColor);
+			guiGraphics.horizontalLine(x, rightPos - 1, y + totalHeight - 1, effectiveOutlineColor);
+			guiGraphics.verticalLine(x, y, y + totalHeight - 1, effectiveOutlineColor);
+			guiGraphics.verticalLine(rightPos - 1, y, y + totalHeight - 1, effectiveOutlineColor);
 		}
 		for(int i = 0; i < lines.size(); i++){
 			int lineY = y + i * lineHeight;
 			Line<?, ?> line = lines.get(i);
-			line.render(guiGraphics, x, lineY, mouseX, mouseY, delta);
+			line.extractRenderState(guiGraphics, x, lineY, mouseX, mouseY, delta);
 		}
 		if(renderingScrollbar){
 			guiGraphics.fill(x + w, y + 1, x + effectiveWidth - 1, y + totalHeight - 1, backgroundColor);
@@ -722,7 +722,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			return focused;
 		}
 
-		public void render(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, float delta) {
+		public void extractRenderState(GuiGraphicsExtractor guiGraphics, int x, int y, int mouseX, int mouseY, float delta) {
 			int relativeMouseX = mouseX - x;
 			int relativeMouseY = mouseY - y;
 			boolean hovered = isMouseOver(relativeMouseX, mouseY - ScrollableLineList.this.y);
@@ -740,8 +740,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				int focusColor = outlineColor;
 				if(ScrollableLineList.this.isFocused())
 					focusColor = -1;
-				guiGraphics.hLine(1, effectiveRight - 2, 0, focusColor);
-				guiGraphics.hLine(1, effectiveRight - 2, lineHeight - 1, focusColor);
+				guiGraphics.horizontalLine(1, effectiveRight - 2, 0, focusColor);
+				guiGraphics.horizontalLine(1, effectiveRight - 2, lineHeight - 1, focusColor);
 			}
 			if(hovered || focusedLine == this)
 				guiGraphics.fill(1, 1, effectiveRight - 1, lineHeight - 1, 0x11FFFFFF);
@@ -757,7 +757,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				IAbstractWidget widgetAccessor = (IAbstractWidget) widget;
 				widget.setX(widgetAccessor.getXaero_OPAC_relativeX() + x);
 				widget.setY(widgetAccessor.getXaero_OPAC_relativeY() + y);
-				widget.render(guiGraphics, mouseX, mouseY, delta);
+				widget.extractRenderState(guiGraphics, mouseX, mouseY, delta);
 			}
 			if(nonWidgetTooltip != null)//prioritizing widget tooltips
 				guiGraphics.setTooltipForNextFrame(screen.getFont(), nonWidgetTooltip, OPACTooltipPositioner.INSTANCE, mouseX, mouseY, false);
@@ -855,7 +855,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	public interface LineRenderer<D> {
 
 		void render(
-				GuiGraphics guiGraphics,
+				GuiGraphicsExtractor guiGraphics,
 				D data,
 				int w, int h,
 				int mouseX, int mouseY,

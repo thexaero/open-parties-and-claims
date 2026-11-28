@@ -23,8 +23,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -152,7 +151,7 @@ public class PartyScreen extends XPACScreen {
 				} else {
 					gg.blit(RenderPipelines.GUI_TEXTURED, GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 8, 8, 256, 256);
 				}
-				gg.drawString(Minecraft.getInstance().font, componentToRender, 24, (h - 7) / 2, color);
+				gg.text(Minecraft.getInstance().font, componentToRender, 24, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
 					return;
 				if(mx >= playerFaceX && mx < playerFaceX + 8 && my >= playerFaceY && my < playerFaceY + 8)
@@ -190,7 +189,7 @@ public class PartyScreen extends XPACScreen {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				gg.drawString(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
+				gg.text(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
 					return;
 				tc.accept(List.of(Component.literal(pi.getUUID() + "").getVisualOrderText()));
@@ -220,7 +219,7 @@ public class PartyScreen extends XPACScreen {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				gg.drawString(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
+				gg.text(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 				if(mx >= 0 && mx < w && my >= 0 && my <= h)
 					tc.accept(List.of(Component.literal(a.getAllyDefaultName()).getVisualOrderText()));
 			})
@@ -540,19 +539,19 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	@Override
-	public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
-		super.renderBackground(guiGraphics, mouseX, mouseY, partial);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+		super.extractBackground(guiGraphics, mouseX, mouseY, partial);
 		int partyNameOutlineColor = 0xFFA0A0A0;
 		int partyNameBackgroundColor = 0x50000000;
-		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
-		guiGraphics.hLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		guiGraphics.vLine(partyNameBGX, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
-		guiGraphics.vLine(partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.horizontalLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
+		guiGraphics.horizontalLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.verticalLine(partyNameBGX, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
+		guiGraphics.verticalLine(partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameBGY + partyNameBGH - 1, partyNameOutlineColor);
 		guiGraphics.fill(partyNameBGX + 1, partyNameBGY + 1, partyNameBGX + partyNameBGW - 1, partyNameBGY + partyNameBGH - 1, partyNameBackgroundColor);
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
 		if(renameButton != null) {
 			renameButton.setX(getRenameButtonX());
 			renameButton.active = isRenameButtonActive();
@@ -578,7 +577,7 @@ public class PartyScreen extends XPACScreen {
 			chatField.setCursorPosition(0);
 			chatField.setHighlightPos(0);
 		}
-		super.render(guiGraphics, mouseX, mouseY, partial);
+		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
 		if(searchBoxNeedsHint){
 			searchResponderPaused = true;
 			EditBoxUtils.setEditBoxValueChecked(currentSearchField, "", EditBox.DEFAULT_TEXT_COLOR);
@@ -588,7 +587,7 @@ public class PartyScreen extends XPACScreen {
 			EditBoxUtils.setEditBoxValueChecked(chatField, "", EditBox.DEFAULT_TEXT_COLOR);
 
 		if(currentParty != null && partyStorage.getPartyName() != null) {
-			guiGraphics.drawCenteredString(
+			guiGraphics.centeredText(
 					font, partyStorage.getPartyName(),
 					partyNameBGX + partyNameBGW / 2, partyNameBGY + partyNameBGH / 2 - 4, -1
 			);
@@ -599,9 +598,9 @@ public class PartyScreen extends XPACScreen {
 				guiGraphics.setTooltipForNextFrame(font, List.of(Component.literal(currentParty.getDefaultName()).getVisualOrderText()), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false);
 		}
 		if(!partiesEnabled)
-			guiGraphics.drawCenteredString(font, PARTIES_DISABLED, width / 2, height / 2 + 100, 0xFFFF5555);
+			guiGraphics.centeredText(font, PARTIES_DISABLED, width / 2, height / 2 + 100, 0xFFFF5555);
 		else if (OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage().isLoading())
-			guiGraphics.drawCenteredString(font, MainMenu.PARTY_SYNCING, width / 2, height / 2 + 100, -1);
+			guiGraphics.centeredText(font, MainMenu.PARTY_SYNCING, width / 2, height / 2 + 100, -1);
 	}
 
 	@Override

@@ -18,7 +18,7 @@
 
 package xaero.pac.client.gui.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -51,7 +51,7 @@ public class TexturedButton extends Button {
 	}
 
 	@Override
-	public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
 		int iconX = getX() + width / 2 - textureW / 2;
 		int iconY = getY() + height / 2 - textureH / 2;
 		int color = 0xFF404040;

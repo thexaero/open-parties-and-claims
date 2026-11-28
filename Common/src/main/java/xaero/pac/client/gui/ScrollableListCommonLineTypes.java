@@ -42,7 +42,7 @@ public class ScrollableListCommonLineTypes {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				gg.drawString(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
+				gg.text(Minecraft.getInstance().font, componentToRender, 5, (h - 7) / 2, color);
 			})
 			.build();
 
@@ -63,7 +63,7 @@ public class ScrollableListCommonLineTypes {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				gg.drawCenteredString(Minecraft.getInstance().font, componentToRender, w / 2, (h - 7) / 2, color);
+				gg.centeredText(Minecraft.getInstance().font, componentToRender, w / 2, (h - 7) / 2, color);
 			})
 			.build();
 
@@ -84,7 +84,7 @@ public class ScrollableListCommonLineTypes {
 				int color = -1;
 				if(!selected && !canSelectMore)
 					color = 0xFF777777;
-				gg.drawString(Minecraft.getInstance().font, componentToRender, w - 5 - Minecraft.getInstance().font.width(componentToRender), (h - 7) / 2, color);
+				gg.text(Minecraft.getInstance().font, componentToRender, w - 5 - Minecraft.getInstance().font.width(componentToRender), (h - 7) / 2, color);
 			})
 			.build();
 
