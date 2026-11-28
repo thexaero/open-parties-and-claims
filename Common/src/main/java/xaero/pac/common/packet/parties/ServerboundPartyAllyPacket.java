@@ -18,12 +18,12 @@
 
 package xaero.pac.common.packet.parties;
 
-import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
 import xaero.pac.common.claims.player.IPlayerDimensionClaims;
@@ -39,6 +39,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.parties.party.PartyActionResult;
+import xaero.pac.common.server.world.ServerLevelHelper;
 import xaero.pac.common.util.nbt.XaeroNbtUtil;
 
 import java.util.UUID;
@@ -86,7 +87,7 @@ public class ServerboundPartyAllyPacket {
 		public void accept(ServerboundPartyAllyPacket t, ServerPlayer serverPlayer) {
 			if(t == null)
 				return;
-			MinecraftServer server = serverPlayer.getServer();
+			MinecraftServer server = ServerLevelHelper.getServer(serverPlayer);
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(server);
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
@@ -97,7 +98,7 @@ public class ServerboundPartyAllyPacket {
 			UUID targetPartyId = targetParty == null ? null : targetParty.getId();
 			PartyActionResult result = party.tryAddAlly(serverPlayer, serverPlayer.getUUID(), targetPartyId);
 			if(!result.isSuccess()) {
-				String allyTargetName = server.getProfileCache().get(t.allyMemberId).map(GameProfile::getName).orElse("N/A");
+				String allyTargetName = server.services().nameToIdCache().get(t.allyMemberId).map(NameAndId::name).orElse("N/A");
 				partyManager.getPartySynchronizer().sendPartyActionResult(serverPlayer, result, allyTargetName);
 			}
 		}

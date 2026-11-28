@@ -39,6 +39,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.parties.party.PartyActionResult;
+import xaero.pac.common.server.world.ServerLevelHelper;
 import xaero.pac.common.util.nbt.XaeroNbtUtil;
 
 import java.util.UUID;
@@ -90,7 +91,7 @@ public class ServerboundPartyRankPacket {
 		public void accept(ServerboundPartyRankPacket t, ServerPlayer serverPlayer) {
 			if(t == null)
 				return;
-			MinecraftServer server = serverPlayer.getServer();
+			MinecraftServer server = ServerLevelHelper.getServer(serverPlayer);
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(server);
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();

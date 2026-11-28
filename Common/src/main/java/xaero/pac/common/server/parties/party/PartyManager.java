@@ -53,6 +53,7 @@ import xaero.pac.common.server.player.config.IPlayerConfigManager;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.player.party.ServerPlayerPartyOnlineCounterUpdater;
 import xaero.pac.common.server.task.ServerSpreadoutQueuedTaskHandler;
+import xaero.pac.common.server.world.ServerLevelHelper;
 import xaero.pac.common.util.linked.LinkedChain;
 
 import javax.annotation.Nonnull;
@@ -296,14 +297,14 @@ public final class PartyManager implements IPartyManager<ServerParty>, ObjectMan
 	}
 
 	@Override
-	public PartyActionResult tryCreate(ServerPlayer byPlayer, GameProfile ownerProfile) {
+	public PartyActionResult tryCreate(ServerPlayer byPlayer, NameAndId ownerProfile) {
 		if(!ServerConfig.CONFIG.partiesEnabled.get())
 			return PartyActionResult.DISABLED;
-		MinecraftServer server = byPlayer.getServer();
+		MinecraftServer server = ServerLevelHelper.getServer(byPlayer);
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
 				ServerData.from(server);
 		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
-		if(getPartyByOwner(ownerProfile.getId()) != null)
+		if(getPartyByOwner(ownerProfile.id()) != null)
 			return PartyActionResult.PARTY_ALREADY_CREATED;
 		IServerParty<?, ?, ?> party = createPartyForOwner(ownerProfile);
 		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_party_created"));
@@ -317,10 +318,10 @@ public final class PartyManager implements IPartyManager<ServerParty>, ObjectMan
 		if(!party.getOwner().getUUID().equals(contextPlayerId))
 			return PartyActionResult.DESTROYING_NOT_OWNER;
 		removeTypedParty(party);
-		MinecraftServer server = serverPlayer.getServer();
+		MinecraftServer server = ServerLevelHelper.getServer(serverPlayer);
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData =
 				ServerData.from(server);
-		new PartyOnActionUpdater().update(serverPlayer, serverData, party, serverData.getPlayerConfigManager(), mi -> true, Component.translatable("gui.xaero_parties_party_destroy_members_info", Component.literal(serverPlayer.getGameProfile().getName()).withStyle(s -> s.withColor(ChatFormatting.YELLOW))));
+		new PartyOnActionUpdater().update(serverPlayer, serverData, party, serverData.getPlayerConfigManager(), mi -> true, Component.translatable("gui.xaero_parties_party_destroy_members_info", Component.literal(serverPlayer.nameAndId().name()).withStyle(s -> s.withColor(ChatFormatting.YELLOW))));
 		return PartyActionResult.SUCCESS;
 	}
 

@@ -33,6 +33,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
@@ -146,7 +147,7 @@ public class PartyScreen extends XPACScreen {
 				gg.fill(playerFaceX + 1, playerFaceY + 1, playerFaceX + 9, playerFaceY + 9, playerFaceShadowColor);
 				if(isOnline) {
 					Player player = Minecraft.getInstance().level.getPlayerByUUID(pm.getUUID());
-					ResourceLocation playerSkinLocation = playerInfo.getSkin().texture();
+					ResourceLocation playerSkinLocation = playerInfo.getSkin().body().texturePath();
 					GuiPlayerIconUtils.renderIcon(gg, playerFaceX, playerFaceY, player, playerSkinLocation);
 				} else {
 					gg.blit(RenderPipelines.GUI_TEXTURED, GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 8, 8, 256, 256);
@@ -439,7 +440,7 @@ public class PartyScreen extends XPACScreen {
 		Collection<PlayerInfo> onlinePlayers = minecraft.getConnection().getOnlinePlayers();
 		for (PlayerInfo onlinePlayer : onlinePlayers) {
 			GameProfile onlinePlayerProfile = onlinePlayer.getProfile();
-			IPartyMember memberInfo = initForParty.getMemberInfo(onlinePlayerProfile.getId());
+			IPartyMember memberInfo = initForParty.getMemberInfo(onlinePlayerProfile.id());
 			if(memberInfo == null)
 				continue;
 			String memberNameKey = memberInfo.getUsername().toLowerCase();
@@ -516,7 +517,8 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	@Override
-	public boolean keyPressed(int code, int scancode, int mods) {
+	public boolean keyPressed(KeyEvent event) {
+		int code = event.key();
 		GuiEventListener focused = getFocused();
 		if(focused instanceof EditBox editBox && editBox.isFocused()){
 			if(code == InputConstants.KEY_RETURN || code == InputConstants.KEY_NUMPADENTER)
@@ -534,7 +536,7 @@ public class PartyScreen extends XPACScreen {
 				return true;
 			}
 		}
-		return super.keyPressed(code, scancode, mods);
+		return super.keyPressed(event);
 	}
 
 	@Override

@@ -81,7 +81,7 @@ public class AddPartyAlliesScreen extends IncludeElementScreen<GameProfile> {
 
 	@Override
 	protected Object createPacket(GameProfile input) {
-		return new ServerboundPartyAllyPacket(input.getId());
+		return new ServerboundPartyAllyPacket(input.id());
 	}
 
 	@Override
@@ -106,19 +106,19 @@ public class AddPartyAlliesScreen extends IncludeElementScreen<GameProfile> {
 			IClientParty<?, ?, ?> party = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage().getParty();
 			if(party == null)
 				return null;
-			String excludedName = mc.player.getGameProfile().getName();
+			String excludedName = mc.player.getGameProfile().name();
 			List<GameProfile> filteredOnlinePlayers = ClientPlayerUtils.getOnlinePlayers()
 					.filter(p -> {
-						String playerUsername = p.getName();
+						String playerUsername = p.name();
 						return !playerUsername.equals(excludedName) &&
 								party.searchUnrankedMembers(playerUsername) < 0 &&
 								party.searchRankedMembers(playerUsername) < 0;//not reason to ally self or your party
 					})
-					.sorted(Comparator.comparing(p -> p.getName().toLowerCase()))
+					.sorted(Comparator.comparing(p -> p.name().toLowerCase()))
 					.toList();
 			GameProfile[] options = filteredOnlinePlayers.toArray(new GameProfile[0]);
 			String[] optionNames = filteredOnlinePlayers.stream()
-					.map(GameProfile::getName).toList().toArray(new String[0]);
+					.map(GameProfile::name).toList().toArray(new String[0]);
 			return new AddPartyAlliesScreen(
 					escape, parent, listener, options, optionNames,
 					allowManualInput, manualInputMaxLength,

@@ -70,7 +70,7 @@ public class CreatePartyCommand {
 					IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 					PartyActionResult result = partyManager.tryCreate(player, ownerProfile);
 					if(!result.isSuccess()){
-						Component failureMessage = result.getMessage(ownerProfile.getName());
+						Component failureMessage = result.getMessage(ownerProfile.name());
 						if(failureMessage != null)
 							context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
 						return 0;

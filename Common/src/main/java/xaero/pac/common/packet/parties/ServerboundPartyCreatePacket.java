@@ -38,6 +38,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.parties.party.PartyActionResult;
+import xaero.pac.common.server.world.ServerLevelHelper;
 
 import java.util.function.BiConsumer;
 import java.util.function.Function;
@@ -78,12 +79,12 @@ public class ServerboundPartyCreatePacket {
 		public void accept(ServerboundPartyCreatePacket t, ServerPlayer serverPlayer) {
 			if(t == null)
 				return;
-			MinecraftServer server = serverPlayer.getServer();
+			MinecraftServer server = ServerLevelHelper.getServer(serverPlayer);
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(server);
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
-			String username = serverPlayer.getGameProfile().getName();
-			PartyActionResult result = partyManager.tryCreate(serverPlayer, serverPlayer.getGameProfile());
+			String username = serverPlayer.nameAndId().name();
+			PartyActionResult result = partyManager.tryCreate(serverPlayer, serverPlayer.nameAndId());
 			if(!result.isSuccess())
 				partyManager.getPartySynchronizer().sendPartyActionResult(serverPlayer, result, username);
 		}

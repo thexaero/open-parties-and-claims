@@ -32,6 +32,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarrationSupplier;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -315,7 +317,9 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		double mouseX = event.x();
+		double mouseY = event.y();
 		if(isMouseOver(mouseX, mouseY)) {
 			int totalLines = lineCountGetter.getAsInt();
 			boolean canScroll = totalLines > visibleNumberOfLines;
@@ -331,18 +335,22 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				return true;
 			}
 		}
-		return super.mouseClicked(mouseX - x, mouseY - y, button);
+		return super.mouseClicked(new MouseButtonEvent(mouseX - x, mouseY - y, event.buttonInfo()), doubleClick);
 	}
 
 	@Override
-	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+	public boolean mouseReleased(MouseButtonEvent event) {
+		double mouseX = event.x();
+		double mouseY = event.y();
 		scrollSliderGrabOffset = null;
-		return super.mouseReleased(mouseX - x, mouseY - y, button);
+		return super.mouseReleased(new MouseButtonEvent(mouseX - x, mouseY - y, event.buttonInfo()));
 	}
 
 	@Override
-	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-		return super.mouseDragged(mouseX - x, mouseY - y, button, dragX, dragY);
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		double mouseX = event.x();
+		double mouseY = event.y();
+		return super.mouseDragged(new MouseButtonEvent(mouseX - x, mouseY - y, event.buttonInfo()), dragX, dragY);
 	}
 
 	@Override
@@ -361,7 +369,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public boolean keyPressed(int code, int scancode, int mods) {
+	public boolean keyPressed(KeyEvent event) {
+		int code = event.key();
 		if(code == InputConstants.KEY_DOWN || code == InputConstants.KEY_UP){
 			if(lines.isEmpty())
 				return true;
@@ -391,7 +400,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			setFocused(lineToFocus);
 			return true;
 		}
-		boolean result = super.keyPressed(code, scancode, mods);
+		boolean result = super.keyPressed(event);
 		if(!result && (code == InputConstants.KEY_SPACE || code == InputConstants.KEY_RETURN || code == InputConstants.KEY_NUMPADENTER)){
 			if(focusedLine != null && selectableFilter.test(focusedLine.element, focusedLine.type))
 				toggleSelection(focusedLine);
@@ -777,10 +786,12 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		}
 
 		@Override
-		public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+			double mouseX = event.x();
+			double mouseY = event.y();
 			int lineY = visibleIndex * lineHeight;
 			double relativeMouseY = mouseY - lineY;
-			if(!super.mouseClicked(mouseX, relativeMouseY, button)){
+			if(!super.mouseClicked(new MouseButtonEvent(mouseX, relativeMouseY, event.buttonInfo()), doubleClick)){
 				if(isMouseOver(mouseX, mouseY)) {
 					ScrollableLineList.this.setFocused(ScrollableLineList.this.getFocused() == this ? null : this);
 					if(autoSelect)
@@ -793,17 +804,21 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		}
 
 		@Override
-		public boolean mouseReleased(double mouseX, double mouseY, int button) {
+		public boolean mouseReleased(MouseButtonEvent event) {
+			double mouseX = event.x();
+			double mouseY = event.y();
 			int lineY = visibleIndex * lineHeight;
 			double relativeMouseY = mouseY - lineY;
-			return super.mouseReleased(mouseX, relativeMouseY, button);
+			return super.mouseReleased(new MouseButtonEvent(mouseX, relativeMouseY, event.buttonInfo()));
 		}
 
 		@Override
-		public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+		public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+			double mouseX = event.x();
+			double mouseY = event.y();
 			int lineY = visibleIndex * lineHeight;
 			double relativeMouseY = mouseY - lineY;
-			return super.mouseDragged(mouseX, relativeMouseY, button, dragX, dragY);
+			return super.mouseDragged(new MouseButtonEvent(mouseX, relativeMouseY, event.buttonInfo()), dragX, dragY);
 		}
 
 		@Override
