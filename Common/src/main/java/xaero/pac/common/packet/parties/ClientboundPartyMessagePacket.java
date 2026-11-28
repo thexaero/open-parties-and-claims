@@ -48,7 +48,7 @@ public class ClientboundPartyMessagePacket {
 				CompoundTag tag = (CompoundTag) input.readNbt(NbtAccounter.unlimitedHeap());
 				if(tag == null)
 					return null;
-				String messageJson = tag.getString("m");
+				String messageJson = tag.getStringOr("m", "");
 				Component message = XaeroJsonUtils.fromJson(messageJson);
 				return new ClientboundPartyMessagePacket(message);
 			} catch(Throwable t){

@@ -55,6 +55,7 @@ import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.util.linked.ILinkedChainNode;
 import xaero.pac.common.util.linked.LinkedChain;
+import xaero.pac.common.util.nbt.XaeroNbtUtil;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -323,12 +324,12 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 		acceptComponent.getSiblings().add(
 				adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept")
 				.withStyle(s -> s.withColor(ChatFormatting.GREEN)
-						.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + PartyCommandRegister.COMMAND_PREFIX + " join " + getId()))
-						.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept_tooltip")))
+						.withClickEvent(new ClickEvent.RunCommand("/" + PartyCommandRegister.COMMAND_PREFIX + " join " + getId()))
+						.withHoverEvent(new HoverEvent.ShowText(adaptiveLocalizer.getFor(targetPlayer, "gui.xaero_parties_invite_target_message_accept_tooltip")))
 				)
 		);
 		targetPlayer.sendSystemMessage(acceptComponent);
-		Services.PLATFORM.getEntityAccess().getPersistentData(targetPlayer).putUUID("xaero_OPAC_LastInviteId", getId());
+		XaeroNbtUtil.putUUID(Services.PLATFORM.getEntityAccess().getPersistentData(targetPlayer), "xaero_OPAC_LastInviteId", getId());
 
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, Component.translatable("gui.xaero_parties_invite_party_message", callerName, targetNameComponent));
 		return PartyActionResult.SUCCESS;

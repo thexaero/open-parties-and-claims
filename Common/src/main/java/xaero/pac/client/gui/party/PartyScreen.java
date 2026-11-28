@@ -34,6 +34,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -148,7 +149,7 @@ public class PartyScreen extends XPACScreen {
 					ResourceLocation playerSkinLocation = playerInfo.getSkin().texture();
 					GuiPlayerIconUtils.renderIcon(gg, playerFaceX, playerFaceY, player, playerSkinLocation);
 				} else {
-					gg.blit(GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 256, 256);
+					gg.blit(RenderPipelines.GUI_TEXTURED, GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 8, 8, 256, 256);
 				}
 				gg.drawString(Minecraft.getInstance().font, componentToRender, 24, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
@@ -593,7 +594,7 @@ public class PartyScreen extends XPACScreen {
 					mouseX >= partyNameBGX && mouseX < partyNameBGX + partyNameBGW &&
 					mouseY >= partyNameBGY && mouseY < partyNameBGY + partyNameBGH
 			)
-				setTooltipForNextRenderPass(List.of(Component.literal(currentParty.getDefaultName()).getVisualOrderText()), DefaultTooltipPositioner.INSTANCE, false);
+				guiGraphics.setTooltipForNextFrame(font, List.of(Component.literal(currentParty.getDefaultName()).getVisualOrderText()), DefaultTooltipPositioner.INSTANCE, mouseX, mouseY, false);
 		}
 		if(!partiesEnabled)
 			guiGraphics.drawCenteredString(font, PARTIES_DISABLED, width / 2, height / 2 + 100, 0xFFFF5555);

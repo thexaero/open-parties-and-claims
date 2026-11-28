@@ -81,7 +81,7 @@ public class PartyOnActionUpdater {
 			partyName = partyCustomName;
 		Component partyNameComponent = Component.literal("[" + partyName + "]").withStyle(s ->
 				s.withColor(ChatFormatting.GOLD).withHoverEvent(
-						new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(party.getDefaultName()))
+						new HoverEvent.ShowText(Component.literal(party.getDefaultName()))
 				)
 		);
 
@@ -137,8 +137,8 @@ public class PartyOnActionUpdater {
 			serverMessageWithPartyName.getSiblings().add(adaptedServerMessage);
 			memberPlayer.sendSystemMessage(serverMessageWithPartyName);
 		} else {
-			Registry<ChatType> chatTypeRegistry = commandCaller.level().registryAccess().registryOrThrow(Registries.CHAT_TYPE);
-			Holder.Reference<ChatType> chatType = chatTypeRegistry.getHolderOrThrow(ChatType.TEAM_MSG_COMMAND_INCOMING);
+			Registry<ChatType> chatTypeRegistry = commandCaller.level().registryAccess().lookupOrThrow(Registries.CHAT_TYPE);
+			Holder.Reference<ChatType> chatType = chatTypeRegistry.get(ChatType.TEAM_MSG_COMMAND_INCOMING).get();
 			memberPlayer.sendChatMessage(
 					OutgoingChatMessage.create(playerChatMessage),
 					commandCaller.shouldFilterMessageTo(memberPlayer),

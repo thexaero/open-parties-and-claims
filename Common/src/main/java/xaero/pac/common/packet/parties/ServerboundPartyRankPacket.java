@@ -39,6 +39,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.parties.party.PartyActionResult;
+import xaero.pac.common.util.nbt.XaeroNbtUtil;
 
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -65,8 +66,8 @@ public class ServerboundPartyRankPacket {
 				CompoundTag tag = (CompoundTag) input.readNbt(NbtAccounter.unlimitedHeap());
 				if(tag == null)
 					return null;
-				UUID idToKick = tag.getUUID("i");
-				PartyMemberRank rank = PartyMemberRank.values()[tag.getInt("r")];
+				UUID idToKick = XaeroNbtUtil.getUUID(tag, "i").orElse(null);
+				PartyMemberRank rank = PartyMemberRank.values()[tag.getIntOr("r", 0)];
 				return new ServerboundPartyRankPacket(idToKick, rank);
 			} catch(Throwable t) {
 				return null;
@@ -76,7 +77,7 @@ public class ServerboundPartyRankPacket {
 		@Override
 		public void accept(ServerboundPartyRankPacket t, FriendlyByteBuf u) {
 			CompoundTag tag = new CompoundTag();
-			tag.putUUID("i", t.idToRank);
+			XaeroNbtUtil.putUUID(tag, "i", t.idToRank);
 			tag.putInt("r", t.rank.ordinal());
 			u.writeNbt(tag);
 		}

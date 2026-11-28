@@ -722,8 +722,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				lineToNarrate = this;
 			}
 			boolean selected = selectedElements.containsKey(element);
-			guiGraphics.pose().pushPose();
-			guiGraphics.pose().translate(x, y, 0);
+			guiGraphics.pose().pushMatrix();
+			guiGraphics.pose().translate(x, y);
 			int effectiveRight = w;
 			if(alwaysRenderScrollbar || lineCountGetter.getAsInt() > lines.size())
 				effectiveRight += SCROLL_BAR_WIDTH;
@@ -743,7 +743,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 					delta, selected, canSelectMore,
 					tt -> nonWidgetTooltip = tt
 			);
-			guiGraphics.pose().popPose();
+			guiGraphics.pose().popMatrix();
 			for (AbstractWidget widget : widgets) {
 				IAbstractWidget widgetAccessor = (IAbstractWidget) widget;
 				widget.setX(widgetAccessor.getXaero_OPAC_relativeX() + x);
@@ -751,7 +751,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				widget.render(guiGraphics, mouseX, mouseY, delta);
 			}
 			if(nonWidgetTooltip != null)//prioritizing widget tooltips
-				screen.setTooltipForNextRenderPass(nonWidgetTooltip, OPACTooltipPositioner.INSTANCE, false);
+				guiGraphics.setTooltipForNextFrame(screen.getFont(), nonWidgetTooltip, OPACTooltipPositioner.INSTANCE, mouseX, mouseY, false);
 		}
 
 		@Override

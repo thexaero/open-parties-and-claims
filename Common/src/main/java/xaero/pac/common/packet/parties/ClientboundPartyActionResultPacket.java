@@ -51,9 +51,9 @@ public class ClientboundPartyActionResultPacket {
 				CompoundTag tag = (CompoundTag) input.readNbt(NbtAccounter.unlimitedHeap());
 				if(tag == null)
 					return null;
-				int resultIndex = tag.getInt("r");
+				int resultIndex = tag.getIntOr("r", 0);
 				PartyActionResult result = PartyActionResult.values()[resultIndex];
-				String targetName = tag.getString("n");
+				String targetName = tag.getStringOr("n", "");
 				return new ClientboundPartyActionResultPacket(result, targetName);
 			} catch(Throwable t){
 				OpenPartiesAndClaims.LOGGER.error("invalid packet", t);
