@@ -18,8 +18,6 @@
 
 package xaero.pac.common.packet.parties;
 
-import com.fasterxml.jackson.core.sym.Name;
-import com.mojang.authlib.GameProfile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;

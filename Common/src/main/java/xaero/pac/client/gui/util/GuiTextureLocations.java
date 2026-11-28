@@ -18,11 +18,11 @@
 
 package xaero.pac.client.gui.util;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import xaero.pac.OpenPartiesAndClaims;
 
 public class GuiTextureLocations {
 
-	public static ResourceLocation MAIN = ResourceLocation.fromNamespaceAndPath(OpenPartiesAndClaims.MOD_ID, "gui/gui.png");
+	public static Identifier MAIN = Identifier.fromNamespaceAndPath(OpenPartiesAndClaims.MOD_ID, "gui/gui.png");
 
 }

@@ -23,7 +23,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class TexturedButton extends Button {
 	
@@ -33,9 +33,9 @@ public class TexturedButton extends Button {
 	protected int textureH;
 	protected final int factorW;
 	protected final int factorH;
-	protected ResourceLocation texture;
+	protected Identifier texture;
 
-	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, ResourceLocation texture, Button.OnPress onPress, int factorW, int factorH) {
+	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, Identifier texture, Button.OnPress onPress, int factorW, int factorH) {
 		super(x, y, w, h, Component.literal(""), onPress, DEFAULT_NARRATION);
 		this.textureX = textureX;
 		this.textureY = textureY;
@@ -46,12 +46,12 @@ public class TexturedButton extends Button {
 		this.factorH = factorH;
 	}
 
-	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, ResourceLocation texture, Button.OnPress onPress) {
+	public TexturedButton(int x, int y, int w, int h, int textureX, int textureY, int textureW, int textureH, Identifier texture, Button.OnPress onPress) {
 		this(x, y, w, h, textureX, textureY, textureW, textureH, texture, onPress, 256, 256);
 	}
-	
+
 	@Override
-	public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
+	public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
 		int iconX = getX() + width / 2 - textureW / 2;
 		int iconY = getY() + height / 2 - textureH / 2;
 		int color = 0xFF404040;

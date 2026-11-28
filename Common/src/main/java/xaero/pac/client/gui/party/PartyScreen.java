@@ -40,7 +40,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.client.controls.keybinding.IKeyBindingHelper;
@@ -147,7 +147,7 @@ public class PartyScreen extends XPACScreen {
 				gg.fill(playerFaceX + 1, playerFaceY + 1, playerFaceX + 9, playerFaceY + 9, playerFaceShadowColor);
 				if(isOnline) {
 					Player player = Minecraft.getInstance().level.getPlayerByUUID(pm.getUUID());
-					ResourceLocation playerSkinLocation = playerInfo.getSkin().body().texturePath();
+					Identifier playerSkinLocation = playerInfo.getSkin().body().texturePath();
 					GuiPlayerIconUtils.renderIcon(gg, playerFaceX, playerFaceY, player, playerSkinLocation);
 				} else {
 					gg.blit(RenderPipelines.GUI_TEXTURED, GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 8, 8, 256, 256);
@@ -503,7 +503,7 @@ public class PartyScreen extends XPACScreen {
 		viewedTab = tab;
 		EditBox currentSearchField = searchFields.get(tab);
 		currentSearchField.setValue("");
-		init(minecraft, width, height);
+		init(width, height);
 		setFocused(sideBarTabButtons.get(oldTab));
 	}
 
@@ -560,7 +560,7 @@ public class PartyScreen extends XPACScreen {
 		IClientPartyStorage<?, ?, ?> partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
 		IClientParty<?, ?, ?> currentParty = partyStorage.getParty();
 		if(initForParty != currentParty)
-			init(minecraft, width, height);
+			init(width, height);
 		if(viewedTab == SideBarTab.ONLINE && System.currentTimeMillis() - lastOnlineUpdateTime > 1000)
 			updateOnlineLists();
 		EditBox currentSearchField = searchFields.get(viewedTab);
@@ -615,7 +615,7 @@ public class PartyScreen extends XPACScreen {
 		viewedTab = SideBarTab.SINGLE_MEMBER;
 		ScrollableLineList sideBarList = sideBarLists.get(viewedTab);
 		sideBarList.clearSelection();
-		init(minecraft, width, height);
+		init(width, height);
 		setFocused(sideBarLists.get(viewedTab));
 	}
 
@@ -624,7 +624,7 @@ public class PartyScreen extends XPACScreen {
 		viewedTab = SideBarTab.SINGLE_INVITE;
 		ScrollableLineList sideBarList = sideBarLists.get(viewedTab);
 		sideBarList.clearSelection();
-		init(minecraft, width, height);
+		init(width, height);
 		setFocused(sideBarLists.get(viewedTab));
 	}
 
@@ -633,7 +633,7 @@ public class PartyScreen extends XPACScreen {
 		viewedTab = SideBarTab.SINGLE_ALLY;
 		ScrollableLineList sideBarList = sideBarLists.get(viewedTab);
 		sideBarList.clearSelection();
-		init(minecraft, width, height);
+		init(width, height);
 		setFocused(sideBarLists.get(viewedTab));
 	}
 
