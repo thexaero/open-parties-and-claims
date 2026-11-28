@@ -20,7 +20,6 @@ package xaero.pac.common.server.parties.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -41,6 +40,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
+import xaero.pac.common.server.parties.party.PartyActionResult;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
@@ -70,10 +70,16 @@ public class DestroyPartyConfirmCommand {
 						contextPlayerId = player.getUUID();
 					MinecraftServer server = context.getSource().getServer();
 					IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
+					AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 					IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 					IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
-					partyManager.removeTypedParty(playerParty);
-					new PartyOnCommandUpdater().update(player, serverData, playerParty, serverData.getPlayerConfigManager(), mi -> true, Component.translatable("gui.xaero_parties_party_destroy_members_info", Component.literal(player.nameAndId().name()).withStyle(s -> s.withColor(ChatFormatting.YELLOW))));
+					PartyActionResult result = partyManager.tryDestroy(player, contextPlayerId, playerParty);
+					if(!result.isSuccess()){
+						Component failureMessage = result.getMessage(null);
+						if(failureMessage != null)
+							context.getSource().sendFailure(adaptiveLocalizer.getFor(player, failureMessage));
+						return 0;
+					}
 					return 1;
 				})));
 		dispatcher.register(command);

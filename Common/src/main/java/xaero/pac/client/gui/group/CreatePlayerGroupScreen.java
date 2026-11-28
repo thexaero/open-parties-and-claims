@@ -57,11 +57,12 @@ public class CreatePlayerGroupScreen extends SimpleCreationScreen<CreatePlayerGr
 			Component rules2,
 			Component editBoxName,
 			int maxInputLength,
+			String initialInput,
 			Consumer<String> listener,
 			PlayerConfigClientStorage configData,
 			List<String> existingEditorGroups
 	) {
-		super(escape, parent, title, chooseId, rules1, rules2, editBoxName, maxInputLength);
+		super(escape, parent, title, chooseId, rules1, rules2, editBoxName, maxInputLength, initialInput);
 		this.listener = listener;
 		this.configData = configData;
 		this.existingEditorGroups = existingEditorGroups;
@@ -161,7 +162,7 @@ public class CreatePlayerGroupScreen extends SimpleCreationScreen<CreatePlayerGr
 			return new CreatePlayerGroupScreen(
 					escape, parent, title, chooseId,
 					rules1, rules2, editBoxName, maxInputLength,
-					listener, configData,
+					initialInput, listener, configData,
 					existingEditorGroups
 			);
 		}

@@ -25,6 +25,7 @@ import xaero.pac.common.parties.party.member.PartyMemberRank;
 import xaero.pac.common.util.linked.LinkedChain;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -86,8 +87,8 @@ public abstract class Party implements IParty<PartyMember, PartyInvite, PartyAll
 	public PartyMember addMember(UUID memberUUID, PartyMemberRank rank, String playerUsername) {
 		return addMemberClean(memberUUID, rank, playerUsername);
 	}
-	
-	private boolean addStaff(PartyMember m) {
+
+	protected boolean addStaff(PartyMember m) {
 		int binarySearch = Collections.binarySearch(sortedStaffInfo, m);
 		if(binarySearch < 0) {
 			sortedStaffInfo.add(-binarySearch - 1, m);
@@ -96,7 +97,7 @@ public abstract class Party implements IParty<PartyMember, PartyInvite, PartyAll
 		return false;
 	}
 	
-	private boolean removeStaff(PartyMember m) {
+	protected boolean removeStaff(PartyMember m) {
 		int binarySearch = Collections.binarySearch(sortedStaffInfo, m);
 		if(binarySearch >= 0) {
 			sortedStaffInfo.remove(binarySearch);
@@ -145,6 +146,12 @@ public abstract class Party implements IParty<PartyMember, PartyInvite, PartyAll
 		return memberInfo.get(memberUUID);
 	}
 
+	@Nullable
+	@Override
+	public PartyInvite getInvite(@Nonnull UUID playerId) {
+		return invitedPlayers.get(playerId);
+	}
+
 	@Override
 	public void addAllyParty(UUID partyId) {
 		addAllyPartyClean(partyId);
@@ -185,6 +192,7 @@ public abstract class Party implements IParty<PartyMember, PartyInvite, PartyAll
 		PartyInvite playerInfo = new PartyInvite(playerUUID);
 		playerInfo.setUsername(playerUsername);
 		invitedPlayers.put(playerUUID, playerInfo);
+		linkedInvitedPlayers.add(playerInfo);
 		return playerInfo;
 	}
 
@@ -201,7 +209,10 @@ public abstract class Party implements IParty<PartyMember, PartyInvite, PartyAll
 	}
 
 	protected PartyInvite removeInvitedPlayer(UUID playerId) {
-		return invitedPlayers.remove(playerId);
+		PartyInvite removedInvite = invitedPlayers.remove(playerId);
+		if(removedInvite != null)
+			linkedInvitedPlayers.remove(removedInvite);
+		return removedInvite;
 	}
 
 	@Nonnull

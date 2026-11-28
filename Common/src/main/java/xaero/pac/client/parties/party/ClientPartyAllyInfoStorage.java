@@ -18,6 +18,10 @@
 
 package xaero.pac.client.parties.party;
 
+import net.minecraft.client.Minecraft;
+import xaero.pac.client.gui.party.PartyScreen;
+import xaero.pac.common.util.FastStringSortedList;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -26,31 +30,59 @@ import java.util.UUID;
 
 public class ClientPartyAllyInfoStorage implements IClientPartyAllyInfoStorage<ClientPartyAllyInfo> {
 
-	private final Map<UUID, ClientPartyAllyInfo> cache;
+	private final Map<UUID, ClientPartyAllyInfo> allies;
+	private final FastStringSortedList<ClientPartyAllyInfo> sortedAllies;
 
-	private ClientPartyAllyInfoStorage(Map<UUID, ClientPartyAllyInfo> cache) {
+	private ClientPartyAllyInfoStorage(Map<UUID, ClientPartyAllyInfo> allies, FastStringSortedList<ClientPartyAllyInfo> sortedAllies) {
 		super();
-		this.cache = cache;
+		this.allies = allies;
+		this.sortedAllies = sortedAllies;
 	}
 	
 	@Nullable
 	@Override
 	public ClientPartyAllyInfo get(@Nonnull UUID id) {
-		return cache.get(id);
+		return allies.get(id);
 	}
 	
 	public void add(ClientPartyAllyInfo info) {
-		cache.put(info.getAllyId(), info);
+		ClientPartyAllyInfo current = allies.get(info.getAllyId());
+		if(current != null)
+			sortedAllies.remove(current.getEffectiveAllyName().toLowerCase(), current);
+		allies.put(info.getAllyId(), info);
+		sortedAllies.add(info.getEffectiveAllyName().toLowerCase(), info);
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
+			partyScreen.onAlliesUpdate();
 	}
 
 	@Override
 	public void remove(UUID id) {
-		cache.remove(id);
+		ClientPartyAllyInfo removedAlly = allies.remove(id);
+		sortedAllies.remove(removedAlly.getEffectiveAllyName().toLowerCase(), removedAlly);
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
+			partyScreen.onAlliesUpdate();
 	}
 
 	@Override
 	public void clear() {
-		cache.clear();
+		allies.clear();
+		sortedAllies.clear();
+		if(Minecraft.getInstance().gui.screen() instanceof PartyScreen partyScreen)
+			partyScreen.onAlliesUpdate();
+	}
+
+	@Override
+	public ClientPartyAllyInfo getAllyInfo(int index){
+		return sortedAllies.get(index);
+	}
+
+	@Override
+	public int getAllyIndex(String partyName) {
+		return sortedAllies.getIndex(partyName.toLowerCase());
+	}
+
+	public int getCount(){
+		return sortedAllies.size();
 	}
 	
 	public static final class Builder {
@@ -58,7 +90,7 @@ public class ClientPartyAllyInfoStorage implements IClientPartyAllyInfoStorage<C
 		private Builder() {}
 		
 		public ClientPartyAllyInfoStorage build() {
-			return new ClientPartyAllyInfoStorage(new HashMap<>());
+			return new ClientPartyAllyInfoStorage(new HashMap<>(), new FastStringSortedList<>(3));
 		}
 		
 		public static Builder begin() {

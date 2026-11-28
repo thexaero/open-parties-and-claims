@@ -382,6 +382,7 @@ public class PlayerGroupsScreen extends XPACScreen {
 						.setDefaultGroupIds(defaultGroupIds)
 						.setListener(this::onGroupIncluded)
 						.setParent(this)
+						.setMaxSelections(Math.min(20, groupSpace - usedGroupSpace))
 						.build()
 		);
 	}
@@ -418,6 +419,7 @@ public class PlayerGroupsScreen extends XPACScreen {
 						.setConfigData(configData)
 						.setListener(this::onPlayerIncluded)
 						.setParent(this)
+						.setMaxSelections(Math.min(20, groupSpace - usedGroupSpace))
 						.build()
 		);
 	}

@@ -31,6 +31,7 @@ import net.minecraft.network.chat.Component;
 import xaero.pac.client.gui.widget.dropdown.DropDownWidget;
 import xaero.pac.client.gui.widget.dropdown.IDropDownContainer;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class XPACScreen extends Screen implements IDropDownContainer {
@@ -49,16 +50,19 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 	protected final Screen escape;
 	protected final Screen parent;
 	protected DropDownWidget openDropdown;
+	protected List<ScrollableLineList> scrollableLineLists;
 
 	protected XPACScreen(Screen escape, Screen parent, Component p_96550_) {
 		super(p_96550_);
 		this.escape = escape;
 		this.parent = parent;
+		this.scrollableLineLists = new ArrayList<>();
 	}
 
 	@Override
 	protected void init() {
 		super.init();
+		scrollableLineLists.clear();
 		openDropdown = null;
 	}
 
@@ -101,6 +105,7 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		scrollableLineLists.forEach(l -> l.mouseReleased(event));
 		if(openDropdown != null)
 			if(openDropdown.mouseReleased(event))
 				return true;
@@ -188,6 +193,11 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 
 	public Screen getParent() {
 		return parent;
+	}
+
+	public void addScrollableLineList(ScrollableLineList scrollableLineList){
+		scrollableLineLists.add(scrollableLineList);
+		addRenderableWidget(scrollableLineList);
 	}
 
 }
