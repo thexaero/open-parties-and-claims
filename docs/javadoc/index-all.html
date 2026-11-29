@@ -98,6 +98,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Allow access to chunk, ignoring normal OPAC checks</div>
 </dd>
+<dt><a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html#ALLOWED_TO_ADD_FORCELOADS" class="member-name-link">ALLOWED_TO_ADD_FORCELOADS</a> - Static variable in class xaero.pac.common.server.player.config.api.v2.<a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html" title="class in xaero.pac.common.server.player.config.api.v2">PlayerConfigOptions</a></dt>
+<dd>
+<div class="block">Whether this player is allowed to add forceloaded claims.</div>
+</dd>
+<dt><a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html#ALLOWED_TO_CLAIM" class="member-name-link">ALLOWED_TO_CLAIM</a> - Static variable in class xaero.pac.common.server.player.config.api.v2.<a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html" title="class in xaero.pac.common.server.player.config.api.v2">PlayerConfigOptions</a></dt>
+<dd>
+<div class="block">Whether this player is allowed to make claims.</div>
+</dd>
 <dt><a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html#ALREADY_CLAIMED" class="member-name-link">ALREADY_CLAIMED</a> - Enum constant in enum class xaero.pac.common.claims.result.api.<a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html" title="enum class in xaero.pac.common.claims.result.api">ClaimResult.Type</a></dt>
 <dd>
 <div class="block">The chunk is already claimed</div>
@@ -382,6 +390,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Whether the claimed chunk protection makes an exception for chorus fruit teleportation into the claim.</div>
 </dd>
+<dt><a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html#CLAIM_EXCEPTION_CLAIM_NEXT_TO" class="member-name-link">CLAIM_EXCEPTION_CLAIM_NEXT_TO</a> - Static variable in class xaero.pac.common.server.player.config.api.v2.<a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html" title="class in xaero.pac.common.server.player.config.api.v2">PlayerConfigOptions</a></dt>
+<dd>
+<div class="block">Players whose claims you want to be able to claim next to.</div>
+</dd>
 <dt><a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html#CLAIM_EXCEPTION_CROP_TRAMPLE" class="member-name-link">CLAIM_EXCEPTION_CROP_TRAMPLE</a> - Static variable in class xaero.pac.common.server.player.config.api.v2.<a href="xaero/pac/common/server/player/config/api/v2/PlayerConfigOptions.html" title="class in xaero.pac.common.server.player.config.api.v2">PlayerConfigOptions</a></dt>
 <dd>
 <div class="block">Whether the claimed chunk protection makes an exception for crop trample.</div>
@@ -596,6 +608,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="xaero/pac/common/server/player/permission/api/UsedPermissionNodes.html#CLAIMING_ANCHOR_RANGE" class="member-name-link">CLAIMING_ANCHOR_RANGE</a> - Static variable in class xaero.pac.common.server.player.permission.api.<a href="xaero/pac/common/server/player/permission/api/UsedPermissionNodes.html" title="class in xaero.pac.common.server.player.permission.api">UsedPermissionNodes</a></dt>
 <dd>
 <div class="block">The claiming anchor range int "permission".</div>
+</dd>
+<dt><a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html#CLAIMING_NOT_ALLOWED_IN_CONFIG" class="member-name-link">CLAIMING_NOT_ALLOWED_IN_CONFIG</a> - Enum constant in enum class xaero.pac.common.claims.result.api.<a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html" title="enum class in xaero.pac.common.claims.result.api">ClaimResult.Type</a></dt>
+<dd>
+<div class="block">Claiming is not allowed in player config</div>
+</dd>
+<dt><a href="xaero/pac/common/server/player/permission/api/UsedPermissionNodes.html#CLAIMING_PAUSED" class="member-name-link">CLAIMING_PAUSED</a> - Static variable in class xaero.pac.common.server.player.permission.api.<a href="xaero/pac/common/server/player/permission/api/UsedPermissionNodes.html" title="class in xaero.pac.common.server.player.permission.api">UsedPermissionNodes</a></dt>
+<dd>
+<div class="block">The permission which pauses claiming by the player.</div>
+</dd>
+<dt><a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html#CLAIMING_PAUSED_PERMISSION" class="member-name-link">CLAIMING_PAUSED_PERMISSION</a> - Enum constant in enum class xaero.pac.common.claims.result.api.<a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html" title="enum class in xaero.pac.common.claims.result.api">ClaimResult.Type</a></dt>
+<dd>
+<div class="block">Claiming is paused by permission</div>
 </dd>
 <dt><a href="xaero/pac/common/claims/action/api/ClaimingAction.html" class="type-name-link" title="enum class in xaero.pac.common.claims.action.api">ClaimingAction</a> - Enum Class in <a href="xaero/pac/common/claims/action/api/package-summary.html">xaero.pac.common.claims.action.api</a></dt>
 <dd>
@@ -1559,6 +1583,18 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Gets the effective value of a config option.</div>
 </dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAllyInfoAPI.html#getEffectiveAllyName()" class="member-name-link">getEffectiveAllyName()</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAllyInfoAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAllyInfoAPI</a></dt>
+<dd>
+<div class="block">Gets the effective name of the ally party.</div>
+</dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getEffectiveName()" class="member-name-link">getEffectiveName()</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="xaero/pac/common/parties/party/api/IPartyAPI.html#getEffectiveName()" class="member-name-link">getEffectiveName()</a> - Method in interface xaero.pac.common.parties.party.api.<a href="xaero/pac/common/parties/party/api/IPartyAPI.html" title="interface in xaero.pac.common.parties.party.api">IPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the effective name of this party.</div>
+</dd>
+<dt><a href="xaero/pac/common/server/parties/party/api/IServerPartyAPI.html#getEffectiveName()" class="member-name-link">getEffectiveName()</a> - Method in interface xaero.pac.common.server.parties.party.api.<a href="xaero/pac/common/server/parties/party/api/IServerPartyAPI.html" title="interface in xaero.pac.common.server.parties.party.api">IServerPartyAPI</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="xaero/pac/common/server/player/config/api/IPlayerConfigAPI.html#getEffectiveSubConfig(int)" class="member-name-link">getEffectiveSubConfig(int)</a> - Method in interface xaero.pac.common.server.player.config.api.<a href="xaero/pac/common/server/player/config/api/IPlayerConfigAPI.html" title="interface in xaero.pac.common.server.player.config.api">IPlayerConfigAPI</a></dt>
 <dd>
 <div class="deprecation-block"><span class="deprecated-label">Deprecated.</span>
@@ -1745,6 +1781,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="xaero/pac/common/server/player/permission/api/IPlayerPermissionSystemAPI.html#getIntPermission(net.minecraft.server.level.ServerPlayer,xaero.pac.common.server.player.permission.api.IPermissionNodeAPI)" class="member-name-link">getIntPermission(ServerPlayer, IPermissionNodeAPI&lt;Integer&gt;)</a> - Method in interface xaero.pac.common.server.player.permission.api.<a href="xaero/pac/common/server/player/permission/api/IPlayerPermissionSystemAPI.html" title="interface in xaero.pac.common.server.player.permission.api">IPlayerPermissionSystemAPI</a></dt>
 <dd>
 <div class="block">Gets the value of an integer permission for a specified player.</div>
+</dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getInvite(int)" class="member-name-link">getInvite(int)</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the player invite info at a given index, sorted alphabetically by the lowercased player usernames.</div>
+</dd>
+<dt><a href="xaero/pac/common/parties/party/api/IPartyAPI.html#getInvite(java.util.UUID)" class="member-name-link">getInvite(UUID)</a> - Method in interface xaero.pac.common.parties.party.api.<a href="xaero/pac/common/parties/party/api/IPartyAPI.html" title="interface in xaero.pac.common.parties.party.api">IPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the player info for an active party invitation for a specified player UUID.</div>
 </dd>
 <dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getInviteCount()" class="member-name-link">getInviteCount()</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
 <dd>&nbsp;</dd>
@@ -2207,6 +2251,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Gets the rank of this party member.</div>
 </dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getRankedMemberCount()" class="member-name-link">getRankedMemberCount()</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the number of ranked (at least CLAIMER) members in this party.</div>
+</dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getRankedPartyMember(int)" class="member-name-link">getRankedPartyMember(int)</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the ranked (at least CLAIMER) party member info at a given index, sorted alphabetically by the
+ lowercased player usernames.</div>
+</dd>
 <dt><a href="xaero/pac/common/server/player/config/api/IPlayerConfigAPI.html#getRaw(xaero.pac.common.server.player.config.api.IPlayerConfigOptionSpecAPI)" class="member-name-link">getRaw(IPlayerConfigOptionSpecAPI&lt;T&gt;)</a> - Method in interface xaero.pac.common.server.player.config.api.<a href="xaero/pac/common/server/player/config/api/IPlayerConfigAPI.html" title="interface in xaero.pac.common.server.player.config.api">IPlayerConfigAPI</a></dt>
 <dd>
 <div class="deprecation-block"><span class="deprecated-label">Deprecated.</span>
@@ -2638,6 +2691,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="xaero/pac/client/parties/party/api/IClientPartyStorageAPI.html#getUIMemberCount()" class="member-name-link">getUIMemberCount()</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyStorageAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyStorageAPI</a></dt>
 <dd>
 <div class="block">Gets the number of members in the local client player's party, meant for the UI.</div>
+</dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getUnrankedMemberCount()" class="member-name-link">getUnrankedMemberCount()</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the number of unranked members in this party.</div>
+</dd>
+<dt><a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html#getUnrankedPartyMember(int)" class="member-name-link">getUnrankedPartyMember(int)</a> - Method in interface xaero.pac.client.parties.party.api.<a href="xaero/pac/client/parties/party/api/IClientPartyAPI.html" title="interface in xaero.pac.client.parties.party.api">IClientPartyAPI</a></dt>
+<dd>
+<div class="block">Gets the unranked party member info at a given index, sorted alphabetically by the lowercased player usernames.</div>
 </dd>
 <dt><a href="xaero/pac/common/server/player/config/group/api/IServerPlayerConfigGroupManagerAPI.html#getUnwrapped(java.lang.String)" class="member-name-link">getUnwrapped(String)</a> - Method in interface xaero.pac.common.server.player.config.group.api.<a href="xaero/pac/common/server/player/config/group/api/IServerPlayerConfigGroupManagerAPI.html" title="interface in xaero.pac.common.server.player.config.group.api">IServerPlayerConfigGroupManagerAPI</a></dt>
 <dd>
@@ -3507,6 +3568,18 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
+<dt><a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html#NEW_FORCELOADS_NOT_ALLOWED_IN_CONFIG" class="member-name-link">NEW_FORCELOADS_NOT_ALLOWED_IN_CONFIG</a> - Enum constant in enum class xaero.pac.common.claims.result.api.<a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html" title="enum class in xaero.pac.common.claims.result.api">ClaimResult.Type</a></dt>
+<dd>
+<div class="block">New forceloads are not allowed in player config</div>
+</dd>
+<dt><a href="xaero/pac/common/server/player/permission/api/UsedPermissionNodes.html#NEW_FORCELOADS_PAUSED" class="member-name-link">NEW_FORCELOADS_PAUSED</a> - Static variable in class xaero.pac.common.server.player.permission.api.<a href="xaero/pac/common/server/player/permission/api/UsedPermissionNodes.html" title="class in xaero.pac.common.server.player.permission.api">UsedPermissionNodes</a></dt>
+<dd>
+<div class="block">The permission which pauses new forceloads by the player.</div>
+</dd>
+<dt><a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html#NEW_FORCELOADS_PAUSED_PERMISSION" class="member-name-link">NEW_FORCELOADS_PAUSED_PERMISSION</a> - Enum constant in enum class xaero.pac.common.claims.result.api.<a href="xaero/pac/common/claims/result/api/ClaimResult.Type.html" title="enum class in xaero.pac.common.claims.result.api">ClaimResult.Type</a></dt>
+<dd>
+<div class="block">New forceloads are paused by permission</div>
+</dd>
 <dt><a href="xaero/pac/common/player/config/group/api/PlayerConfigGroupActionError.html#NO_EFFECT" class="member-name-link">NO_EFFECT</a> - Enum constant in enum class xaero.pac.common.player.config.group.api.<a href="xaero/pac/common/player/config/group/api/PlayerConfigGroupActionError.html" title="enum class in xaero.pac.common.player.config.group.api">PlayerConfigGroupActionError</a></dt>
 <dd>
 <div class="block">Error returned when an operation didn't necessarily fail but had no effect.</div>
