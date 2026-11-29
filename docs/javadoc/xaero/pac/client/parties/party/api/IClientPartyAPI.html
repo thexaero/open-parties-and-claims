@@ -109,10 +109,20 @@ extends <a href="../../../../common/parties/party/api/IPartyAPI.html" title="int
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Gets the default name of this party.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getEffectiveName()" class="member-name-link">getEffectiveName</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gets the effective name of this party.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getId()" class="member-name-link">getId</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Gets the UUID of this party.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../../../../common/parties/party/api/IPartyPlayerInfoAPI.html" title="interface in xaero.pac.common.parties.party.api">IPartyPlayerInfoAPI</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getInvite(int)" class="member-name-link">getInvite</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gets the player invite info at a given index, sorted alphabetically by the lowercased player usernames.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getInviteCount()" class="member-name-link">getInviteCount</a>()</code></div>
@@ -149,10 +159,31 @@ extends <a href="../../../../common/parties/party/api/IPartyAPI.html" title="int
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Gets the member info for the owner of this party.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getRankedMemberCount()" class="member-name-link">getRankedMemberCount</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gets the number of ranked (at least CLAIMER) members in this party.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../../../../common/parties/party/member/api/IPartyMemberAPI.html" title="interface in xaero.pac.common.parties.party.member.api">IPartyMemberAPI</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getRankedPartyMember(int)" class="member-name-link">getRankedPartyMember</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gets the ranked (at least CLAIMER) party member info at a given index, sorted alphabetically by the
+ lowercased player usernames.</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/stream/Stream.html" title="class or interface in java.util.stream" class="external-link">Stream</a>&lt;<a href="../../../../common/parties/party/member/api/IPartyMemberAPI.html" title="interface in xaero.pac.common.parties.party.member.api">IPartyMemberAPI</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getStaffInfoStream()" class="member-name-link">getStaffInfoStream</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">Gets a stream of all member info for the staff members of this party.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getUnrankedMemberCount()" class="member-name-link">getUnrankedMemberCount</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gets the number of unranked members in this party.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="../../../../common/parties/party/member/api/IPartyMemberAPI.html" title="interface in xaero.pac.common.parties.party.member.api">IPartyMemberAPI</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getUnrankedPartyMember(int)" class="member-name-link">getUnrankedPartyMember</a><wbr>(int&nbsp;index)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">Gets the unranked party member info at a given index, sorted alphabetically by the lowercased player usernames.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#isAlly(java.util.UUID)" class="member-name-link">isAlly</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/UUID.html" title="class or interface in java.util" class="external-link">UUID</a>&nbsp;partyId)</code></div>
@@ -173,6 +204,9 @@ extends <a href="../../../../common/parties/party/api/IPartyAPI.html" title="int
 </div>
 </div>
 </div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-xaero.pac.common.parties.party.api.IPartyAPI">Methods inherited from interface&nbsp;xaero.pac.common.parties.party.api.<a href="../../../../common/parties/party/api/IPartyAPI.html" title="interface in xaero.pac.common.parties.party.api">IPartyAPI</a></h3>
+<code><a href="../../../../common/parties/party/api/IPartyAPI.html#getInvite(java.util.UUID)">getInvite</a></code></div>
 </section>
 </li>
 </ul>
@@ -399,6 +433,21 @@ extends <a href="../../../../common/parties/party/api/IPartyAPI.html" title="int
 </section>
 </li>
 <li>
+<section class="detail" id="getEffectiveName()">
+<h3>getEffectiveName</h3>
+<div class="member-signature"><span class="annotations">@Nonnull
+</span><span class="return-type"><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getEffectiveName</span>()</div>
+<div class="block"><span class="descfrm-type-label">Description copied from interface:&nbsp;<code><a href="../../../../common/parties/party/api/IPartyAPI.html#getEffectiveName()">IPartyAPI</a></code></span></div>
+<div class="block">Gets the effective name of this party.</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code><a href="../../../../common/parties/party/api/IPartyAPI.html#getEffectiveName()">getEffectiveName</a></code>&nbsp;in interface&nbsp;<code><a href="../../../../common/parties/party/api/IPartyAPI.html" title="interface in xaero.pac.common.parties.party.api">IPartyAPI</a></code></dd>
+<dt>Returns:</dt>
+<dd>the effective name, custom if it's not empty, not null</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="setRank(xaero.pac.common.parties.party.member.api.IPartyMemberAPI,xaero.pac.common.parties.party.member.PartyMemberRank)">
 <h3>setRank</h3>
 <div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">setRank</span><wbr><span class="parameters">(@Nonnull
@@ -417,6 +466,71 @@ extends <a href="../../../../common/parties/party/api/IPartyAPI.html" title="int
 <dd><code>rank</code> - the rank to set the party member to, not null</dd>
 <dt>Returns:</dt>
 <dd>true if the rank is successfully set, otherwise false</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getRankedPartyMember(int)">
+<h3>getRankedPartyMember</h3>
+<div class="member-signature"><span class="annotations">@Nonnull
+</span><span class="return-type"><a href="../../../../common/parties/party/member/api/IPartyMemberAPI.html" title="interface in xaero.pac.common.parties.party.member.api">IPartyMemberAPI</a></span>&nbsp;<span class="element-name">getRankedPartyMember</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
+<div class="block">Gets the ranked (at least CLAIMER) party member info at a given index, sorted alphabetically by the
+ lowercased player usernames.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the index of the ranked member</dd>
+<dt>Returns:</dt>
+<dd>the party member info, not null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getUnrankedPartyMember(int)">
+<h3>getUnrankedPartyMember</h3>
+<div class="member-signature"><span class="annotations">@Nonnull
+</span><span class="return-type"><a href="../../../../common/parties/party/member/api/IPartyMemberAPI.html" title="interface in xaero.pac.common.parties.party.member.api">IPartyMemberAPI</a></span>&nbsp;<span class="element-name">getUnrankedPartyMember</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
+<div class="block">Gets the unranked party member info at a given index, sorted alphabetically by the lowercased player usernames.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the index of the unranked member</dd>
+<dt>Returns:</dt>
+<dd>the party member info, not null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getUnrankedMemberCount()">
+<h3>getUnrankedMemberCount</h3>
+<div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getUnrankedMemberCount</span>()</div>
+<div class="block">Gets the number of unranked members in this party.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the unranked member count</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getRankedMemberCount()">
+<h3>getRankedMemberCount</h3>
+<div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">getRankedMemberCount</span>()</div>
+<div class="block">Gets the number of ranked (at least CLAIMER) members in this party.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>the ranked member count</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getInvite(int)">
+<h3>getInvite</h3>
+<div class="member-signature"><span class="annotations">@Nonnull
+</span><span class="return-type"><a href="../../../../common/parties/party/api/IPartyPlayerInfoAPI.html" title="interface in xaero.pac.common.parties.party.api">IPartyPlayerInfoAPI</a></span>&nbsp;<span class="element-name">getInvite</span><wbr><span class="parameters">(int&nbsp;index)</span></div>
+<div class="block">Gets the player invite info at a given index, sorted alphabetically by the lowercased player usernames.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>index</code> - the index of the invite</dd>
+<dt>Returns:</dt>
+<dd>the player invite info, not null</dd>
 </dl>
 </section>
 </li>
