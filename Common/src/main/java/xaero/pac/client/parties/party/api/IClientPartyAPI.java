@@ -92,14 +92,46 @@ public interface IClientPartyAPI extends IPartyAPI {
 	@Override
 	public boolean setRank(@Nonnull IPartyMemberAPI member, @Nonnull PartyMemberRank rank);
 
+	/**
+	 * Gets the ranked (at least CLAIMER) party member info at a given index, sorted alphabetically by the
+	 * lowercased player usernames.
+	 *
+	 * @param index  the index of the ranked member
+	 * @return the party member info, not null
+	 */
+	@Nonnull
 	public IPartyMemberAPI getRankedPartyMember(int index);
 
+	/**
+	 * Gets the unranked party member info at a given index, sorted alphabetically by the lowercased player usernames.
+	 *
+	 * @param index  the index of the unranked member
+	 * @return the party member info, not null
+	 */
+	@Nonnull
 	public IPartyMemberAPI getUnrankedPartyMember(int index);
 
+	/**
+	 * Gets the number of unranked members in this party.
+	 *
+	 * @return the unranked member count
+	 */
 	public int getUnrankedMemberCount();
 
+	/**
+	 * Gets the number of ranked (at least CLAIMER) members in this party.
+	 *
+	 * @return the ranked member count
+	 */
 	public int getRankedMemberCount();
 
+	/**
+	 * Gets the player invite info at a given index, sorted alphabetically by the lowercased player usernames.
+	 *
+	 * @param index  the index of the invite
+	 * @return the player invite info, not null
+	 */
+	@Nonnull
 	public IPartyPlayerInfoAPI getInvite(int index);
 	
 }
