@@ -81,12 +81,15 @@ public interface IClientParty
 		return setRankTyped((M)member, rank);
 	}
 
+	@Nonnull
 	@Override
 	public IPartyMember getRankedPartyMember(int index);
 
+	@Nonnull
 	@Override
 	public IPartyMember getUnrankedPartyMember(int index);
 
+	@Nonnull
 	@Override
 	public IPartyPlayerInfo getInvite(int index);
 
