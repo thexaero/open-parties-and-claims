@@ -145,11 +145,13 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 		return removedInvite;
 	}
 
+	@Nonnull
 	@Override
 	public PartyMember getRankedPartyMember(int index) {
 		return sortedRankedMemberInfo.get(index);
 	}
 
+	@Nonnull
 	public PartyMember getUnrankedPartyMember(int index){
 		return sortedUnrankedMemberInfo.get(index);
 	}
@@ -163,6 +165,7 @@ public class ClientParty extends Party implements IClientParty<PartyMember, Part
 		return getMemberCount() - getUnrankedMemberCount();
 	}
 
+	@Nonnull
 	@Override
 	public PartyInvite getInvite(int index){
 		return sortedInvites.get(index);
