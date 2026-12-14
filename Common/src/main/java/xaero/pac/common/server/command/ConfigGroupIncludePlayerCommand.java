@@ -22,8 +22,8 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -62,7 +62,7 @@ public class ConfigGroupIncludePlayerCommand extends ConfigGroupCommand {
 			String inputGroupId,
 			String playerName
 	) throws CommandSyntaxException {
-		boolean isOp = Commands.LEVEL_GAMEMASTERS.check(context.getSource().permissions());
+		boolean isOp = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.getSource().permissions());
 		if(!isOp && !ServerPlayerUtils.playerNameIsKnown(context.getSource().getServer(), playerName)){
 			//only ops are allowed to add previously unknown players
 			return Either.right(PlayerConfigGroupActionError.UNKNOWN_PLAYER);

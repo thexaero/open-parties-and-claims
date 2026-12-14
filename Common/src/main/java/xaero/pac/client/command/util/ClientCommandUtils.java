@@ -20,7 +20,7 @@ package xaero.pac.client.command.util;
 
 import net.minecraft.client.Minecraft;
 
-public class CommandUtil {
+public class ClientCommandUtils {
 
 	public static void sendCommand(Minecraft minecraft, String command){
 		minecraft.player.connection.sendCommand(command);

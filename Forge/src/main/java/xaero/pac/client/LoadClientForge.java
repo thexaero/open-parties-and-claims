@@ -20,11 +20,14 @@ package xaero.pac.client;
 
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import xaero.pac.OpenPartiesAndClaimsForge;
 import xaero.pac.client.event.ClientEventsForge;
 import xaero.pac.common.LoadCommonForge;
+
+import java.lang.invoke.MethodHandles;
 
 public class LoadClientForge extends LoadCommonForge<LoadClient> {
 	
@@ -36,7 +39,7 @@ public class LoadClientForge extends LoadCommonForge<LoadClient> {
 		loader.loadClient();
 		ClientEventsForge clientEventsForge = ClientEventsForge.Builder.begin().setClientData(modMain.getClientDataInternal()).build();
 		modMain.setClientEventsForge(clientEventsForge);
-		MinecraftForge.EVENT_BUS.register(clientEventsForge);
+		BusGroup.DEFAULT.register(MethodHandles.lookup(), clientEventsForge);
 	}
 
 	public void registerKeyBindings(final RegisterKeyMappingsEvent event){

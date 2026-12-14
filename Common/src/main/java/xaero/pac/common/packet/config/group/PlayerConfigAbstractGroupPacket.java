@@ -18,7 +18,7 @@
 
 package xaero.pac.common.packet.config.group;
 
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
@@ -51,7 +51,6 @@ import xaero.pac.common.server.player.config.IPlayerConfigManager;
 import xaero.pac.common.server.player.config.api.PlayerConfigType;
 import xaero.pac.common.server.player.config.group.IServerPlayerConfigGroupManager;
 import xaero.pac.common.server.player.config.util.ServerPlayerConfigUtils;
-import xaero.pac.common.server.player.util.ServerPlayerUtils;
 import xaero.pac.common.server.world.ServerLevelHelper;
 import xaero.pac.common.util.nbt.XaeroNbtUtil;
 
@@ -207,7 +206,7 @@ public class PlayerConfigAbstractGroupPacket extends PlayerConfigPacket {
 		public void accept(P packet, ServerPlayer serverPlayer) {
 			if(packet == null)
 				return;
-			boolean isOp = Commands.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
+			boolean isOp = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
 			if(!isOp){
 				if(packet.type != PlayerConfigType.PLAYER && packet.type != PlayerConfigType.PARTY_CLAIMS){
 					OpenPartiesAndClaims.LOGGER.warn(

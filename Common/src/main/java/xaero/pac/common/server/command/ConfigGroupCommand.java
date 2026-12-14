@@ -28,10 +28,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Either;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,6 +51,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.parties.system.IPlayerPartySystemManager;
@@ -109,7 +112,7 @@ public abstract class ConfigGroupCommand {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
-				.requires(sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("player", GameProfileArgument.gameProfile()).then(Commands.literal("player-groups")
 				.then(getMainCommandPart(regularExecutor, PlayerConfigType.PLAYER))))));
 		dispatcher.register(command);
@@ -122,13 +125,8 @@ public abstract class ConfigGroupCommand {
 	private LiteralArgumentBuilder<CommandSourceStack> getMainCommandPart(Command<CommandSourceStack> executor, PlayerConfigType type){
 		RequiredArgumentBuilder<CommandSourceStack, ?> groupIdArgument = Commands.argument("group-id", StringArgumentType.word());
 		if(suggestExistingGroups) {
-			groupIdArgument = groupIdArgument.suggests((context, builder) -> {
-				ServerPlayer sourcePlayer = null;
-				try {
-					sourcePlayer = context.getSource().getPlayerOrException();
-				} catch (CommandSyntaxException e) {
-				}
-				MinecraftServer server = context.getSource().getServer();
+			groupIdArgument = groupIdArgument.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+				ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
 				IServerData<
 						IServerClaimsManager<
 								IPlayerChunkClaim,
@@ -142,22 +140,22 @@ public abstract class ConfigGroupCommand {
 				if (type == PlayerConfigType.PLAYER) {
 					configPlayerUUID = getConfigPlayerUUID(context, sourcePlayer, null);
 					if(configPlayerUUID == null)
-						return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+						return SuggestionContext.suggest(Stream.empty(), builder);
 				}
 				IPlayerConfig playerConfig = ServerPlayerConfigUtils.getTargetConfig(
 						configPlayerUUID, callerId,
 						type, serverData.getPlayerConfigManager()
 				);
 				if(playerConfig == null)
-					return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+					return SuggestionContext.suggest(Stream.empty(), builder);
 				String groupIdSoFar = builder.getRemainingLowerCase();
 				Stream<String> suggestionStream = ((ServerPlayerConfigGroupManager)playerConfig.getPlayerGroups()).getIds()
 						.stream()
 						.filter(s -> s.toLowerCase().startsWith(groupIdSoFar))
 						.limit(16)
 						.sorted(Comparator.comparing(String::toLowerCase));
-				return SharedSuggestionProvider.suggest(suggestionStream, builder);
-			});
+				return SuggestionContext.suggest(suggestionStream, builder);
+			}));
 		}
 		ArgumentBuilder<CommandSourceStack, ?> afterMain;
 		if(secondaryArgumentName == null)
@@ -219,13 +217,8 @@ public abstract class ConfigGroupCommand {
 	}
 
 	protected SuggestionProvider<CommandSourceStack> getSecondaryArgumentSuggestor(PlayerConfigType type) {
-		return (context, builder) -> {
-			ServerPlayer sourcePlayer = null;
-			try {
-				sourcePlayer = context.getSource().getPlayerOrException();
-			} catch (CommandSyntaxException e) {
-			}
-			MinecraftServer server = context.getSource().getServer();
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
+			ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
 			IServerData<
 					IServerClaimsManager<
 							IPlayerChunkClaim,
@@ -239,30 +232,30 @@ public abstract class ConfigGroupCommand {
 			if (type == PlayerConfigType.PLAYER) {
 				configPlayerUUID = getConfigPlayerUUID(context, sourcePlayer, null);
 				if(configPlayerUUID == null)
-					return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+					return SuggestionContext.suggest(Stream.empty(), builder);
 			}
 			IPlayerConfig playerConfig = ServerPlayerConfigUtils.getTargetConfig(
 					configPlayerUUID, callerId,
 					type, serverData.getPlayerConfigManager()
 			);
 			if(playerConfig == null)
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+				return SuggestionContext.suggest(Stream.empty(), builder);
 			IServerPlayerConfigGroupManager groupManager = playerConfig.getPlayerGroups();
 			String inputGroupId = StringArgumentType.getString(context, "group-id");
 			ICustomPlayerConfigGroup targetGroup = groupManager.getCustom(inputGroupId);
 			if(targetGroup == null)
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+				return SuggestionContext.suggest(Stream.empty(), builder);
 			String typedSoFar = builder.getRemainingLowerCase();
 			Stream<String> suggestionStream = getSecondaryArgumentSuggestionBaseStream(targetGroup, groupManager, serverData)
 					.filter(s -> s.toLowerCase().startsWith(typedSoFar))
 					.limit(16)
 					.sorted(Comparator.comparing(String::toLowerCase));
-			return SharedSuggestionProvider.suggest(suggestionStream, builder);
-		};
+			return SuggestionContext.suggest(suggestionStream, builder);
+		});
 	}
 
 	protected UUID getConfigPlayerUUID(
-			CommandContext<CommandSourceStack> context,
+			CommandContext<?> context,
 			ServerPlayer sourcePlayer,
 			AdaptiveLocalizer adaptiveLocalizer
 	) throws CommandSyntaxException {
@@ -326,7 +319,7 @@ public abstract class ConfigGroupCommand {
 				return false;
 			if(!affect)
 				return true;
-			if(Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
 				return true;
 			if(sourcePlayer.getUUID().equals(partyConfigOwner))
 				return true;

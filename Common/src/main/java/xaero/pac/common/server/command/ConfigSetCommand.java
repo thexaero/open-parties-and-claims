@@ -26,10 +26,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,6 +50,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
@@ -192,7 +195,7 @@ public class ConfigSetCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.then(Commands.argument("player", GameProfileArgument.gameProfile())
-				.requires(sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal(literalPrefix)
 				.then(addValueArgumentIfNeeded(commandType, regularExecutor, regularValueSuggestor, Commands.argument("key", StringArgumentType.word())
 				.suggests(optionSuggestor)))))));
@@ -203,7 +206,7 @@ public class ConfigSetCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.then(Commands.argument("player", GameProfileArgument.gameProfile())
-				.requires(sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("sub")
 				.then(Commands.literal(literalPrefix)
 				.then(Commands.argument("sub-id", StringArgumentType.word())
@@ -280,7 +283,7 @@ public class ConfigSetCommand {
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, "gui.xaero_pac_config_option_set_invalid_sub"));
 				return 0;
 			}
-			boolean isOP = Commands.LEVEL_GAMEMASTERS.check(context.getSource().permissions());
+			boolean isOP = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.getSource().permissions());
 			if(!isOP && PlayerConfig.isOptionOPConfigurable(option)) {
 				//such options are not redirected to the default config, so they need a separate check
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, "gui.xaero_pac_config_op_option"));
@@ -298,31 +301,27 @@ public class ConfigSetCommand {
 	}
 
 	public SuggestionProvider<CommandSourceStack> getValueSuggestor(PlayerConfigType type){
-		return (context, builder) -> {
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
-					serverData = ServerData.from(context.getSource().getServer());
+					serverData = ServerData.from(server);
 			IPlayerConfigManager configs = serverData.getPlayerConfigManager();
 			String optionKey;
 			try {
 				optionKey = context.getArgument("key", String.class);
 			} catch (IllegalArgumentException iae){
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+				return SuggestionContext.suggest(Stream.empty(), builder);
 			}
 			IPlayerConfigOptionSpecAPI<?> option = configs.getOptionForId(optionKey);
 			if (option == null)
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
-			ServerPlayer sourcePlayer = null;
-			try {
-				sourcePlayer = context.getSource().getPlayerOrException();
-			} catch(CommandSyntaxException cse){
-			}
+				return SuggestionContext.suggest(Stream.empty(), builder);
+			ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
 			UUID configPlayerUUID = type == PlayerConfigType.SERVER ? PlayerConfig.SERVER_CLAIM_UUID : null;
 			if (type == PlayerConfigType.PLAYER) {
 				NameAndId inputPlayer = getConfigInputPlayer(
 						context, sourcePlayer, null, null, null
 				);
 				if (inputPlayer == null)
-					return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+					return SuggestionContext.suggest(Stream.empty(), builder);
 				configPlayerUUID = inputPlayer.id();
 			}
 			UUID callerId = sourcePlayer == null ? configPlayerUUID : sourcePlayer.getUUID();
@@ -330,13 +329,13 @@ public class ConfigSetCommand {
 					configPlayerUUID, callerId, type, configs
 			);
 			if (playerConfig == null)
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+				return SuggestionContext.suggest(Stream.empty(), builder);
 			Stream<String> suggestionStream =
 					((PlayerConfigOptionSpec<?>) option).getCommandSuggestions((PlayerConfig<?>) playerConfig);
 			if (suggestionStream == null)
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
-			return SharedSuggestionProvider.suggest(suggestionStream, builder);
-		};
+				return SuggestionContext.suggest(Stream.empty(), builder);
+			return SuggestionContext.suggest(suggestionStream, builder);
+		});
 	}
 
 	public enum Type {

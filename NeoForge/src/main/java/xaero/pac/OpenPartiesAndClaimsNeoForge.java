@@ -22,7 +22,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.fml.loading.FMLLoader;
 import xaero.pac.client.LoadClientNeoForge;
 import xaero.pac.client.event.ClientEventsNeoForge;
 import xaero.pac.common.LoadCommonNeoForge;

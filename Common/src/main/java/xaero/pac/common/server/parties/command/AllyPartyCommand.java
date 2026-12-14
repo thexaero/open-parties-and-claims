@@ -22,8 +22,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,12 +59,12 @@ public class AllyPartyCommand {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get()).then(Commands.literal("ally")
 				.requires(requirement).then(Commands.literal("add")
 				.then(Commands.argument("player", EntityArgument.player())
-						.suggests((context, builder) -> {
-							PlayerList playerlist = context.getSource().getServer().getPlayerList();
-							return SharedSuggestionProvider.suggest(playerlist.getPlayers().stream().map(targetPlayer -> {
+						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+							PlayerList playerlist = server.getPlayerList();
+							return SuggestionContext.suggest(playerlist.getPlayers().stream().map(targetPlayer -> {
 								return targetPlayer.getGameProfile().name();
 							}), builder);
-						})
+						}))
 						.executes(context -> {
 							ServerPlayer player = context.getSource().getPlayerOrException();
 							ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(player);

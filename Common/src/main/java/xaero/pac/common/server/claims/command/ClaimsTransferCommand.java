@@ -27,15 +27,16 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,7 +81,7 @@ public class ClaimsTransferCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
 		Predicate<CommandSourceStack> profileRequirement = CommandRequirementHelper.onServerThread(context -> {
-			if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 				return true;
 			try {
 				ServerPlayer player = context.getPlayerOrException();
@@ -92,11 +93,11 @@ public class ClaimsTransferCommand {
 				return false;
 			}
 		});
-		SuggestionProvider<CommandSourceStack> suggestions = (context, builder) -> {
-			PlayerList playerlist = context.getSource().getServer().getPlayerList();
-			return SharedSuggestionProvider.suggest(playerlist.getPlayers().stream()
+		SuggestionProvider<CommandSourceStack> suggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
+			PlayerList playerlist = server.getPlayerList();
+			return SuggestionContext.suggest(playerlist.getPlayers().stream()
 					.map(targetPlayer -> targetPlayer.nameAndId().name()), builder);
-		};
+		});
 
 		LiteralArgumentBuilder<CommandSourceStack> onlineNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
 				.then(Commands.literal("transfer")

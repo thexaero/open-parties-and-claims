@@ -24,10 +24,12 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,7 +124,7 @@ public class ConfigGetOrHelpCommand {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
-				.requires(sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("player", GameProfileArgument.gameProfile())
 				.then(Commands.literal(literalPrefix).then(Commands.argument("key", StringArgumentType.word())
 				.suggests(optionSuggestor)
@@ -133,7 +135,7 @@ public class ConfigGetOrHelpCommand {
 		command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
-				.requires(sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("player", GameProfileArgument.gameProfile())
 				.then(Commands.literal("sub")
 				.then(Commands.literal(literalPrefix)
@@ -146,16 +148,16 @@ public class ConfigGetOrHelpCommand {
 	}
 
 	static SuggestionProvider<CommandSourceStack> getOptionSuggestor(){
-		return (context, builder) -> {
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
-					serverData = ServerData.from(context.getSource().getServer());
-			return SharedSuggestionProvider.suggest(
+					serverData = ServerData.from(server);
+			return SuggestionContext.suggest(
 					serverData.getPlayerConfigManager().getAllOptionsStream()
 							.filter(IPlayerConfigOptionSpecAPI::isDirectlyConfigurable)
 							.map(IPlayerConfigOptionSpecAPI::getShortenedId),
 					builder
 			);
-		};
+		});
 	}
 	
 	private static Command<CommandSourceStack> getExecutor(PlayerConfigType type, boolean help){

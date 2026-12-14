@@ -26,12 +26,12 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -101,11 +101,13 @@ public final class DropDownWidget extends AbstractWidget
 		return getY() + yOffset;
 	}
 
-	private void drawSlot(GuiGraphicsExtractor guiGraphics, String text, int slotIndex, int pos, int mouseX, int mouseY, boolean scrolling, int optionLimit, int xWithOffset, int yWithOffset){
+	private void drawSlot(GuiGraphicsExtractor guiGraphics, String text, int slotIndex, int pos, boolean scrolling, int optionLimit, int xWithOffset, int yWithOffset){
 		int slotBackground;
 		int emptyOptionCount = hasEmptyOption ? 1 : 0;
 		boolean selectionHighlight = !closed && slotIndex - emptyOptionCount == selected;
-		if(closed && isHoveredOrFocused() || !closed && onDropDownSlot(mouseX, mouseY, slotIndex, scrolling, optionLimit))
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
+		if(closed && isHighlighted() || !closed && onDropDownSlot(mouseX, mouseY, slotIndex, scrolling, optionLimit))
 			slotBackground = selectionHighlight ? selectedHoveredBackground : TRIM_INSIDE;
 		else
 			slotBackground = selectionHighlight ? selectedBackground : DEFAULT_BACKGROUND;
@@ -130,7 +132,7 @@ public final class DropDownWidget extends AbstractWidget
 		guiGraphics.centeredText(Minecraft.getInstance().font, text, xWithOffset + width/2, yWithOffset + 2 + LINE_HEIGHT * pos, textColor);
 	}
 
-	private void drawMenu(GuiGraphicsExtractor guiGraphics, int amount, int mouseX, int mouseY, int scaledHeight, int optionLimit){
+	private void drawMenu(GuiGraphicsExtractor guiGraphics, int amount, int scaledHeight, int optionLimit){
 		boolean scrolling = scrolling(optionLimit);
 		int totalH = LINE_HEIGHT * (amount + (scrolling ? 2 : 0));
 		int height = scaledHeight;
@@ -144,8 +146,8 @@ public final class DropDownWidget extends AbstractWidget
 		int yWithOffset = getYWithOffset();
 		int first = closed ? 0 : scroll;
 		if(scrolling) {
-			drawSlot(guiGraphics, (scroll == 0 ? "§8" : "§7") + I18n.get(openingUp ? "gui.xaero_dropdown_scroll_down" : "gui.xaero_dropdown_scroll_up"), -1, 0, mouseX, mouseY, scrolling, optionLimit, xWithOffset, yWithOffset);
-			drawSlot(guiGraphics, (scroll + optionLimit >= options.length ? "§8" : "§7") + I18n.get(openingUp ? "gui.xaero_dropdown_scroll_up" : "gui.xaero_dropdown_scroll_down"), -2, amount + 1, mouseX, mouseY, scrolling, optionLimit, xWithOffset, yWithOffset);
+			drawSlot(guiGraphics, (scroll == 0 ? "§8" : "§7") + I18n.get(openingUp ? "gui.xaero_dropdown_scroll_down" : "gui.xaero_dropdown_scroll_up"), -1, 0, scrolling, optionLimit, xWithOffset, yWithOffset);
+			drawSlot(guiGraphics, (scroll + optionLimit >= options.length ? "§8" : "§7") + I18n.get(openingUp ? "gui.xaero_dropdown_scroll_up" : "gui.xaero_dropdown_scroll_down"), -2, amount + 1, scrolling, optionLimit, xWithOffset, yWithOffset);
 		}
 		for(int i = first; i < first + amount; i++) {
 			String slotText;
@@ -155,7 +157,7 @@ public final class DropDownWidget extends AbstractWidget
 				slotText = "-";
 			else
 				slotText = I18n.get(options[i]).replace("§§", ":");
-			drawSlot(guiGraphics, slotText, i, i - first + (scrolling ? 1 : 0), mouseX, mouseY, scrolling, optionLimit, xWithOffset, yWithOffset);
+			drawSlot(guiGraphics, slotText, i, i - first + (scrolling ? 1 : 0), scrolling, optionLimit, xWithOffset, yWithOffset);
 		}
 		int trimPosY = yWithOffset - (openingUp ? totalH : 0);
 		int trim = closed ? DropDownWidget.TRIM : TRIM_OPEN;
@@ -181,7 +183,7 @@ public final class DropDownWidget extends AbstractWidget
 				scrollTime = System.currentTimeMillis();
 				mouseScrolledInternal(autoScrolling, mouseX, mouseY, optionLimit);
 			}
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 		} else if(options.length > 1 && active) {
 			setClosed(false);
 			scroll = 0;
@@ -242,23 +244,27 @@ public final class DropDownWidget extends AbstractWidget
 	}
 
 	@Override
-	public void extractWidgetRenderState(@Nonnull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractWidgetRenderState(@Nonnull GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		int scaledHeight = Minecraft.getInstance().gui.screen().height;
 		isHovered = visible && onDropDown(mouseX, mouseY, scaledHeight);
 		if(!visible)
 			return;
-		render(guiGraphics, mouseX, mouseY, Minecraft.getInstance().gui.screen().height, true);
+		render(guiGraphics, Minecraft.getInstance().gui.screen().height, true);
 	}
 
-	public void render(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, int scaledHeight, boolean closedOnly){
+	public void render(GuiGraphicsExtractor guiGraphics, int scaledHeight, boolean closedOnly){
 		if(!closed && closedOnly)
 			return;
 		int optionLimit = optionLimit(scaledHeight);
 		if(autoScrolling != 0 && System.currentTimeMillis() - scrollTime > 100) {
 			scrollTime = System.currentTimeMillis();
+			int mouseX = guiGraphics.mouseX();
+			int mouseY = guiGraphics.mouseY();
 			mouseScrolledInternal(autoScrolling, mouseX, mouseY, optionLimit);
 		}
-		drawMenu(guiGraphics, closed ? 1 : Math.min(optionLimit, options.length), mouseX, mouseY, scaledHeight, optionLimit);
+		drawMenu(guiGraphics, closed ? 1 : Math.min(optionLimit, options.length), scaledHeight, optionLimit);
 		if(isHovered)
 			guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
 	}
@@ -270,7 +276,7 @@ public final class DropDownWidget extends AbstractWidget
 	public void setClosed(boolean closed) {
 		if(this.closed != closed) {
 			if (!closed) {
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));//only when opened to avoid weird double sound effects
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));//only when opened to avoid weird double sound effects
 				container.onDropdownOpen(this);
 			} else
 				container.onDropdownClosed(this);

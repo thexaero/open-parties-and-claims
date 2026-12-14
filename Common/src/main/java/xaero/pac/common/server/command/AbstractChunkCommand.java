@@ -25,6 +25,7 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
@@ -116,7 +117,7 @@ public abstract class AbstractChunkCommand {
 			mainPart = Commands.argument("from-block-pos", ColumnPosArgument.columnPos()).then(mainPart);
 		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
 
-		mainPart = Commands.literal("anyway").requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+		mainPart = Commands.literal("anyway").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(createChunkCommand(
 						apply, another,
 						true, true
@@ -124,7 +125,7 @@ public abstract class AbstractChunkCommand {
 		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
 
 		mainPart = Commands.argument(areaSelection ? "to-block-pos" : "block-pos", ColumnPosArgument.columnPos())
-				.then(Commands.literal("anyway").requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.then(Commands.literal("anyway").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(createChunkCommand(
 						apply, another,
 						true, true
@@ -155,7 +156,7 @@ public abstract class AbstractChunkCommand {
 		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
 
 		blockPosPart = Commands.argument(areaSelection ? "to-block-pos" : "block-pos", ColumnPosArgument.columnPos())
-				.then(Commands.literal("anyway").requires(source -> Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+				.then(Commands.literal("anyway").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(createChunkCommand(
 						apply, another,
 						true, true

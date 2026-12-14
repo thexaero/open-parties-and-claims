@@ -18,8 +18,8 @@
 
 package xaero.pac.common.server.player.config.api;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import xaero.pac.common.server.command.ConfigCommandUtil;
 import xaero.pac.common.server.player.config.api.v2.IPlayerConfigOptionSpecAPI;
@@ -42,7 +42,7 @@ public enum PlayerConfigType {
 			PlayerSubConfigType.SUBCLAIM,
 			"server-claims-config",
 			sourceStack -> true,
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
 			true
 	),
 
@@ -53,8 +53,8 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.DIMENSION,
 			"expired-claims-config",
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
 			false
 	),
 
@@ -65,8 +65,8 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.DIMENSION,
 			"wilderness-config",
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
 			false
 	),
 
@@ -77,8 +77,8 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.NONE,
 			"default-player-config",
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
-			sourceStack -> Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
 			false
 	),
 

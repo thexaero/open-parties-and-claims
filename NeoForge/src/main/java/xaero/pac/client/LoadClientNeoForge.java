@@ -25,6 +25,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import xaero.pac.OpenPartiesAndClaimsNeoForge;
 import xaero.pac.client.controls.XPACKeyBindings;
 import xaero.pac.client.event.ClientEventsNeoForge;
@@ -63,6 +64,12 @@ public class LoadClientNeoForge extends LoadCommonNeoForge<LoadClient> {
 	@SubscribeEvent
 	public void onRegisterClientPayloadHandler(RegisterClientPayloadHandlersEvent event){
 		PacketHandlerNeoForge.registerClientPayloadHandler(event);
+	}
+
+	@SubscribeEvent
+	@Override
+	public void onRegisterEvent(RegisterEvent event) {
+		super.onRegisterEvent(event);
 	}
 
 }

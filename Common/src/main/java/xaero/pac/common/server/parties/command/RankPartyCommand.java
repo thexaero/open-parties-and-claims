@@ -23,7 +23,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,9 +58,9 @@ public class RankPartyCommand {
 		Predicate<CommandSourceStack> requirement = commandRequirementProvider.getMemberRequirement((party, mi) -> mi.getRank().ordinal() >= PartyMemberRank.ADMIN.ordinal());
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get()).then(Commands.literal("member")
 				.requires(requirement).then(Commands.literal("rank").requires(requirement).then(Commands.argument("rank", StringArgumentType.word())
-				.suggests((context, builder) -> {
-					return SharedSuggestionProvider.suggest(Arrays.asList(PartyMemberRank.values()).stream().map(r -> r.toString()), builder);
-				})
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+					return SuggestionContext.suggest(Arrays.asList(PartyMemberRank.values()).stream().map(r -> r.toString()), builder);
+				}))
 				.then(Commands.argument("name", StringArgumentType.word())
 						.suggests(PartyCommands.getPartyMemberSuggestor())
 						.executes(context -> {

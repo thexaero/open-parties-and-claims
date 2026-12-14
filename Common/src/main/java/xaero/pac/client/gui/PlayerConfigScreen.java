@@ -22,10 +22,6 @@ import com.google.common.collect.Lists;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -222,13 +218,13 @@ public final class PlayerConfigScreen extends WidgetListScreen<PlayerConfigOptio
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 	}
 
 	@Override
-	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.renderPreDropdown(guiGraphics, mouseX, mouseY, partial);
+	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics) {
+		super.renderPreDropdown(guiGraphics);
 		guiGraphics.text(font, SUB_CONFIG_TITLE, width / 2 - 205 + 2, height / 7 + 6, subConfigOptions != null ? -1 : 0xFFE0E0E0/*copied from editbox class*/);
 		if(shouldWaitForData){
 			if(!data.isSyncInProgress())

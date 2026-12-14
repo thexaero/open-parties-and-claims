@@ -19,7 +19,7 @@
 package xaero.pac.common.packet.config;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.OpenPartiesAndClaims;
@@ -83,7 +83,7 @@ public class ServerboundPlayerConfigOptionValuePacket extends PlayerConfigOption
 				ServerPlayer serverPlayer
 		) {
 			if(ServerConfig.CONFIG.claimsEnabled.get()) {
-				if(!Commands.LEVEL_GAMEMASTERS.check(serverPlayer.permissions()) &&
+				if(!CommandPermissionLevels.LEVEL_GAMEMASTERS.check(serverPlayer.permissions()) &&
 						option != PlayerConfigOptions.BONUS_CHUNK_CLAIMS && option != PlayerConfigOptions.BONUS_CLAIMING_ANCHORS &&
 						ServerPlayerConfigUtils.isOverEitherClaimingLimit(config)) {
 					Component message = Component.translatable("gui.xaero_pac_config_claim_count_over_limit")
@@ -103,7 +103,7 @@ public class ServerboundPlayerConfigOptionValuePacket extends PlayerConfigOption
 				OpenPartiesAndClaims.LOGGER.info("A player is attempting to modify multiple options in a single packet! Name: " + serverPlayer.getGameProfile().name());
 				return;
 			}
-			boolean isOP = Commands.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
+			boolean isOP = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
 			Entry optionEntry = t.entries.get(0);
 			UUID ownerId = t.getType() != PlayerConfigType.PLAYER ? null : t.owner == null ? serverPlayer.getUUID() : t.owner;
 			if(!isOP) {

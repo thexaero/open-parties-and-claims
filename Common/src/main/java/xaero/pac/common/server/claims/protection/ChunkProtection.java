@@ -23,7 +23,7 @@ import com.mojang.datafixers.util.Either;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -2573,7 +2573,7 @@ public class ChunkProtection
 			return false;
 		if(player.nameAndId().name() == null)//some broken fake players have a null name (Ars Nouveau 1.19.2 and 1.20.1)
 			return false;
-		if(Commands.LEVEL_GAMEMASTERS.check(player.permissions()))
+		if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()))
 			return false;
 		ServerPlayerData playerData = (ServerPlayerData) ServerPlayerData.from(player);
 		MinecraftServer server = ServerLevelHelper.getServer(player);

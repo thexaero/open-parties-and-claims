@@ -24,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -34,7 +35,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -62,7 +62,6 @@ import xaero.pac.common.parties.party.member.PartyMemberRank;
 import xaero.pac.common.platform.Services;
 import xaero.pac.common.util.FastStringSortedList;
 
-import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.IntFunction;
@@ -149,7 +148,7 @@ public class PartyScreen extends XPACScreen {
 					Identifier playerSkinLocation = playerInfo.getSkin().body().texturePath();
 					GuiPlayerIconUtils.renderIcon(gg, playerFaceX, playerFaceY, player, playerSkinLocation);
 				} else {
-					gg.blit(RenderPipelines.GUI_TEXTURED, GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 8, 8, 256, 256);
+					gg.blit(GuiPipeline.TEXTURED, GuiTextureLocations.MAIN, playerFaceX, playerFaceY, 0, 7, 8, 8, 8, 8, 256, 256);
 				}
 				gg.text(Minecraft.getInstance().font, componentToRender, 24, (h - 7) / 2, color);
 				if(mx < 0 || mx >= w || my < 0 || my > h)
@@ -539,8 +538,8 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractBackground(guiGraphics, mouseX, mouseY, partial);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
 		int partyNameOutlineColor = 0xFFA0A0A0;
 		int partyNameBackgroundColor = 0x50000000;
 		guiGraphics.horizontalLine(partyNameBGX, partyNameBGX + partyNameBGW - 1, partyNameBGY, partyNameOutlineColor);
@@ -551,7 +550,9 @@ public class PartyScreen extends XPACScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		if(renameButton != null) {
 			renameButton.setX(getRenameButtonX());
 			renameButton.active = isRenameButtonActive();
@@ -577,7 +578,7 @@ public class PartyScreen extends XPACScreen {
 			chatField.setCursorPosition(0);
 			chatField.setHighlightPos(0);
 		}
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+		super.extractRenderState(guiGraphics);
 		if(searchBoxNeedsHint){
 			searchResponderPaused = true;
 			EditBoxUtils.setEditBoxValueChecked(currentSearchField, "", EditBox.DEFAULT_TEXT_COLOR);

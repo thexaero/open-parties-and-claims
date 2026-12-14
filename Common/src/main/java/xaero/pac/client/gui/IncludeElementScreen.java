@@ -205,17 +205,17 @@ public abstract class IncludeElementScreen<O> extends XPACScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
 		if(manualInputBox != null)
 			manualInputBox.setEditable(true);//restoring after preventing space being typed
 		if(needsButtonUpdate)
 			updateButtons();
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+		super.extractRenderState(guiGraphics);
 	}
 
 	@Override
-	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.renderPreDropdown(guiGraphics, mouseX, mouseY, partial);
+	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics) {
+		super.renderPreDropdown(guiGraphics);
 		guiGraphics.centeredText(font, title, width / 2, height / 7 - 17, -1);
 		if(selectionMenu == null)
 			guiGraphics.centeredText(font, allIncludedErrorMessage, width / 2, selectionMenuY, -1);

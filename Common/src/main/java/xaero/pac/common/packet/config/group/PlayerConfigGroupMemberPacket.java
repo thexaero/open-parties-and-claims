@@ -18,7 +18,7 @@
 
 package xaero.pac.common.packet.config.group;
 
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.OpenPartiesAndClaims;
@@ -128,7 +128,7 @@ public class PlayerConfigGroupMemberPacket extends PlayerConfigAbstractGroupPack
 				return;
 			}
 			if (packet.action == Action.INCLUDE) {
-				boolean isOp = Commands.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
+				boolean isOp = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
 				if(!isOp && packet.playerId == null &&
 						!ServerPlayerUtils.playerNameIsKnown(ServerLevelHelper.getServer(serverPlayer), packet.playerName)){
 					//only ops are allowed to add previously unknown players

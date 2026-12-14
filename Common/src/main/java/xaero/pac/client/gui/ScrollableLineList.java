@@ -26,10 +26,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.narration.NarrationSupplier;
+import net.minecraft.client.gui.narration.*;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.input.KeyEvent;
@@ -170,7 +167,9 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		hovered = isActive() && isMouseOver(mouseX, mouseY);
 		if(!hovered)
 			lineToNarrate = focusedLine;
@@ -209,7 +208,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 		for(int i = 0; i < lines.size(); i++){
 			int lineY = y + i * lineHeight;
 			Line<?, ?> line = lines.get(i);
-			line.extractRenderState(guiGraphics, x, lineY, mouseX, mouseY, delta);
+			line.extractRenderState(guiGraphics, x, lineY);
 		}
 		if(renderingScrollbar){
 			guiGraphics.fill(x + w, y + 1, x + effectiveWidth - 1, y + totalHeight - 1, backgroundColor);
@@ -291,12 +290,8 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 	}
 
 	@Override
-	public NarrationPriority narrationPriority() {
-		if(isFocused())
-			return NarrationPriority.FOCUSED;
-		if(hovered)
-			return NarrationPriority.HOVERED;
-		return NarrationPriority.NONE;
+	public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+		return NarrationPriority.of(isFocused(), hovered, narrationTrigger);
 	}
 
 	@Override
@@ -417,14 +412,14 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			return;
 		}
 		if(selectionCallback != null && !selectionCallback.test(line.fullIndex, line.data)) {
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 			return;
 		}
 		if(maxSelections == 1)
 			selectedElements.clear();
 		if(selectedElements.size() >= maxSelections)
 			return;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 		selectedElements.put(line.element, line);
 		if(changeCallback != null)
 			changeCallback.accept(this);
@@ -722,7 +717,9 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			return focused;
 		}
 
-		public void extractRenderState(GuiGraphicsExtractor guiGraphics, int x, int y, int mouseX, int mouseY, float delta) {
+		public void extractRenderState(GuiGraphicsExtractor guiGraphics, int x, int y) {
+			int mouseX = guiGraphics.mouseX();
+			int mouseY = guiGraphics.mouseY();
 			int relativeMouseX = mouseX - x;
 			int relativeMouseY = mouseY - y;
 			boolean hovered = isMouseOver(relativeMouseX, mouseY - ScrollableLineList.this.y);
@@ -749,7 +746,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 			nonWidgetTooltip = null;
 			type.getRenderer().render(
 					guiGraphics, data, w, lineHeight, relativeMouseX, relativeMouseY,
-					delta, selected, canSelectMore,
+					guiGraphics.deltaTracker().getGameTimeDeltaTicks(), selected, canSelectMore,
 					tt -> nonWidgetTooltip = tt
 			);
 			guiGraphics.pose().popMatrix();
@@ -757,7 +754,7 @@ public class ScrollableLineList extends AbstractContainerEventHandler implements
 				IAbstractWidget widgetAccessor = (IAbstractWidget) widget;
 				widget.setX(widgetAccessor.getXaero_OPAC_relativeX() + x);
 				widget.setY(widgetAccessor.getXaero_OPAC_relativeY() + y);
-				widget.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+				widget.extractRenderState(guiGraphics);
 			}
 			if(nonWidgetTooltip != null)//prioritizing widget tooltips
 				guiGraphics.setTooltipForNextFrame(screen.getFont(), nonWidgetTooltip, OPACTooltipPositioner.INSTANCE, mouseX, mouseY, false);

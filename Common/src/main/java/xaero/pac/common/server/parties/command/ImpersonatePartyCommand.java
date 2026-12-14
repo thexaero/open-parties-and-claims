@@ -24,10 +24,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -81,7 +83,7 @@ public class ImpersonatePartyCommand {
 			}
 			ServerPlayerData casterPlayerData = (ServerPlayerData) ServerPlayerData.from(casterPlayer);
 			boolean disabling = targetProfile == null || targetProfile.id().equals(casterPlayerData.getPartiesImpersonatedPlayerId());
-			if(!disabling && !Commands.LEVEL_GAMEMASTERS.check(casterPlayer.permissions())){
+			if(!disabling && !CommandPermissionLevels.LEVEL_GAMEMASTERS.check(casterPlayer.permissions())){
 				//this check is important for players who are already impersonating someone but have lost the permission
 				IPlayerPermissionSystemAPI usedPermissionSystem = serverData.getPlayerPermissionSystemManager().getUsedSystem();
 				if (usedPermissionSystem == null || !usedPermissionSystem.getPermission(casterPlayer, UsedPermissionNodes.PARTIES_IMPERSONATION))
@@ -97,13 +99,13 @@ public class ImpersonatePartyCommand {
 			serverData.getServer().getCommands().sendCommands(casterPlayer);
 			return 1;
 		};
-		SuggestionProvider<CommandSourceStack> suggestions = (context, builder) -> {
-			PlayerList playerlist = context.getSource().getServer().getPlayerList();
-			return SharedSuggestionProvider.suggest(playerlist.getPlayers().stream()
+		SuggestionProvider<CommandSourceStack> suggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
+			PlayerList playerlist = server.getPlayerList();
+			return SuggestionContext.suggest(playerlist.getPlayers().stream()
 					.map(targetPlayer -> targetPlayer.getGameProfile().name()), builder);
-		};
+		});
 		Predicate<CommandSourceStack> requirement = CommandRequirementHelper.onServerThread(context -> {
-			if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 				return true;
 			try {
 				ServerPlayer player = context.getPlayerOrException();

@@ -19,9 +19,9 @@
 package xaero.pac.client.gui.widget;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -51,7 +51,7 @@ public class TexturedButton extends Button {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta) {
+	public void extractContents(GuiGraphicsExtractor guiGraphics) {
 		int iconX = getX() + width / 2 - textureW / 2;
 		int iconY = getY() + height / 2 - textureH / 2;
 		int color = 0xFF404040;
@@ -64,7 +64,7 @@ public class TexturedButton extends Button {
 		}
 		if(isFocused())
 			guiGraphics.fill(iconX, iconY, iconX + textureW, iconY + textureH, 0x55FFFFFF);
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, iconX, iconY, textureX, textureY, textureW, textureH, factorW, factorH, color);
+		guiGraphics.blit(GuiPipeline.TEXTURED, texture, iconX, iconY, textureX, textureY, textureW, textureH, factorW, factorH, color);
 	}
 
 	@Override

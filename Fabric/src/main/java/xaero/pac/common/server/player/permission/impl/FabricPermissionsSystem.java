@@ -47,31 +47,37 @@ public class FabricPermissionsSystem implements IPlayerPermissionSystemAPI {
 	@Nonnull
 	@Override
 	public OptionalInt getIntPermission(@Nonnull ServerPlayer player, @Nonnull IPermissionNodeAPI<Integer> node) {
-		Integer parsedInteger = Options.get(player, node.getNodeString(), Integer::parseInt).orElse(null);
-		if(parsedInteger == null)
-			return OptionalInt.empty();
-		return OptionalInt.of(parsedInteger);
+//TODO RESTORE THIS WHEN lucko's fabric permissions api updates
+//		Integer parsedInteger = Options.get(player, node.getNodeString(), Integer::parseInt).orElse(null);
+//		if(parsedInteger == null)
+//			return OptionalInt.empty();
+//		return OptionalInt.of(parsedInteger);
+		return OptionalInt.empty();
 	}
 
 	@Override
 	public boolean getPermission(@Nonnull ServerPlayer player, @Nonnull IPermissionNodeAPI<Boolean> node) {
-		return Permissions.check(player, node.getNodeString());
+//TODO RESTORE THIS WHEN lucko's fabric permissions api updates
+//		return Permissions.check(player, node.getNodeString());
+		return false;
 	}
 
 	@Nonnull
 	@Override
 	public <T> Optional<T> getPermissionTyped(@Nonnull ServerPlayer player, @Nonnull IPermissionNodeAPI<T> node) {
-		if(node.getType() == Boolean.class) {
-			@SuppressWarnings("unchecked")
-			Optional<T> booleanValue = (Optional<T>) Optional.of(getPermission(player, (IPermissionNodeAPI<Boolean>) node));
-			return booleanValue;
-		}
-		@SuppressWarnings("unchecked")
-		Function<String, T> parser = (Function<String, T>) PARSERS.get(node.getType());
-		if(parser == null)
-			return Optional.empty();
-		T parsedValue = Options.get(player, node.getNodeString(), parser).orElse(null);
-		return Optional.ofNullable(parsedValue);
+//TODO RESTORE THIS WHEN lucko's fabric permissions api updates
+//		if(node.getType() == Boolean.class) {
+//			@SuppressWarnings("unchecked")
+//			Optional<T> booleanValue = (Optional<T>) Optional.of(getPermission(player, (IPermissionNodeAPI<Boolean>) node));
+//			return booleanValue;
+//		}
+//		@SuppressWarnings("unchecked")
+//		Function<String, T> parser = (Function<String, T>) PARSERS.get(node.getType());
+//		if(parser == null)
+//			return Optional.empty();
+//		T parsedValue = Options.get(player, node.getNodeString(), parser).orElse(null);
+//		return Optional.ofNullable(parsedValue);
+		return Optional.empty();
 	}
 
 }

@@ -117,16 +117,18 @@ public class XPACScreen extends Screen implements IDropDownContainer {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, XPAC_TITLE, width / 2, getOPACTitleY(), -1);
-		renderPreDropdown(guiGraphics, mouseX, mouseY, partial);
+		renderPreDropdown(guiGraphics);
 		if(openDropdown != null) {
-			openDropdown.render(guiGraphics, mouseX, mouseY, height, false);
+			openDropdown.render(guiGraphics, height, false);
 		}
 	}
 
-	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial){
+	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics){
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		if(openDropdown != null && openDropdown.onDropDown(mouseX, mouseY, height))
 			return;
 		for (GuiEventListener child : children()) {

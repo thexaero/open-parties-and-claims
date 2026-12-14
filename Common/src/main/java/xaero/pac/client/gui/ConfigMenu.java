@@ -27,7 +27,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import xaero.pac.OpenPartiesAndClaims;
@@ -140,7 +140,7 @@ public class ConfigMenu extends XPACScreen {
 	
 	private void updateOtherPlayerButton() {
 		ClientWorldMainCapability mainCap = (ClientWorldMainCapability) OpenPartiesAndClaims.INSTANCE.getCapabilityHelper().getCapability(minecraft.level, ClientWorldCapabilityTypes.MAIN_CAP);
-		otherPlayerConfigButton.active = mainCap.getClientWorldData().serverHasMod() && Commands.LEVEL_GAMEMASTERS.check(minecraft.player.permissions()) && isPlayerNameAllowed();
+		otherPlayerConfigButton.active = mainCap.getClientWorldData().serverHasMod() && CommandPermissionLevels.LEVEL_GAMEMASTERS.check(minecraft.player.permissions()) && isPlayerNameAllowed();
 	}
 	
 	@Override
@@ -160,15 +160,15 @@ public class ConfigMenu extends XPACScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractBackground(guiGraphics, mouseX, mouseY, partial);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
 		guiGraphics.centeredText(font, title, width / 2, height / 7 - 17, -1);
 		guiGraphics.centeredText(font, ANOTHER_PLAYER_TITLE, width / 2, height / 7 + 77, -1);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		if(!serverHasMod)
 			guiGraphics.centeredText(font, MainMenu.NO_HANDSHAKE, width / 2, height / 7 - 6, 0xFFFF5555);
 	}

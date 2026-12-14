@@ -18,7 +18,7 @@
 
 package xaero.pac.common.server.player.data.config;
 
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.player.config.PlayerConfigPermissions;
 import xaero.pac.common.server.IServerData;
@@ -57,7 +57,7 @@ public class PlayerConfigPermissionUpdateData extends PlayerConfigPermissions {
 				player.getUUID(), player.getUUID(), type, configManager
 		);
 		boolean otherPlayer = type == PlayerConfigType.PLAYER && !Objects.equals(player.getUUID(), config.getPlayerId());
-		boolean isAdmin = Commands.LEVEL_GAMEMASTERS.check(player.permissions());
+		boolean isAdmin = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions());
 		boolean requiresAdmin = otherPlayer || type != PlayerConfigType.PLAYER && type != PlayerConfigType.PARTY_CLAIMS;
 		boolean edit = isAdmin || !requiresAdmin;
 		boolean view = edit || type == PlayerConfigType.SERVER;

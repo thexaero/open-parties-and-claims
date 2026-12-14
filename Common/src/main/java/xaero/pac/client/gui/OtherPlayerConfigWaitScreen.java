@@ -75,14 +75,15 @@ public class OtherPlayerConfigWaitScreen extends XPACScreen {
 		return listener;
 	}
 
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractBackground(guiGraphics, mouseX, mouseY, partial);
+	@Override
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
 		guiGraphics.centeredText(font, message, width / 2, height / 7 + 74, -1);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		tryToStartListening();
 	}
 

@@ -125,8 +125,8 @@ public abstract class SimpleCreationScreen<V> extends XPACScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		super.extractRenderState(guiGraphics);
 		guiGraphics.centeredText(font, title, width / 2, height / 7 - 17, -1);
 		guiGraphics.centeredText(font, chooseId, width / 2, this.height / 7 + 25, -1);
 		guiGraphics.centeredText(font, rules1, width / 2, this.height / 7 + 35, 0xFFAAAAAA);

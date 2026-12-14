@@ -18,7 +18,7 @@
 
 package xaero.pac.common.server.player.config.permission;
 
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.server.IServerData;
 import xaero.pac.common.server.player.config.api.PlayerConfigType;
@@ -45,7 +45,7 @@ public class PlayerConfigPermissionUpdater {
 			boolean sendCommandsOnChange
 	) {
 		boolean lastSyncedConfigAdmin = playerData.getSyncedConfigAdmin();
-		boolean admin = Commands.LEVEL_GAMEMASTERS.check(player.permissions());
+		boolean admin = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions());
 		if(admin != lastSyncedConfigAdmin){
 			serverData.getPlayerConfigManager().getSynchronizer().syncAdmin(player, admin);
 			playerData.setSyncedConfigAdmin(admin);

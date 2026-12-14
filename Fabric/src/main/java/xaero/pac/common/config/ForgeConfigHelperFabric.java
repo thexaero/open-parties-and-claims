@@ -18,8 +18,8 @@
 
 package xaero.pac.common.config;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import xaero.pac.OpenPartiesAndClaims;
 
@@ -27,7 +27,7 @@ public class ForgeConfigHelperFabric implements IForgeConfigHelper {
 
 	@Override
 	public void registerServerConfig(ModConfigSpec spec) {
-		ConfigRegistry.INSTANCE.register(OpenPartiesAndClaims.MOD_ID, ModConfig.Type.SERVER, spec);
+		ConfigRegistry.INSTANCE.register(OpenPartiesAndClaims.MOD_ID, ModConfig.Type.SYNCED, spec);
 	}
 
 	@Override
@@ -37,7 +37,7 @@ public class ForgeConfigHelperFabric implements IForgeConfigHelper {
 
 	@Override
 	public void registerCommonConfig(ModConfigSpec spec) {
-		ConfigRegistry.INSTANCE.register(OpenPartiesAndClaims.MOD_ID, ModConfig.Type.COMMON, spec);
+		ConfigRegistry.INSTANCE.register(OpenPartiesAndClaims.MOD_ID, ModConfig.Type.LOCAL, spec);
 	}
 
 }

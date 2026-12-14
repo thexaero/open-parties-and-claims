@@ -19,7 +19,7 @@
 package xaero.pac.common.mixin;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,14 +28,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import xaero.pac.common.server.core.ServerCore;
 
+import java.util.List;
+
 @Mixin(value = DispenserBlock.class, priority = 1000001)
 public class MixinDispenserBlock {
 
 	@ModifyVariable(method = "dispenseFrom",
 			at = @At(value = "INVOKE_ASSIGN",
-			target = "Lnet/minecraft/world/level/block/DispenserBlock;getDispenseMethod(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseItemBehavior;"))
-	public DispenseItemBehavior onDispenseFrom(DispenseItemBehavior defaultValue, ServerLevel serverLevel, BlockState blockState, BlockPos blockPos){
-		return ServerCore.replaceDispenseBehavior(defaultValue, serverLevel, blockPos);
+			target = "Lnet/minecraft/world/level/block/DispenserBlock;getDispenseMethods(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;"))
+	public List<DispenseBehavior> onDispenseFrom(List<DispenseBehavior> behaviors, ServerLevel serverLevel, BlockState blockState, BlockPos blockPos){
+		ServerCore.replaceDispenseBehavior(behaviors, serverLevel, blockPos);
+		return behaviors;
 	}
 
 }

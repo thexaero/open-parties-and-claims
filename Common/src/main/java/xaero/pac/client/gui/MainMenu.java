@@ -19,9 +19,9 @@
 package xaero.pac.client.gui;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -40,7 +40,7 @@ import xaero.pac.client.claims.IClientRegionClaims;
 import xaero.pac.client.claims.player.IClientPlayerClaimInfo;
 import xaero.pac.client.claims.player.mode.ClaimingModeClientHandlers;
 import xaero.pac.client.claims.player.mode.ClientClaimingModeHandler;
-import xaero.pac.client.command.util.CommandUtil;
+import xaero.pac.client.command.util.ClientCommandUtils;
 import xaero.pac.client.controls.keybinding.IKeyBindingHelper;
 import xaero.pac.client.gui.component.CachedComponentSupplier;
 import xaero.pac.client.gui.party.PartyScreen;
@@ -345,7 +345,7 @@ public class MainMenu extends XPACScreen {
 		selectedEffectiveClaimingMode = claimsManager.getEffectiveClaimingMode(selectedClaimingMode);
 
 		String modePrefix = selectedClaimingMode == null ? ClaimingModeCommand.DEFAULT_MODE_PREFIX : selectedClaimingMode.getId();
-		CommandUtil.sendCommand(minecraft, ClaimsCommandRegister.COMMAND_PREFIX + " " + modePrefix + "-claim-mode");
+		ClientCommandUtils.sendCommand(minecraft, ClaimsCommandRegister.COMMAND_PREFIX + " " + modePrefix + "-claim-mode");
 		lastClaimingChangeTime = System.currentTimeMillis();
 		replaceRenderableWidget(subClaimMenu, subClaimMenu = setupSubClaimDropdown());
 		updateWidgets();
@@ -464,9 +464,9 @@ public class MainMenu extends XPACScreen {
 	private void onClaimButton(Button b) {
 		IPlayerChunkClaim currentClaim = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClaimsManager().get(minecraft.level.dimension().identifier(), minecraft.player.chunkPosition().x(), minecraft.player.chunkPosition().z());
 		if(wouldClaim(currentClaim))
-			CommandUtil.sendCommand(minecraft, CLAIM_COMMAND.getString().substring(1));
+			ClientCommandUtils.sendCommand(minecraft, CLAIM_COMMAND.getString().substring(1));
 		else
-			CommandUtil.sendCommand(minecraft, UNCLAIM_COMMAND.getString().substring(1));
+			ClientCommandUtils.sendCommand(minecraft, UNCLAIM_COMMAND.getString().substring(1));
 		onClose();
 	}
 
@@ -475,13 +475,13 @@ public class MainMenu extends XPACScreen {
 		ChunkPos chunkPos = minecraft.player.chunkPosition();
 		IPlayerChunkClaim currentClaim = claimsManager.get(minecraft.level.dimension().identifier(), chunkPos.x(), chunkPos.z());
 		if(wouldAnchor(chunkPos, currentClaim)) {
-			CommandUtil.sendCommand(minecraft, ANCHOR_COMMAND.getString().substring(1));
+			ClientCommandUtils.sendCommand(minecraft, ANCHOR_COMMAND.getString().substring(1));
 			onClose();
 			return;
 		}
 		minecraft.gui.setScreen(new ConfirmScreen(result -> {
 			if(result)
-				CommandUtil.sendCommand(minecraft, UNANCHOR_COMMAND.getString().substring(1) + " confirm");
+				ClientCommandUtils.sendCommand(minecraft, UNANCHOR_COMMAND.getString().substring(1) + " confirm");
 			onClose();
 		}, UNANCHOR_CONFIRM_1, UNANCHOR_CONFIRM_2));
 	}
@@ -491,9 +491,9 @@ public class MainMenu extends XPACScreen {
 		if(currentClaim == null)
 			return;
 		if(!currentClaim.isForceloadable())
-			CommandUtil.sendCommand(minecraft, FORCELOAD_COMMAND.getString().substring(1));
+			ClientCommandUtils.sendCommand(minecraft, FORCELOAD_COMMAND.getString().substring(1));
 		else
-			CommandUtil.sendCommand(minecraft, UNFORCELOAD_COMMAND.getString().substring(1));
+			ClientCommandUtils.sendCommand(minecraft, UNFORCELOAD_COMMAND.getString().substring(1));
 		onClose();
 	}
 	
@@ -501,7 +501,7 @@ public class MainMenu extends XPACScreen {
 		goBack();
 	}
 
-	private void drawPartyInfo(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial){
+	private void drawPartyInfo(GuiGraphicsExtractor guiGraphics){
 		IClientPartyStorage<IClientPartyAllyInfo, IClientParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>, IClientPartyMemberDynamicInfoSyncableStorage<IPartyMemberDynamicInfoSyncable>>
 				partyStorage = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage();
 		String actualPartyName = partyStorage.getPartyName();
@@ -517,7 +517,7 @@ public class MainMenu extends XPACScreen {
 		}
 	}
 
-	private void drawClaimsInfo(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial){
+	private void drawClaimsInfo(GuiGraphicsExtractor guiGraphics){
 		IClientClaimsManager<IPlayerChunkClaim, IClientPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IClientDimensionClaimsManager<IClientRegionClaims>>
 				claimsManager = OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClaimsManager();
 		IClaimingModeAPI claimingModeAPI = selectedEffectiveClaimingMode;
@@ -562,34 +562,34 @@ public class MainMenu extends XPACScreen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractBackground(guiGraphics, mouseX, mouseY, partial);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
 		guiGraphics.centeredText(font, title, width / 2, height / 7 - 17, -1);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
 		updateWidgets();
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+		super.extractRenderState(guiGraphics);
 	}
 
 	@Override
-	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.renderPreDropdown(guiGraphics, mouseX, mouseY, partial);
+	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics) {
+		super.renderPreDropdown(guiGraphics);
 		if(!serverHasMod)
 			guiGraphics.centeredText(font, NO_HANDSHAKE, width / 2, height / 7 - 6, 0xFFFF5555);
 		else {
 			if(serverHasPartiesEnabled) {
 				if (OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClientPartyStorage().isLoading())
 					guiGraphics.text(font, PARTY_SYNCING, width / 2 - 104 - font.width(PARTY_SYNCING), height / 7 + 30, -1);
-				drawPartyInfo(guiGraphics, mouseX, mouseY, partial);
+				drawPartyInfo(guiGraphics);
 			} else
 				guiGraphics.centeredText(font, NO_PARTIES, width / 2, height / 7 + 30, 0xFFAAAAAA);
 
 			if(serverHasClaimsEnabled) {
 				if (OpenPartiesAndClaims.INSTANCE.getClientDataInternal().getClaimsManager().isLoading())
 					guiGraphics.text(font, CLAIMS_SYNCING, width / 2 - 104 - font.width(CLAIMS_SYNCING), height / 7 + 102, -1);
-				drawClaimsInfo(guiGraphics, mouseX, mouseY, partial);
+				drawClaimsInfo(guiGraphics);
 			} else
 				guiGraphics.centeredText(font, NO_CLAIMS, width / 2, height / 7 + 102, 0xFFAAAAAA);
 		}

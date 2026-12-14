@@ -21,6 +21,7 @@ package xaero.pac.common.server.parties.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.MinecraftServer;
@@ -52,7 +53,7 @@ public class PartyAdminModeCommand {
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandRequirementProvider commandRequirementProvider) {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(context -> ServerConfig.CONFIG.partiesEnabled.get()).then(Commands.literal("admin-mode")
 				.requires(CommandRequirementHelper.onServerThread(context -> {
-						if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+						if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 							return true;
 						try {
 							ServerPlayer player = context.getPlayerOrException();

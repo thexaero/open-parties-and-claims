@@ -204,29 +204,24 @@ public abstract class WidgetListScreen<C> extends XPACScreen {
 	}
 	
 	@Override
-	protected <T extends Renderable> T addRenderableOnly(T widget) {
-		return super.addRenderableOnly(widget);
-	}
-	
-	@Override
 	protected <T extends GuiEventListener & NarratableEntry> T addWidget(T p_96625_) {
 		return super.addWidget(p_96625_);
 	}
 
-	public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.extractBackground(guiGraphics, mouseX, mouseY, partial);
+	public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+		super.extractBackground(guiGraphics);
 		guiGraphics.centeredText(font, displayedTitle, width / 2, height / 7 - 17, -1);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
 		boolean searchBoxNeedsHint = !searchBox.isFocused() && searchBox.getValue().isEmpty();
 		if(searchBoxNeedsHint){
 			searchResponderPaused = true;
 			EditBoxUtils.setEditBoxValueChecked(searchBox, I18n.get("gui.xaero_pac_ui_widget_list_search_box_hint"), 0xFF555555);
 			searchResponderPaused = false;
 		}
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+		super.extractRenderState(guiGraphics);
 		if(searchBoxNeedsHint){
 			searchResponderPaused = true;
 			EditBoxUtils.setEditBoxValueChecked(searchBox, "", EditBox.DEFAULT_TEXT_COLOR);
@@ -235,12 +230,14 @@ public abstract class WidgetListScreen<C> extends XPACScreen {
 	}
 
 	@Override
-	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-		super.renderPreDropdown(guiGraphics, mouseX, mouseY, partial);
+	protected void renderPreDropdown(GuiGraphicsExtractor guiGraphics) {
+		super.renderPreDropdown(guiGraphics);
 		if((chosenCategory != null || !searchValue.isEmpty()) && filteredElements.isEmpty())
 			guiGraphics.centeredText(font, noOptionsComponent, width / 2, height / 7 + ROW_HEIGHT + 10, 0xFFAAAAAA);
 		int startIndex = getStartIndex();
 		int endIndex = getEndIndex();
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		WidgetListElement<C, ?> tooltipElement = null;
 		for (int index = startIndex; index < endIndex; index++) {
 			WidgetListElement<C, ?> e = filteredElements.get(index);

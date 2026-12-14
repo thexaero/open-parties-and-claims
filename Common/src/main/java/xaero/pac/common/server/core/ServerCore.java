@@ -21,7 +21,7 @@ package xaero.pac.common.server.core;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -174,15 +174,16 @@ public class ServerCore {
 		return !shouldProtect;
 	}
 
-	public static DispenseItemBehavior replaceDispenseBehavior(DispenseItemBehavior defaultValue, ServerLevel level, BlockPos blockPos) {
-		if(defaultValue == DispenseItemBehavior.NOOP)
-			return defaultValue;
+	public static void replaceDispenseBehavior(List<DispenseBehavior> behaviors, ServerLevel level, BlockPos blockPos) {
+		if(behaviors.isEmpty())
+			return;
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 				serverData = ServerData.from(level.getServer());
 		if(serverData == null)
-			return defaultValue;
+			return;
 		boolean shouldProtect = serverData.getChunkProtection().onDispenseFrom(serverData, level, blockPos);
-		return shouldProtect ? DispenseItemBehavior.NOOP : defaultValue;
+		if(shouldProtect)
+			behaviors.clear();
 	}
 
 	public static boolean canPistonPush(PistonStructureResolver pistonStructureResolver, Level level, BlockPos pistonPos, Direction direction, boolean extending){

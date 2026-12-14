@@ -18,7 +18,7 @@
 
 package xaero.pac.common.server.claims;
 
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -48,7 +48,7 @@ public class ServerClaimsPermissionHandler {
 	private IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, ?> serverData;
 
 	public boolean playerHasServerClaimPermission(ServerPlayer player){
-		if(Commands.LEVEL_GAMEMASTERS.check(player.permissions()))
+		if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()))
 			return true;
 		IPlayerPermissionSystemAPI permissionSystem = getSystem();
 		if(permissionSystem == null)
@@ -72,7 +72,7 @@ public class ServerClaimsPermissionHandler {
 			return false;
 		if(!serverData.getPlayerPartySystemManager().isInAPrimaryParty(playerId))
 			return false;
-		if(player != null && Commands.LEVEL_GAMEMASTERS.check(player.permissions()))
+		if(player != null && CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()))
 			return true;
 		return serverData.getPlayerPartySystemManager().canPartyClaim(playerId);
 	}
@@ -94,7 +94,7 @@ public class ServerClaimsPermissionHandler {
 	}
 
 	public boolean playerHasAdminModePermission(ServerPlayer player){
-		if(Commands.LEVEL_GAMEMASTERS.check(player.permissions()))
+		if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()))
 			return true;
 		IPlayerPermissionSystemAPI permissionSystem = getSystem();
 		if(permissionSystem == null)
@@ -110,7 +110,7 @@ public class ServerClaimsPermissionHandler {
 	}
 
 	public boolean playerHasImpersonationPermission(ServerPlayer player){
-		if(Commands.LEVEL_GAMEMASTERS.check(player.permissions()))
+		if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()))
 			return true;
 		IPlayerPermissionSystemAPI permissionSystem = getSystem();
 		if(permissionSystem == null)
@@ -126,7 +126,7 @@ public class ServerClaimsPermissionHandler {
 	}
 
 	public boolean playerHasTeleportPermission(ServerPlayer player) {
-		if(Commands.LEVEL_GAMEMASTERS.check(player.permissions()))
+		if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions()))
 			return true;
 		IPlayerPermissionSystemAPI permissionSystem = getSystem();
 		if(permissionSystem == null)

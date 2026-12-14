@@ -22,10 +22,11 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
@@ -41,6 +42,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
@@ -69,22 +71,41 @@ public class ConfigCommandUtil {
 	}
 
 	public static NameAndId getConfigInputPlayer(
-			CommandContext<CommandSourceStack> context,
+			CommandContext<?> context,
 			ServerPlayer sourcePlayer,
+			String tooManyTargetMessage,
+			String invalidTargetMessage,
+			AdaptiveLocalizer adaptiveLocalizer
+	) throws CommandSyntaxException {
+		return getConfigInputPlayer(
+				context, sourcePlayer, null,
+				tooManyTargetMessage, invalidTargetMessage, adaptiveLocalizer
+		);
+	}
+
+	public static NameAndId getConfigInputPlayer(
+			CommandContext<?> context,
+			ServerPlayer sourcePlayer,
+			CommandSourceStack sourceStack,
 			String tooManyTargetMessage,
 			String invalidTargetMessage,
 			AdaptiveLocalizer adaptiveLocalizer
 	) throws CommandSyntaxException {
 		NameAndId inputPlayer;
 		try {
-			Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "player");
+			if(sourceStack == null)
+				sourceStack = CommandUtils.getOrCreateSourceStack(context, sourcePlayer);
+			if(sourceStack == null)
+				return null;
+			GameProfileArgument.Result gameProfileArgument = context.getArgument("player", GameProfileArgument.Result.class);
+			Collection<NameAndId> profiles = gameProfileArgument.getNames(sourceStack);
 			if(profiles.size() > 1) {
 				if(adaptiveLocalizer != null && tooManyTargetMessage != null)
-					context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, tooManyTargetMessage));
+					sourceStack.sendFailure(adaptiveLocalizer.getFor(sourcePlayer, tooManyTargetMessage));
 				return null;
 			} else if(profiles.isEmpty()) {
 				if(adaptiveLocalizer != null && invalidTargetMessage != null)
-					context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, invalidTargetMessage));
+					sourceStack.sendFailure(adaptiveLocalizer.getFor(sourcePlayer, invalidTargetMessage));
 				return null;
 			}
 			inputPlayer = profiles.iterator().next();
@@ -96,14 +117,9 @@ public class ConfigCommandUtil {
 		return inputPlayer;
 	}
 
-	public static SuggestionProvider<CommandSourceStack> getSubConfigSuggestionProvider(PlayerConfigType type, BiFunction<CommandContext<CommandSourceStack>, IServerData<?,?>, UUID> inputPlayerSupplier, boolean wordSubId){
-		return (context, builder) -> {
-			ServerPlayer sourcePlayer = null;
-			try {
-				sourcePlayer = context.getSource().getPlayerOrException();
-			} catch (CommandSyntaxException e) {
-			}
-			MinecraftServer server = context.getSource().getServer();
+	public static SuggestionProvider<CommandSourceStack> getSubConfigSuggestionProvider(PlayerConfigType type, BiFunction<CommandContext<?>, IServerData<?,?>, UUID> inputPlayerSupplier, boolean wordSubId){
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
+			ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 			UUID configOwnerId = sourcePlayer == null ? PlayerConfig.SERVER_CLAIM_UUID : sourcePlayer.getUUID();
@@ -115,22 +131,22 @@ public class ConfigCommandUtil {
 					configOwnerId = gameProfile != null ? gameProfile.id() : null;
 				}
 				if(configOwnerId == null)
-					return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+					return SuggestionContext.suggest(Stream.empty(), builder);
 			}
 			String lowerCaseInput = builder.getRemainingLowerCase();
 			IPlayerConfig playerConfig = ServerPlayerConfigUtils.getTargetConfig(
 					configOwnerId, configOwnerId, type, serverData.getPlayerConfigManager()
 			);
 			if(playerConfig == null)
-				return SharedSuggestionProvider.suggest(Stream.empty(), builder);
+				return SuggestionContext.suggest(Stream.empty(), builder);
 			List<String> subConfigIds = playerConfig.getSubConfigIds();
 			Stream<String> baseStream = subConfigIds.stream();
 			if(!wordSubId)
 				baseStream = baseStream.map(s -> "\"" + s + "\"");
 			if(!lowerCaseInput.isEmpty())
 				baseStream = baseStream.filter(s -> s.toLowerCase().startsWith(lowerCaseInput));
-			return SharedSuggestionProvider.suggest(baseStream.limit(64), builder);
-		};
+			return SuggestionContext.suggest(baseStream.limit(64), builder);
+		});
 	}
 
 	public static SuggestionProvider<CommandSourceStack> getSubConfigSuggestionProvider(PlayerConfigType type){
@@ -163,7 +179,7 @@ public class ConfigCommandUtil {
 				return false;
 			if(!edit)
 				return true;
-			if(Commands.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
 				return true;
 			if(sourcePlayerId.equals(partyConfigOwner))
 				return true;

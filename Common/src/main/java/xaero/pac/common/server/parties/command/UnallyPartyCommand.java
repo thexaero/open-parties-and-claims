@@ -23,7 +23,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +41,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -59,14 +61,14 @@ public class UnallyPartyCommand {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get()).then(Commands.literal("ally")
 				.requires(requirement).then(Commands.literal("remove")
 				.then(Commands.argument("owner", StringArgumentType.word())
-						.suggests((context, builder) -> {
+						.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 							//limited at 16 to reduce synced data for super large parties
-							ServerPlayer commandPlayer = context.getSource().getPlayerOrException();
+							ServerPlayer commandPlayer = CommandUtils.getSuggestionContextPlayer(context);
 							ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(commandPlayer);
 							UUID contextPlayerId = serverPlayerData.getPartiesImpersonatedPlayerId();
 							if(contextPlayerId == null)
 								contextPlayerId = commandPlayer.getUUID();
-							IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(context.getSource().getServer());
+							IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 							IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 							IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 							String lowercaseInput = builder.getRemainingLowerCase();
@@ -77,7 +79,7 @@ public class UnallyPartyCommand {
 							} else
 								partyAllyStream = playerParty.getTypedAllyPartiesStream();
 							//probably not a good idea to let players spam something like this somewhat easily, so it's limited at 1024
-							return SharedSuggestionProvider.suggest(partyAllyStream
+							return SuggestionContext.suggest(partyAllyStream
 									.map(IPartyAlly::getPartyId)
 									.map(partyManager::getPartyById)
 									.filter(Objects::nonNull)
@@ -85,7 +87,7 @@ public class UnallyPartyCommand {
 									.filter(ownerName -> ownerName.toLowerCase().startsWith(lowercaseInput))
 									.limit(16),
 									builder);
-						})
+						}))
 						.executes(context -> {
 							ServerPlayer player = context.getSource().getPlayerOrException();
 							ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(player);

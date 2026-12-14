@@ -19,7 +19,7 @@
 package xaero.pac.common.packet.config;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.FriendlyByteBuf;
@@ -140,7 +140,7 @@ public class ServerboundSubConfigExistencePacket extends PlayerConfigPacket {
 				OpenPartiesAndClaims.LOGGER.info("Someone is trying to create/delete a sub-config for party claims of another player: " + serverPlayer.getGameProfile().name());
 				return;
 			}
-			boolean isOP = Commands.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
+			boolean isOP = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(serverPlayer.permissions());
 			boolean isServer = t.type == PlayerConfigType.SERVER;
 			boolean isDimensionBased = t.type.hasDimensionSubConfigs();
 			boolean isGlobal = t.type.isGlobal();

@@ -19,7 +19,7 @@
 package xaero.pac.client.gui.util;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -42,9 +42,9 @@ public class GuiPlayerIconUtils {
 		int textureY = 8 + (upsideDown ? 8 : 0);
 		int textureH = 8 * (upsideDown ? -1 : 1);
 
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTextureLocation, x, y, 8, textureY, 8, 8, 8, textureH, 64, 64);
+		guiGraphics.blit(GuiPipeline.TEXTURED, skinTextureLocation, x, y, 8, textureY, 8, 8, 8, textureH, 64, 64);
 		if (player != null && player.isModelPartShown(PlayerModelPart.HAT))
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTextureLocation, x, y, 40, textureY, 8, 8, 8, textureH, 64, 64);
+			guiGraphics.blit(GuiPipeline.TEXTURED, skinTextureLocation, x, y, 40, textureY, 8, 8, 8, textureH, 64, 64);
 	}
 
 }

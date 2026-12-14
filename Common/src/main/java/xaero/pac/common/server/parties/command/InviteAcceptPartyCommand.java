@@ -25,7 +25,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -43,6 +44,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -109,12 +111,12 @@ public class InviteAcceptPartyCommand {
 				.requires(requirement)
 				.executes(executor)
 				.then(Commands.argument("id", StringArgumentType.word())
-				.suggests((context, builder) -> {
-					ServerPlayer casterPlayer = context.getSource().getPlayerOrException();
+				.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+					ServerPlayer casterPlayer = CommandUtils.getSuggestionContextPlayer(context);
 					CompoundTag data = Services.PLATFORM.getEntityAccess().getPersistentData(casterPlayer);
 					Stream<String> lastInviteId = data.contains("xaero_OPAC_LastInviteId") ? Stream.of(XaeroNbtUtil.getUUID(data, "xaero_OPAC_LastInviteId").get().toString()) : Stream.empty();
-					return SharedSuggestionProvider.suggest(lastInviteId, builder);
-				})
+					return SuggestionContext.suggest(lastInviteId, builder);
+				}))
 				.executes(executor)));
 		dispatcher.register(command);
 	}

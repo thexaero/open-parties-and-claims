@@ -24,10 +24,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
@@ -118,12 +120,12 @@ public class ClaimsAboutCommand {
 		};
 		
 
-		SuggestionProvider<CommandSourceStack> suggestions = (context, builder) -> {
-			PlayerList playerlist = context.getSource().getServer().getPlayerList();
-			return SharedSuggestionProvider.suggest(playerlist.getPlayers().stream().map(targetPlayer -> {
+		SuggestionProvider<CommandSourceStack> suggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
+			PlayerList playerlist = server.getPlayerList();
+			return SuggestionContext.suggest(playerlist.getPlayers().stream().map(targetPlayer -> {
 				return targetPlayer.getGameProfile().name();
 			}), builder);
-		};
+		});
 		LiteralArgumentBuilder<CommandSourceStack> normalCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(context -> ServerConfig.CONFIG.claimsEnabled.get())
 				.then(Commands.literal("about")
 				.executes(action));
@@ -131,14 +133,14 @@ public class ClaimsAboutCommand {
 		
 		/*LiteralArgumentBuilder<CommandSourceStack> targetCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("about").then(Commands.argument("player", EntityArgument.player())
-				.requires(c -> !Commands.LEVEL_GAMEMASTERS.check(c.permissions()))
+				.requires(c -> !CommandPermissionLevels.LEVEL_GAMEMASTERS.check(c.permissions()))
 				.suggests(suggestions)
 				.executes(action)));
 		dispatcher.register(targetCommand);*/
 		
 		LiteralArgumentBuilder<CommandSourceStack> opTargetCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
 				.then(Commands.literal("about").then(Commands.argument("profile", GameProfileArgument.gameProfile())
-				.requires(c -> Commands.LEVEL_GAMEMASTERS.check(c.permissions()))
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.suggests(suggestions)
 				.executes(action)));
 		dispatcher.register(opTargetCommand);

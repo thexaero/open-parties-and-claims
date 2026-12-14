@@ -25,10 +25,11 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -62,6 +63,7 @@ import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.sync.ClaimsManagerSynchronizer;
 import xaero.pac.common.server.command.CommandRequirementHelper;
 import xaero.pac.common.server.command.ConfigCommandUtil;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
@@ -71,7 +73,10 @@ import xaero.pac.common.server.player.data.api.ServerPlayerDataAPI;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 public class ClaimsClaimCommands {
@@ -365,7 +370,7 @@ public class ClaimsClaimCommands {
 
 	public static Predicate<CommandSourceStack> getServerClaimCommandRequirement(){
 		return CommandRequirementHelper.onServerThread(source -> {
-			if(Commands.LEVEL_GAMEMASTERS.check(source.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions()))
 				return true;
 			try {
 				ServerPlayer player = source.getPlayerOrException();
@@ -389,7 +394,7 @@ public class ClaimsClaimCommands {
 	}
 
 	public static UUID getClaimInputPlayerId(
-			CommandContext<CommandSourceStack> context,
+			CommandContext<?> context,
 			ServerPlayer sourcePlayer,
 			String tooManyTargetMessage,
 			String invalidTargetMessage,
@@ -416,17 +421,15 @@ public class ClaimsClaimCommands {
 	}
 
 	public static SuggestionProvider<CommandSourceStack> getSubClaimSuggestionProvider(ClaimingMode mode, boolean another){
-		return (context, builder) -> {
-			ServerPlayer sourcePlayer = null;
-			try {
-				sourcePlayer = context.getSource().getPlayerOrException();
-			} catch (CommandSyntaxException cse){
-			}
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
+			ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
 			ServerPlayerData sourcePlayerData = sourcePlayer == null ? null : (ServerPlayerData) ServerPlayerData.from(sourcePlayer);
 			ClaimingMode effectiveMode = mode == null ?
 					(another || sourcePlayer == null ? (ClaimingMode) ClaimingModes.PLAYER : sourcePlayerData.getClaimingMode()) :
 					mode;
 			final ServerPlayer finalSourcePlayer = sourcePlayer;
+			@SuppressWarnings("unchecked")
+			CommandContext<CommandSourceStack> contextCast = (CommandContext<CommandSourceStack>)(Object) context;//this cast is not supposed to make sense, getSuggestions doesn't actually expect <CommandSourceStack>
 			return ConfigCommandUtil.getSubConfigSuggestionProvider(effectiveMode.getConfigType(),
 					(context1, serverData) ->
 					{
@@ -439,13 +442,13 @@ public class ClaimsClaimCommands {
 							return null;
 						}
 					}, true
-			).getSuggestions(context, builder);
-		};
+			).getSuggestions(contextCast, builder);
+		});
 	}
 
 	public static Predicate<CommandSourceStack> getImpersonationRequirement(){
 		return CommandRequirementHelper.onServerThread(context -> {
-			if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 				return true;
 			ServerPlayer player;
 			try {

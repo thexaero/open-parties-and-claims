@@ -22,6 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import xaero.pac.OpenPartiesAndClaimsNeoForge;
 import xaero.pac.common.LoadCommonNeoForge;
 import xaero.pac.server.event.DedicatedServerEventsNeoForge;
@@ -47,6 +48,12 @@ public class LoadDedicatedServerNeoForge extends LoadCommonNeoForge<LoadDedicate
 	@SubscribeEvent
 	public void onRegisterPayloadHandler(RegisterPayloadHandlersEvent event){
 		super.onRegisterPayloadHandler(event);
+	}
+
+	@SubscribeEvent
+	@Override
+	public void onRegisterEvent(RegisterEvent event) {
+		super.onRegisterEvent(event);
 	}
 
 }

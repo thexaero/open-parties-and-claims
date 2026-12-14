@@ -21,6 +21,7 @@ package xaero.pac.common.server.claims.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.server.MinecraftServer;
@@ -52,7 +53,7 @@ public class ClaimsModeratorModeCommand {
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(context -> ServerConfig.CONFIG.claimsEnabled.get()).then(Commands.literal("moderator-mode")
 				.requires(CommandRequirementHelper.onServerThread(context -> {
-						if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+						if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 							return true;
 						try {
 							ServerPlayer player = context.getPlayerOrException();

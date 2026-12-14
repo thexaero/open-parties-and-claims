@@ -20,8 +20,11 @@ package xaero.pac.client.font.util;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.network.chat.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.FormattedText.StyledContentConsumer;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.PlainTextContents;
 
 import java.util.ArrayList;
@@ -123,7 +126,7 @@ public class TextSplitter {
 			}
 			return Optional.empty();
 		};
-		formattedText.visit(consumer, Style.EMPTY.withColor(ChatFormatting.WHITE));
+		formattedText.visitUnbounded(consumer, Style.EMPTY.withColor(ChatFormatting.WHITE));
 
 		if(maxLines > 0 && dest.size() == maxLines)
 			return progress.resultWidth;

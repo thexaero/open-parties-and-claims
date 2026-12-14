@@ -24,10 +24,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,7 +65,7 @@ public class ClaimsClearCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
 		Predicate<CommandSourceStack> targetRequirement = CommandRequirementHelper.onServerThread(context -> {
-			if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 				return true;
 			try {
 				ServerPlayer player = context.getPlayerOrException();
@@ -75,11 +77,11 @@ public class ClaimsClearCommand {
 				return false;
 			}
 		});
-		SuggestionProvider<CommandSourceStack> targetSuggestions = (context, builder) -> {
-			PlayerList playerlist = context.getSource().getServer().getPlayerList();
-			return SharedSuggestionProvider.suggest(playerlist.getPlayers().stream()
+		SuggestionProvider<CommandSourceStack> targetSuggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
+			PlayerList playerlist = server.getPlayerList();
+			return SuggestionContext.suggest(playerlist.getPlayers().stream()
 					.map(targetPlayer -> targetPlayer.nameAndId().name()), builder);
-		};
+		});
 
 		LiteralArgumentBuilder<CommandSourceStack> selfNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
 				.then(Commands.literal("clear")

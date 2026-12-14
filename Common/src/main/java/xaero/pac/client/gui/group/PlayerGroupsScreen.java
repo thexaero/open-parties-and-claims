@@ -30,7 +30,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import xaero.pac.OpenPartiesAndClaims;
@@ -282,7 +282,7 @@ public class PlayerGroupsScreen extends XPACScreen {
 
 	private boolean canEdit(){
 		return configData == configData.getManager().getMyPlayerConfig() ||
-				minecraft.player != null && Commands.LEVEL_GAMEMASTERS.check(minecraft.player.permissions());
+				minecraft.player != null && CommandPermissionLevels.LEVEL_GAMEMASTERS.check(minecraft.player.permissions());
 	}
 
 	private void refreshButtonStates(){
@@ -447,13 +447,15 @@ public class PlayerGroupsScreen extends XPACScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+		int mouseX = guiGraphics.mouseX();
+		int mouseY = guiGraphics.mouseY();
 		if(wasEffectivelySyncingOnInit()){
 			if(!isEffectivelySyncing())
 				refreshForResync();
 		}
 		hoveredContentsEntry = null;
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+		super.extractRenderState(guiGraphics);
 		int messageCenterY = (height - FOOTER_HEIGHT + HEADER_HEIGHT) / 2 - 4;
 		if(wasEffectivelySyncingOnInit()){
 			if(desyncErrorOnInit != null)
@@ -665,16 +667,13 @@ public class PlayerGroupsScreen extends XPACScreen {
 			@Override
 			public void extractContent(
 					GuiGraphicsExtractor guiGraphics,
-					int mouseX,
-					int mouseY,
-					boolean hovered,
-					float partialTicks
+					boolean hovered
 			){
 				int x = getContentX();
 				int y = getContentY();
 				int rowWidth = getContentWidth();
 				int rowHeight = getContentHeight();
-				hovered &= mouseX < scrollBarX();
+				hovered &= guiGraphics.mouseX() < scrollBarX();
 				boolean isFirst = GroupList.super.children().getFirst() == this;
 				boolean isLast = GroupList.super.children().getLast() == this;
 				boolean isSelected = GroupList.super.getSelected() == this;
@@ -856,15 +855,12 @@ public class PlayerGroupsScreen extends XPACScreen {
 			@Override
 			public void extractContent(
 					GuiGraphicsExtractor guiGraphics,
-					int mouseX,
-					int mouseY,
-					boolean hovered,
-					float partialTicks
+					boolean hovered
 			){
 				int x = getContentX();
 				int y = getContentY();
 				int rowHeight = getContentHeight();
-				hovered &= mouseX < scrollBarX();
+				hovered &= guiGraphics.mouseX() < scrollBarX();
 				boolean isSelected = getSelected() == this;
 				int labelX = x + 1;
 				int labelY = y + rowHeight / 2 - 2;
@@ -899,15 +895,12 @@ public class PlayerGroupsScreen extends XPACScreen {
 			@Override
 			public void extractContent(
 					GuiGraphicsExtractor guiGraphics,
-					int mouseX,
-					int mouseY,
-					boolean hovered,
-					float partialTicks
+					boolean hovered
 			){
 				int x = getContentX();
 				int y = getContentY();
 				int rowHeight = getContentHeight();
-				hovered &= mouseX < scrollBarX();
+				hovered &= guiGraphics.mouseX() < scrollBarX();
 				boolean isSelected = getSelected() == this;
 				int labelX = x + 10;
 				int labelY = y + rowHeight / 2 - 2;

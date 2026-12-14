@@ -22,6 +22,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.OpenPartiesAndClaimsNeoForge;
 import xaero.pac.common.event.CommonEventsNeoForge;
@@ -48,6 +49,9 @@ public class LoadCommonNeoForge<L extends LoadCommon> {
 
 	public void onRegisterPayloadHandler(RegisterPayloadHandlersEvent event){
 		PacketHandlerNeoForge.registerPayloadHandler(event);
+	}
+
+	public void onRegisterEvent(RegisterEvent event){
 	}
 
 }

@@ -20,7 +20,8 @@ package xaero.pac.common.server.parties.command;
 
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
@@ -34,6 +35,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.data.ServerPlayerData;
@@ -44,13 +46,13 @@ import java.util.stream.Stream;
 public class PartyCommands {
 
 	private static SuggestionProvider<CommandSourceStack> getPartyPlayerSuggestor(boolean members, boolean invites){
-		return (context, builder) -> {
-			ServerPlayer commandPlayer = context.getSource().getPlayerOrException();
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
+			ServerPlayer commandPlayer = CommandUtils.getSuggestionContextPlayer(context);
 			ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(commandPlayer);
 			UUID contextPlayerId = serverPlayerData.getPartiesImpersonatedPlayerId();
 			if(contextPlayerId == null)
 				contextPlayerId = commandPlayer.getUUID();
-			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(context.getSource().getServer());
+			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 			IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 			String lowercaseInput = builder.getRemainingLowerCase();
@@ -59,15 +61,15 @@ public class PartyCommands {
 			if(maxIterationSize > 1024) {
 				IPartyMember exactMember = members ? playerParty.getMemberInfo(lowercaseInput) : null;
 				IPartyPlayerInfo exactInvite = invites ? playerParty.getInvite(lowercaseInput) : null;
-				return SharedSuggestionProvider.suggest(Stream.concat(Stream.ofNullable(exactMember), Stream.ofNullable(exactInvite)).map(IPartyPlayerInfo::getUsername), builder);
+				return SuggestionContext.suggest(Stream.concat(Stream.ofNullable(exactMember), Stream.ofNullable(exactInvite)).map(IPartyPlayerInfo::getUsername), builder);
 			}
 			//probably not a good idea to let players spam something like this somewhat easily, so it's limited at 1024
 			stream = Stream.concat(members ? playerParty.getTypedMemberInfoStream() : Stream.empty(), invites ? playerParty.getTypedInvitedPlayersStream() : Stream.empty());
-			return SharedSuggestionProvider.suggest(stream
+			return SuggestionContext.suggest(stream
 					.map(IPartyPlayerInfo::getUsername)
 					.filter(name -> name.toLowerCase().startsWith(lowercaseInput))
 					.limit(16), builder);//limited at 16 to reduce synced data for super large parties
-		};
+		});
 	}
 
 	public static SuggestionProvider<CommandSourceStack> getPartyMemberSuggestor(){

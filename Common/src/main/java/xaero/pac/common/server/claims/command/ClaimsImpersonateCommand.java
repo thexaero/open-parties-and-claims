@@ -23,6 +23,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameProfileArgument;
@@ -63,7 +64,7 @@ public class ClaimsImpersonateCommand {
 				.requires(context -> ServerConfig.CONFIG.claimsEnabled.get())
 				.then(Commands.literal("impersonate")
 				.requires(CommandRequirementHelper.onServerThread(context -> {
-						if(Commands.LEVEL_GAMEMASTERS.check(context.permissions()))
+						if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
 							return true;
 						try {
 							ServerPlayer player = context.getPlayerOrException();
