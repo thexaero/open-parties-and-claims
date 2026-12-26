@@ -18,6 +18,8 @@
 
 package xaero.pac.common.claims.player.mode.api;
 
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.common.claims.player.IPlayerDimensionClaims;
@@ -26,6 +28,7 @@ import xaero.pac.common.claims.player.mode.ClaimingModeLimits;
 import xaero.pac.common.claims.result.api.ClaimResult;
 import xaero.pac.common.server.claims.command.ClaimsClaimCommands;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.player.config.IPlayerConfig;
 import xaero.pac.common.server.player.config.PlayerConfig;
@@ -60,7 +63,8 @@ public class ClaimingModes {
 			.setId("player")
 			.setConfigType(PlayerConfigType.PLAYER)
 			.setSubClaimOption(PlayerConfigOptions.USED_SUBCLAIM)
-			.setCommandVisibilityRequirement(s -> true)
+			.setCommandRequirement(s -> RequirementTestResult.PASS)
+			.setCommandVisibilityRequirement(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
 			.setClaimConfigGetter(playerConfig -> playerConfig)
 			.setLimitsBuilder((player, claimsManager) -> {
 				UUID playerId = player.getUUID();
@@ -93,7 +97,8 @@ public class ClaimingModes {
 			.setId("party")
 			.setConfigType(PlayerConfigType.PARTY_CLAIMS)
 			.setSubClaimOption(PlayerConfigOptions.USED_PARTY_SUBCLAIM)
-			.setCommandVisibilityRequirement(ClaimsClaimCommands.getPartyClaimRequirement())
+			.setCommandRequirement(ClaimsClaimCommands.getPartyClaimRequirement())
+			.setCommandVisibilityRequirement(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
 			.setForcedUUIDGetter((original, claimsManager) ->
 					claimsManager.getPartySystemManager().getPrimaryPartyOwnerByMember(original)
 			)
@@ -153,7 +158,8 @@ public class ClaimingModes {
 			.setId("server")
 			.setConfigType(PlayerConfigType.SERVER)
 			.setSubClaimOption(PlayerConfigOptions.USED_SERVER_SUBCLAIM)
-			.setCommandVisibilityRequirement(ClaimsClaimCommands.getServerClaimCommandRequirement())
+			.setCommandRequirement(ClaimsClaimCommands.getServerClaimCommandRequirement())
+			.setCommandVisibilityRequirement(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
 			.setForcedUUIDGetter((original, claimsManager) ->
 					PlayerConfig.SERVER_CLAIM_UUID
 			)

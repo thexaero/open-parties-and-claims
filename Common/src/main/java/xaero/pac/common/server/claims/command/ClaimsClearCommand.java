@@ -27,14 +27,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.server.players.PlayerList;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
 import xaero.pac.common.claims.player.IPlayerDimensionClaims;
@@ -49,7 +46,8 @@ import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.ServerClaimsPermissionHandler;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.player.task.PlayerClaimClearSpreadoutTask;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.PlayerConfig;
@@ -57,62 +55,57 @@ import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
-import java.util.Collection;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.Function;
 
 public class ClaimsClearCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
-		Predicate<CommandSourceStack> targetRequirement = CommandRequirementHelper.onServerThread(context -> {
-			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
-				return true;
+		Function<CommandSourceStack, RequirementTestResult> targetRequirement = context -> {
+			if (CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
+				return RequirementTestResult.PASS;
 			try {
 				ServerPlayer player = context.getPlayerOrException();
 				MinecraftServer server = ServerLevelHelper.getServer(player);
 				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 						serverData = ServerData.from(server);
-				return serverData.getServerClaimsManager().getPermissionHandler().playerHasAdminModePermission(player);
+				if(serverData.getServerClaimsManager().getPermissionHandler().playerHasAdminModePermission(player))
+					return RequirementTestResult.PASS;
 			} catch (CommandSyntaxException e) {
-				return false;
 			}
-		});
-		SuggestionProvider<CommandSourceStack> targetSuggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
-			PlayerList playerlist = server.getPlayerList();
-			return SuggestionContext.suggest(playerlist.getPlayers().stream()
-					.map(targetPlayer -> targetPlayer.nameAndId().name()), builder);
-		});
+			return RequirementTestResult.NO_PERMISSION_GENERAL;
+		};
+		SuggestionProvider<CommandSourceStack> targetSuggestions = CommandUtils.getPlayerNameSuggestionProvider();
 
-		LiteralArgumentBuilder<CommandSourceStack> selfNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> selfNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("clear")
-				.executes(getExecutor(false, true)));
+				.executes(getExecutor(false, true, null)));
 		dispatcher.register(selfNoConfirmCommand);
-		LiteralArgumentBuilder<CommandSourceStack> selfCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> selfCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("clear")
 				.then(Commands.literal("confirm")
-				.executes(getExecutor(true, true))));
+				.executes(getExecutor(true, true, null))));
 		dispatcher.register(selfCommand);
 
-		LiteralArgumentBuilder<CommandSourceStack> targetNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> targetNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("clear")
 				.then(Commands.literal("for")
-				.requires(targetRequirement)
-				.then(Commands.argument("profile", GameProfileArgument.gameProfile())
+				.then(Commands.argument("profile", StringArgument.word())
 				.suggests(targetSuggestions)
-				.executes(getExecutor(false, false)))));
+				.executes(getExecutor(false, false, targetRequirement)))));
 		dispatcher.register(targetNoConfirmCommand);
-		LiteralArgumentBuilder<CommandSourceStack> targetCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> targetCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("clear")
 				.then(Commands.literal("for")
-				.requires(targetRequirement)
-				.then(Commands.argument("profile", GameProfileArgument.gameProfile())
+				.then(Commands.argument("profile", StringArgument.word())
 				.suggests(targetSuggestions)
 				.then(Commands.literal("confirm")
-				.executes(getExecutor(true, false))))));
+				.executes(getExecutor(true, false, targetRequirement))))));
 		dispatcher.register(targetCommand);
 	}
 
-	private Command<CommandSourceStack> getExecutor(boolean confirmed, boolean self){
+	private Command<CommandSourceStack> getExecutor(boolean confirmed, boolean self, Function<CommandSourceStack, RequirementTestResult> targetRequirement){
 		return context -> {
 			ServerPlayer casterPlayer = null;
 			try {
@@ -123,6 +116,17 @@ public class ClaimsClearCommand {
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(context.getSource().getServer());
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			if(!ServerConfig.CONFIG.claimsEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, RequirementTestResult.CLAIMS_NOT_ENABLED.getMessage()));
+				return 0;
+			}
+			if(!self){
+				RequirementTestResult requirementTestResult = targetRequirement.apply(context.getSource());
+				if(!requirementTestResult.passed()){
+					context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, requirementTestResult.getMessage()));
+					return 0;
+				}
+			}
 			NameAndId targetProfile = null;
 			NameAndId casterPlayerProfile = casterPlayer == null ? PlayerConfig.SERVER_CLAIM_PROFILE : casterPlayer.nameAndId();
 			if(self) {
@@ -143,9 +147,10 @@ public class ClaimsClearCommand {
 				} else
 					targetProfile = casterPlayerProfile;
 			} else try {
-				Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "profile");
-				if(profiles.size() == 1)
-					targetProfile = profiles.iterator().next();
+				String playerNameArgument = StringArgument.getString(context, "profile");
+				Optional<NameAndId> profile = context.getSource().getServer().services().nameToIdCache().get(playerNameArgument);
+				if(profile.isPresent())
+					targetProfile = profile.get();
 			} catch(IllegalArgumentException iae) {
 			}
 			if(targetProfile == null) {

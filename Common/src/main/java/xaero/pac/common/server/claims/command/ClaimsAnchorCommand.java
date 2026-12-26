@@ -21,7 +21,9 @@ package xaero.pac.common.server.claims.command;
 import com.google.common.collect.Sets;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.network.chat.Component;
@@ -30,6 +32,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
@@ -49,24 +53,20 @@ import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.sync.ClaimsManagerSynchronizer;
 import xaero.pac.common.server.command.AbstractChunkCommand;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
-import xaero.pac.common.server.player.config.IPlayerConfig;
 import xaero.pac.common.server.player.config.PlayerConfig;
-import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.data.api.ServerPlayerDataAPI;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
-import xaero.pac.common.server.player.permission.api.IPlayerPermissionSystemAPI;
-import xaero.pac.common.server.player.permission.api.UsedPermissionNodes;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
+import java.util.function.Function;
 
 public class ClaimsAnchorCommand extends AbstractChunkCommand {
 
@@ -88,7 +88,8 @@ public class ClaimsAnchorCommand extends AbstractChunkCommand {
 			boolean shouldApply,
 			boolean another,
 			boolean opForce,
-			boolean confirmed
+			boolean confirmed,
+			Function<CommandSourceStack, RequirementTestResult> requirement
 	) {
 		return context -> {
 			ServerPlayer player = null;
@@ -102,6 +103,11 @@ public class ClaimsAnchorCommand extends AbstractChunkCommand {
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 			IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>> claimsManager = serverData.getServerClaimsManager();
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, requirementTestResult.getMessage()));
+				return 0;
+			}
 			if(!shouldApply && !confirmed){
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, Component.translatable("gui.xaero.claims_unanchor_command_unconfirmed")));
 				return 0;
@@ -234,20 +240,30 @@ public class ClaimsAnchorCommand extends AbstractChunkCommand {
 	}
 
 	@Override
-	protected Predicate<CommandSourceStack> getImpersonationRequirement() {
+	protected RequirementTestResult getFeatureConfigOptionDisabledResult() {
+		return RequirementTestResult.CLAIMS_NOT_ENABLED;
+	}
+
+	@Override
+	protected Function<CommandSourceStack, RequirementTestResult> getImpersonationRequirement() {
 		return ClaimsClaimCommands.getImpersonationRequirement();
 	}
 
 	@Override
-	protected Predicate<CommandSourceStack> getRequirement() {
-		return CommandRequirementHelper.onServerThread(s -> {
+	protected Function<CommandSourceStack, RequirementTestResult> getRequirement() {
+		return s -> {
 			if(!ServerConfig.CONFIG.anchorBasedClaiming.get())
-				return false;
+				return RequirementTestResult.ANCHORS_NOT_ENABLED;
 			if(mode == null)
-				return true;
-			Predicate<CommandSourceStack> visibilityReq = mode.getCommandVisibilityRequirement();
-			return visibilityReq.test(s);
-		});
+				return RequirementTestResult.PASS;
+			Function<CommandSourceStack, RequirementTestResult> req = mode.getCommandRequirement();
+			return req.apply(s);
+		};
+	}
+
+	@Override
+	protected PermissionProviderCheck<PermissionSetSupplier> getVanillaRequirement() {
+		return mode == null ? Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL) : mode.getCommandVisibilityRequirement();
 	}
 
 }

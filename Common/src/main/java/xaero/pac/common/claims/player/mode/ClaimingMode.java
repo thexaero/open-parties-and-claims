@@ -21,9 +21,12 @@ package xaero.pac.common.claims.player.mode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import xaero.pac.common.claims.player.mode.api.IClaimingModeAPI;
 import xaero.pac.common.claims.result.api.ClaimResult;
 import xaero.pac.common.server.claims.IServerClaimsManager;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.player.config.IPlayerConfig;
 import xaero.pac.common.server.player.config.api.PlayerConfigType;
 import xaero.pac.common.server.player.config.api.v2.IPlayerConfigOptionSpecAPI;
@@ -33,7 +36,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Predicate;
 
 public final class ClaimingMode implements IClaimingModeAPI {
 
@@ -44,7 +46,8 @@ public final class ClaimingMode implements IClaimingModeAPI {
 	private final Function<IPlayerConfig, IPlayerConfig> claimConfigGetter;
 	private final Component enableMessage;
 	private final Component disableMessage;
-	private final Predicate<CommandSourceStack> commandVisibilityRequirement;
+	private final Function<CommandSourceStack, RequirementTestResult> commandRequirement;
+	private final PermissionProviderCheck<PermissionSetSupplier> commandVisibilityRequirement;
 	private final IPlayerConfigOptionSpecAPI<String> subClaimOption;
 	private final PlayerConfigType configType;
 	private final BiFunction<ServerPlayer, IServerClaimsManager<?, ?, ?>, ClaimingModeLimits> limitsBuilder;
@@ -59,7 +62,8 @@ public final class ClaimingMode implements IClaimingModeAPI {
 			Function<IPlayerConfig, IPlayerConfig> claimConfigGetter,
 			Component enableMessage,
 			Component disableMessage,
-			Predicate<CommandSourceStack> commandVisibilityRequirement,
+			Function<CommandSourceStack, RequirementTestResult> commandRequirement,
+			PermissionProviderCheck<PermissionSetSupplier> commandVisibilityRequirement,
 			IPlayerConfigOptionSpecAPI<String> subClaimOption,
 			PlayerConfigType configType,
 			BiFunction<ServerPlayer, IServerClaimsManager<?, ?, ?>, ClaimingModeLimits> limitsBuilder,
@@ -73,6 +77,7 @@ public final class ClaimingMode implements IClaimingModeAPI {
 		this.claimConfigGetter = claimConfigGetter;
 		this.enableMessage = enableMessage;
 		this.disableMessage = disableMessage;
+		this.commandRequirement = commandRequirement;
 		this.commandVisibilityRequirement = commandVisibilityRequirement;
 		this.subClaimOption = subClaimOption;
 		this.configType = configType;
@@ -107,7 +112,11 @@ public final class ClaimingMode implements IClaimingModeAPI {
 		return disableMessage;
 	}
 
-	public Predicate<CommandSourceStack> getCommandVisibilityRequirement() {
+	public Function<CommandSourceStack, RequirementTestResult> getCommandRequirement() {
+		return commandRequirement;
+	}
+
+	public PermissionProviderCheck<PermissionSetSupplier> getCommandVisibilityRequirement() {
 		return commandVisibilityRequirement;
 	}
 
@@ -150,7 +159,8 @@ public final class ClaimingMode implements IClaimingModeAPI {
 		private Function<IPlayerConfig, IPlayerConfig> claimConfigGetter;
 		private Component enableMessage;
 		private Component disableMessage;
-		private Predicate<CommandSourceStack> commandVisibilityRequirement;
+		private Function<CommandSourceStack, RequirementTestResult> commandRequirement;
+		private PermissionProviderCheck<PermissionSetSupplier> commandVisibilityRequirement;
 		private IPlayerConfigOptionSpecAPI<String> subClaimOption;
 		private PlayerConfigType configType;
 		private BiFunction<ServerPlayer, IServerClaimsManager<?, ?, ?>, ClaimingModeLimits> limitsBuilder;
@@ -166,6 +176,7 @@ public final class ClaimingMode implements IClaimingModeAPI {
 			setClaimConfigGetter(null);
 			setEnableMessage(null);
 			setDisableMessage(null);
+			setCommandRequirement(null);
 			setCommandVisibilityRequirement(null);
 			setConfigType(null);
 			setClientCountsSourceId(null);
@@ -214,8 +225,15 @@ public final class ClaimingMode implements IClaimingModeAPI {
 			return this;
 		}
 
+		public Builder setCommandRequirement(
+				Function<CommandSourceStack, RequirementTestResult> commandRequirement
+		) {
+			this.commandRequirement = commandRequirement;
+			return this;
+		}
+
 		public Builder setCommandVisibilityRequirement(
-				Predicate<CommandSourceStack> commandVisibilityRequirement
+				PermissionProviderCheck<PermissionSetSupplier> commandVisibilityRequirement
 		) {
 			this.commandVisibilityRequirement = commandVisibilityRequirement;
 			return this;
@@ -248,7 +266,7 @@ public final class ClaimingMode implements IClaimingModeAPI {
 
 		public ClaimingMode build(Map<String, IClaimingModeAPI> dest){
 			if(id == null || claimConfigGetter == null || enableMessage == null ||
-					disableMessage == null || commandVisibilityRequirement == null ||
+					disableMessage == null || commandRequirement == null || commandVisibilityRequirement == null ||
 					subClaimOption == null || configType == null || limitsBuilder == null ||
 					activeLabel == null
 			)
@@ -258,8 +276,9 @@ public final class ClaimingMode implements IClaimingModeAPI {
 			ClaimingMode result = new ClaimingMode(
 					id, permissionChecker, forcedUUIDGetter, clientCountsSourceId,
 					claimConfigGetter, enableMessage,
-					disableMessage, commandVisibilityRequirement, subClaimOption,
-					configType, limitsBuilder, activeLabel, canBeImpersonated
+					disableMessage, commandRequirement, commandVisibilityRequirement,
+					subClaimOption, configType, limitsBuilder, activeLabel,
+					canBeImpersonated
 			);
 			if(dest != null)
 				dest.put(id, result);

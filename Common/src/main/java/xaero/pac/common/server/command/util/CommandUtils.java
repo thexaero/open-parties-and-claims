@@ -18,12 +18,28 @@
 
 package xaero.pac.common.server.command.util;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import xaero.pac.common.claims.player.IPlayerChunkClaim;
+import xaero.pac.common.claims.player.IPlayerClaimPosList;
+import xaero.pac.common.claims.player.IPlayerDimensionClaims;
+import xaero.pac.common.parties.party.IPartyPlayerInfo;
+import xaero.pac.common.parties.party.ally.IPartyAlly;
+import xaero.pac.common.parties.party.member.IPartyMember;
+import xaero.pac.common.server.IServerData;
+import xaero.pac.common.server.ServerData;
+import xaero.pac.common.server.claims.IServerClaimsManager;
+import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
+import xaero.pac.common.server.claims.IServerRegionClaims;
+import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.parties.party.IServerParty;
 
 public class CommandUtils {
 
@@ -49,6 +65,22 @@ public class CommandUtils {
 			);
 		}
 		return null;
+	}
+
+	public static SuggestionProvider<CommandSourceStack> getPlayerNameSuggestionProvider(){
+		return SuggestionProviders.serverOnly((server, context, builder) -> {
+			IServerData<
+					IServerClaimsManager<
+							IPlayerChunkClaim,
+							IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>,
+							IServerDimensionClaimsManager<IServerRegionClaims>
+							>,
+					IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>
+					> serverData = ServerData.from(server);
+			return SuggestionContext.suggest(serverData.getServer().getPlayerList().getPlayers().stream()
+					.map(ServerPlayer::getGameProfile)
+					.map(GameProfile::name), builder);
+		});
 	}
 
 }

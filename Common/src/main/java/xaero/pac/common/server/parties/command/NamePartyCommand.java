@@ -20,10 +20,10 @@ package xaero.pac.common.server.parties.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +40,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -48,27 +49,36 @@ import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.Function;
 
 public class NamePartyCommand {
 	
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandRequirementProvider commandRequirementProvider) {
-		Predicate<CommandSourceStack> requirement = commandRequirementProvider.getMemberRequirement((party, mi) ->
+		Function<CommandSourceStack, RequirementTestResult> requirement = commandRequirementProvider.getMemberRequirement((party, mi) ->
 				mi.getRank().ordinal() > PartyMemberRank.ADMIN.ordinal()
 		);
 		Command<CommandSourceStack> action = context -> {
 			ServerPlayer player = context.getSource().getPlayerOrException();
+			MinecraftServer server = context.getSource().getServer();
+			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
+			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			if(!ServerConfig.CONFIG.partiesEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, RequirementTestResult.PARTIES_NOT_ENABLED.getMessage()));
+				return 0;
+			}
+			RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, requirementTestResult.getMessage()));
+				return 0;
+			}
 			ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(player);
 			UUID contextPlayerId = serverPlayerData.getPartiesImpersonatedPlayerId();
 			if(contextPlayerId == null)
 				contextPlayerId = player.getUUID();
-			MinecraftServer server = context.getSource().getServer();
-			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
-			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 			IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 
-			String inputName = StringArgumentType.getString(context, "name");
+			String inputName = StringArgument.getString(context, "name");
 
 			PartyActionResult result = playerParty.tryRename(player, contextPlayerId, inputName);
 			if(!result.isSuccess()){
@@ -81,10 +91,8 @@ public class NamePartyCommand {
 		};
 		
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX)
-				.requires(c -> ServerConfig.CONFIG.partiesEnabled.get())
 				.then(Commands.literal("name")
-				.requires(requirement)
-				.then(Commands.argument("name", StringArgumentType.greedyString())
+				.then(Commands.argument("name", StringArgument.greedyString())
 				.executes(action)));
 		dispatcher.register(command);
 	}

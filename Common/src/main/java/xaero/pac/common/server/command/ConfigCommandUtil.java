@@ -18,13 +18,12 @@
 
 package xaero.pac.common.server.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.server.MinecraftServer;
@@ -42,6 +41,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -50,12 +50,13 @@ import xaero.pac.common.server.player.config.PlayerConfig;
 import xaero.pac.common.server.player.config.api.PlayerConfigType;
 import xaero.pac.common.server.player.config.util.ServerPlayerConfigUtils;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
+import xaero.pac.common.server.player.util.ServerPlayerUtils;
 
-import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiFunction;
-import java.util.function.Predicate;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 public class ConfigCommandUtil {
@@ -63,7 +64,7 @@ public class ConfigCommandUtil {
 	static IPlayerConfig getEffectiveConfig(CommandContext<CommandSourceStack> context, IPlayerConfig playerConfig){
 		IPlayerConfig effectivePlayerConfig = playerConfig;
 		try {
-			String subConfigId = StringArgumentType.getString(context, "sub-id");
+			String subConfigId = StringArgument.getString(context, "sub-id");
 			effectivePlayerConfig = playerConfig.getSubConfig(subConfigId);
 		} catch(IllegalArgumentException e){
 		}
@@ -78,8 +79,24 @@ public class ConfigCommandUtil {
 			AdaptiveLocalizer adaptiveLocalizer
 	) throws CommandSyntaxException {
 		return getConfigInputPlayer(
+				context, sourcePlayer,
+				tooManyTargetMessage, invalidTargetMessage, adaptiveLocalizer,
+				sourcePlayer == null || CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourcePlayer.permissions())
+		);
+	}
+
+	public static NameAndId getConfigInputPlayer(
+			CommandContext<?> context,
+			ServerPlayer sourcePlayer,
+			String tooManyTargetMessage,
+			String invalidTargetMessage,
+			AdaptiveLocalizer adaptiveLocalizer,
+			boolean unknownProfilesAllowed
+	) throws CommandSyntaxException {
+		return getConfigInputPlayer(
 				context, sourcePlayer, null,
-				tooManyTargetMessage, invalidTargetMessage, adaptiveLocalizer
+				tooManyTargetMessage, invalidTargetMessage, adaptiveLocalizer,
+				unknownProfilesAllowed
 		);
 	}
 
@@ -89,7 +106,8 @@ public class ConfigCommandUtil {
 			CommandSourceStack sourceStack,
 			String tooManyTargetMessage,
 			String invalidTargetMessage,
-			AdaptiveLocalizer adaptiveLocalizer
+			AdaptiveLocalizer adaptiveLocalizer,
+			boolean unknownProfilesAllowed
 	) throws CommandSyntaxException {
 		NameAndId inputPlayer;
 		try {
@@ -97,18 +115,16 @@ public class ConfigCommandUtil {
 				sourceStack = CommandUtils.getOrCreateSourceStack(context, sourcePlayer);
 			if(sourceStack == null)
 				return null;
-			GameProfileArgument.Result gameProfileArgument = context.getArgument("player", GameProfileArgument.Result.class);
-			Collection<NameAndId> profiles = gameProfileArgument.getNames(sourceStack);
-			if(profiles.size() > 1) {
-				if(adaptiveLocalizer != null && tooManyTargetMessage != null)
-					sourceStack.sendFailure(adaptiveLocalizer.getFor(sourcePlayer, tooManyTargetMessage));
+			String playerNameArgument = StringArgument.getString(context, "player");
+			if(!unknownProfilesAllowed && !ServerPlayerUtils.playerNameIsKnown(sourceStack.getServer(), playerNameArgument))
 				return null;
-			} else if(profiles.isEmpty()) {
+			Optional<NameAndId> profile = sourceStack.getServer().services().nameToIdCache().get(playerNameArgument);
+			if(profile.isEmpty()) {
 				if(adaptiveLocalizer != null && invalidTargetMessage != null)
 					sourceStack.sendFailure(adaptiveLocalizer.getFor(sourcePlayer, invalidTargetMessage));
 				return null;
 			}
-			inputPlayer = profiles.iterator().next();
+			inputPlayer = profile.get();
 		} catch(IllegalArgumentException e) {
 			if(sourcePlayer == null)
 				return PlayerConfig.SERVER_CLAIM_PROFILE;
@@ -117,9 +133,16 @@ public class ConfigCommandUtil {
 		return inputPlayer;
 	}
 
-	public static SuggestionProvider<CommandSourceStack> getSubConfigSuggestionProvider(PlayerConfigType type, BiFunction<CommandContext<?>, IServerData<?,?>, UUID> inputPlayerSupplier, boolean wordSubId){
+	public static SuggestionProvider<CommandSourceStack> getSubConfigSuggestionProvider(PlayerConfigType type, BiFunction<CommandContext<?>, IServerData<?,?>, UUID> inputPlayerSupplier, boolean wordSubId) {
+		return getSubConfigSuggestionProvider(type, inputPlayerSupplier, type.getReadCommandRequirement(), wordSubId);
+	}
+
+	public static SuggestionProvider<CommandSourceStack> getSubConfigSuggestionProvider(PlayerConfigType type, BiFunction<CommandContext<?>, IServerData<?,?>, UUID> inputPlayerSupplier, Function<CommandSourceStack, RequirementTestResult> requirement, boolean wordSubId){
 		return SuggestionProviders.serverOnly((server, context, builder) -> {
 			ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
+			CommandSourceStack commandSourceStack = CommandUtils.getOrCreateSourceStack(context, sourcePlayer);
+			if(commandSourceStack == null || !requirement.apply(commandSourceStack).passed())
+				return SuggestionContext.suggest(Stream.empty(), builder);
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 			UUID configOwnerId = sourcePlayer == null ? PlayerConfig.SERVER_CLAIM_UUID : sourcePlayer.getUUID();
@@ -153,12 +176,12 @@ public class ConfigCommandUtil {
 		return getSubConfigSuggestionProvider(type, null, !type.hasDimensionSubConfigs());
 	}
 
-	public static Predicate<CommandSourceStack> getPartyClaimsRequirement(boolean edit){
-		return CommandRequirementHelper.onServerThread(sourceStack -> {
+	public static Function<CommandSourceStack, RequirementTestResult> getPartyClaimsRequirement(boolean edit){
+		return sourceStack -> {
 			if(!ServerConfig.CONFIG.claimsEnabled.get())
-				return false;
+				return RequirementTestResult.CLAIMS_NOT_ENABLED;
 			if(!ServerConfig.CONFIG.partyOwnedClaims.get())
-				return false;
+				return RequirementTestResult.PARTY_OWNED_CLAIMS_NOT_ENABLED;
 			ServerPlayer sourcePlayer = null;
 			try {
 				sourcePlayer = sourceStack.getPlayerOrException();
@@ -176,15 +199,17 @@ public class ConfigCommandUtil {
 					> serverData = ServerData.from(server);
 			UUID partyConfigOwner = serverData.getPlayerPartySystemManager().getPrimaryPartyOwnerByMember(sourcePlayerId);
 			if(partyConfigOwner == null)//not in a party
-				return false;
+				return RequirementTestResult.NOT_IN_PARTY;
 			if(!edit)
-				return true;
+				return RequirementTestResult.PASS;
 			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
-				return true;
+				return RequirementTestResult.PASS;
 			if(sourcePlayerId.equals(partyConfigOwner))
-				return true;
-			return serverData.getPlayerPartySystemManager().canEditPartyConfig(sourcePlayerId);
-		});
+				return RequirementTestResult.PASS;
+			if(serverData.getPlayerPartySystemManager().canEditPartyConfig(sourcePlayerId))
+				return RequirementTestResult.PASS;
+			return RequirementTestResult.NO_PERMISSION_GENERAL;
+		};
 	}
 
 }

@@ -20,7 +20,6 @@ package xaero.pac.common.server.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -29,10 +28,15 @@ import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 public abstract class AbstractChunkCommand {
@@ -73,78 +77,98 @@ public abstract class AbstractChunkCommand {
 	}
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
-		Predicate<CommandSourceStack> requirement = getRequirement();
-		registerCommands(false, false, requirement, dispatcher, environment);
+		Function<CommandSourceStack, RequirementTestResult> requirement = getRequirement();
+		@SuppressWarnings("unchecked")
+		Predicate<CommandSourceStack> vanillaRequirement = (Predicate<CommandSourceStack>)(Object)getVanillaRequirement();
+		registerCommands(false, false, requirement, vanillaRequirement, dispatcher, environment);
 		if(subArgumentLiteral != null)
-			registerCommands(false, true, requirement, dispatcher, environment);
+			registerCommands(false, true, requirement, vanillaRequirement, dispatcher, environment);
 		if(canBeImpersonated) {
-			registerCommands(true, false, requirement, dispatcher, environment);
+			registerCommands(true, false, requirement, vanillaRequirement, dispatcher, environment);
 			if(subArgumentLiteral != null)
-				registerCommands(true, true, requirement, dispatcher, environment);
+				registerCommands(true, true, requirement, vanillaRequirement, dispatcher, environment);
 		}
 	}
 
-	private void registerCommands(boolean another, boolean subArgument, Predicate<CommandSourceStack> requirement, CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment){
+	private void registerCommands(boolean another, boolean subArgument, Function<CommandSourceStack, RequirementTestResult> requirement, Predicate<CommandSourceStack> vanillaRequirement, CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment){
+		if(another){
+			Function<CommandSourceStack, RequirementTestResult> baseRequirement = requirement;
+			Function<CommandSourceStack, RequirementTestResult> impersonationRequirement = getImpersonationRequirement();
+			requirement = source -> {
+				RequirementTestResult result = baseRequirement.apply(source);
+				if(result.passed())
+					return impersonationRequirement.apply(source);
+				return result;
+			};
+		}
+		Function<CommandSourceStack, RequirementTestResult> requirementWithoutFeatureConfigOption = requirement;
+		ModConfigSpec.BooleanValue featureConfigOption = getFeatureConfigOption();
+		requirement = source -> {
+			RequirementTestResult result = requirementWithoutFeatureConfigOption.apply(source);
+			if(result.passed() && !featureConfigOption.getAsBoolean())
+				return getFeatureConfigOptionDisabledResult();
+			return result;
+		};
 		String actionLiteral = apply ? applyLiteral : unapplyLiteral;
 
 		Command<CommandSourceStack> defaultExecutor = createChunkCommand(
 				apply, another,
-				false, false
+				false, false, requirement
 		);
-		registerCommand(dispatcher, actionLiteral, null, defaultExecutor, requirement, another, subArgument);
+		registerCommand(dispatcher, actionLiteral, null, defaultExecutor, vanillaRequirement, another, subArgument);
 		if(withConfirmation){
 			ArgumentBuilder<CommandSourceStack, ?> mainPart = Commands.literal("confirm")
 					.executes(createChunkCommand(
 							apply, another,
-							false, true
+							false, true, requirement
 					));
-			registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
+			registerCommand(dispatcher, actionLiteral, mainPart, null, vanillaRequirement, another, subArgument);
 		}
 
 		ArgumentBuilder<CommandSourceStack, ?> mainPart = Commands.argument(areaSelection ? "to-block-pos" : "block-pos", ColumnPosArgument.columnPos())
 				.executes(createChunkCommand(
 						apply, another,
-						false, false
+						false, false, requirement
 				));
 		if(withConfirmation){
 			mainPart.then(Commands.literal("confirm")
 					.executes(createChunkCommand(
 							apply, another,
-							false, true
+							false, true, requirement
 					)));
 		}
 		if(areaSelection)
 			mainPart = Commands.argument("from-block-pos", ColumnPosArgument.columnPos()).then(mainPart);
-		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
+		registerCommand(dispatcher, actionLiteral, mainPart, null, vanillaRequirement, another, subArgument);
 
 		mainPart = Commands.literal("anyway").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(createChunkCommand(
 						apply, another,
-						true, true
+						true, true, requirement
 				));
-		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
+		registerCommand(dispatcher, actionLiteral, mainPart, null, vanillaRequirement, another, subArgument);
 
 		mainPart = Commands.argument(areaSelection ? "to-block-pos" : "block-pos", ColumnPosArgument.columnPos())
 				.then(Commands.literal("anyway").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(createChunkCommand(
 						apply, another,
-						true, true
+						true, true, requirement
 				))
 		);
 		if(areaSelection)
 			mainPart = Commands.argument("from-block-pos", ColumnPosArgument.columnPos()).then(mainPart);
-		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
+		registerCommand(dispatcher, actionLiteral, mainPart, null, vanillaRequirement, another, subArgument);
 
 		ArgumentBuilder<CommandSourceStack, ?> blockPosPart = Commands.argument(areaSelection ? "to-block-pos" : "block-pos", ColumnPosArgument.columnPos())
 				.executes(createChunkCommand(
 						apply, another,
-						false, false
+						false, false, requirement
 				));
 		if(withConfirmation){
 			blockPosPart.then(Commands.literal("confirm")
 					.executes(createChunkCommand(
 							apply, another,
-							false, true
+							false, true, requirement
 					)));
 		}
 		if(areaSelection)
@@ -153,13 +177,13 @@ public abstract class AbstractChunkCommand {
 				.then(Commands.argument("dimension", DimensionArgument.dimension())
 				.then(blockPosPart)
 		);
-		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
+		registerCommand(dispatcher, actionLiteral, mainPart, null, vanillaRequirement, another, subArgument);
 
 		blockPosPart = Commands.argument(areaSelection ? "to-block-pos" : "block-pos", ColumnPosArgument.columnPos())
 				.then(Commands.literal("anyway").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.executes(createChunkCommand(
 						apply, another,
-						true, true
+						true, true, requirement
 				)));
 		if(areaSelection)
 			blockPosPart = Commands.argument("from-block-pos", ColumnPosArgument.columnPos()).then(blockPosPart);
@@ -167,7 +191,7 @@ public abstract class AbstractChunkCommand {
 				.then(Commands.argument("dimension", DimensionArgument.dimension())
 				.then(blockPosPart)
 		);
-		registerCommand(dispatcher, actionLiteral, mainPart, null, requirement, another, subArgument);
+		registerCommand(dispatcher, actionLiteral, mainPart, null, vanillaRequirement, another, subArgument);
 	}
 
 	private void registerCommand(
@@ -175,18 +199,19 @@ public abstract class AbstractChunkCommand {
 			String actionLiteral,
 			ArgumentBuilder<CommandSourceStack, ?> mainPart,
 			Command<CommandSourceStack> directExecutor,
-			Predicate<CommandSourceStack> requirement,
+			Predicate<CommandSourceStack> vanillaRequirement,
 			boolean another,
 			boolean subArgument
 	){
-		ArgumentBuilder<CommandSourceStack, ?> command = Commands.literal(actionLiteral).requires(requirement);//the post-prefix command should also have the requirement because another command might allow the prefix
+		ArgumentBuilder<CommandSourceStack, ?> command = Commands.literal(actionLiteral).requires(vanillaRequirement);//the post-prefix command should also have the requirement because another command might allow the prefix
 		ArgumentBuilder<CommandSourceStack, ?> mainPartParent = command;
 		ArgumentBuilder<CommandSourceStack, ?> playerArgument = null;
 
 		if(another)
-			mainPartParent = playerArgument = Commands.argument("player", GameProfileArgument.gameProfile());
+			mainPartParent = playerArgument = Commands.argument("player", StringArgument.word())
+					.suggests(CommandUtils.getPlayerNameSuggestionProvider());
 		if(subArgument) {
-			RequiredArgumentBuilder<CommandSourceStack, ?> subArgumentNode = Commands.argument(subArgumentName, StringArgumentType.word());
+			RequiredArgumentBuilder<CommandSourceStack, ?> subArgumentNode = Commands.argument(subArgumentName, StringArgument.word());
 			SuggestionProvider<CommandSourceStack> subArgumentSuggestions = getSubArgumentSuggestions(another);
 			if(subArgumentSuggestions != null)
 				subArgumentNode.suggests(subArgumentSuggestions);
@@ -205,7 +230,7 @@ public abstract class AbstractChunkCommand {
 				withPlayerAndSubArgumentsBuilder = playerArgument.then(withPlayerAndSubArgumentsBuilder);
 		}
 		if(another)
-			withPlayerAndSubArgumentsBuilder = Commands.literal("as").requires(getImpersonationRequirement())
+			withPlayerAndSubArgumentsBuilder = Commands.literal("as")
 					.then(withPlayerAndSubArgumentsBuilder);
 
 		if(withPlayerAndSubArgumentsBuilder != command)
@@ -213,14 +238,15 @@ public abstract class AbstractChunkCommand {
 		ArgumentBuilder<CommandSourceStack, ?> prefixedCommand = prefix == null ? command :
 				Commands.literal(prefix).then(command);
 		LiteralArgumentBuilder<CommandSourceStack> fullCommand = Commands.literal(featureLiteral)
-				.requires(context -> getFeatureConfigOption().get())
-				.then(prefixedCommand.requires(requirement));
+				.then(prefixedCommand.requires(vanillaRequirement));
 		dispatcher.register(fullCommand);
 	}
 
 	protected abstract ModConfigSpec.BooleanValue getFeatureConfigOption();
-	protected abstract Predicate<CommandSourceStack> getImpersonationRequirement();
-	protected abstract Predicate<CommandSourceStack> getRequirement();
+	protected abstract RequirementTestResult getFeatureConfigOptionDisabledResult();
+	protected abstract Function<CommandSourceStack, RequirementTestResult> getImpersonationRequirement();
+	protected abstract PermissionProviderCheck<PermissionSetSupplier> getVanillaRequirement();
+	protected abstract Function<CommandSourceStack, RequirementTestResult> getRequirement();
 	protected SuggestionProvider<CommandSourceStack> getSubArgumentSuggestions(boolean another){
 		return null;
 	}
@@ -228,7 +254,8 @@ public abstract class AbstractChunkCommand {
 			boolean shouldApply,
 			boolean another,
 			boolean opForce,
-			boolean confirmed
+			boolean confirmed,
+			Function<CommandSourceStack, RequirementTestResult> requirement
 	);
 
 }

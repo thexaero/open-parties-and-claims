@@ -20,7 +20,6 @@ package xaero.pac.common.server.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -31,7 +30,7 @@ import com.mojang.datafixers.util.Either;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
@@ -51,6 +50,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -66,6 +66,7 @@ import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
 import java.util.Comparator;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -92,17 +93,17 @@ public abstract class ConfigGroupCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
 		for (PlayerConfigType configType : PlayerConfigType.values()) {
-			Predicate<CommandSourceStack> prefixRequirement = configType.getWriteCommandRequirement();
-			Predicate<CommandSourceStack> mainRequirement = s -> true;
+			Predicate<CommandSourceStack> prefixVisibilityRequirement = configType.getWriteCommandVisibilityRequirementCast();
+			Predicate<CommandSourceStack> mainVisibilityRequirement = Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL);
 			if(configType.readAndWriteReqsDiffer()) {
-				prefixRequirement = configType.getReadCommandRequirement();
-				mainRequirement = configType.getWriteCommandRequirement();
+				prefixVisibilityRequirement = configType.getReadCommandVisibilityRequirementCast();
+				mainVisibilityRequirement = configType.getWriteCommandVisibilityRequirementCast();
 			}
 
 			LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 					.then(Commands.literal(configType.getCommandPrefix())
-					.requires(prefixRequirement).then(Commands.literal("player-groups")
-					.requires(mainRequirement)
+					.requires(prefixVisibilityRequirement).then(Commands.literal("player-groups")
+					.requires(mainVisibilityRequirement)
 					.then(getMainCommandPart(configType))));
 			dispatcher.register(command);
 		}
@@ -113,7 +114,7 @@ public abstract class ConfigGroupCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("player", GameProfileArgument.gameProfile()).then(Commands.literal("player-groups")
+				.then(Commands.argument("player", StringArgument.word()).then(Commands.literal("player-groups")
 				.then(getMainCommandPart(regularExecutor, PlayerConfigType.PLAYER))))));
 		dispatcher.register(command);
 	}
@@ -123,7 +124,7 @@ public abstract class ConfigGroupCommand {
 	}
 
 	private LiteralArgumentBuilder<CommandSourceStack> getMainCommandPart(Command<CommandSourceStack> executor, PlayerConfigType type){
-		RequiredArgumentBuilder<CommandSourceStack, ?> groupIdArgument = Commands.argument("group-id", StringArgumentType.word());
+		RequiredArgumentBuilder<CommandSourceStack, ?> groupIdArgument = Commands.argument("group-id", StringArgument.word());
 		if(suggestExistingGroups) {
 			groupIdArgument = groupIdArgument.suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
 				ServerPlayer sourcePlayer = CommandUtils.getSuggestionContextPlayer(context);
@@ -162,7 +163,7 @@ public abstract class ConfigGroupCommand {
 			afterMain = groupIdArgument.executes(executor);
 		else {
 			RequiredArgumentBuilder<CommandSourceStack, ?> secondaryArgument =
-					Commands.argument(secondaryArgumentName, StringArgumentType.word()).executes(executor);
+					Commands.argument(secondaryArgumentName, StringArgument.word()).executes(executor);
 			if(suggestSecondaryArgument) {
 				SuggestionProvider<CommandSourceStack> secondaryArgumentSuggestor = getSecondaryArgumentSuggestor(type);
 				if (secondaryArgumentSuggestor != null)
@@ -191,10 +192,15 @@ public abstract class ConfigGroupCommand {
 					IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>
 					> serverData = ServerData.from(server);
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
-
-			String inputGroupId = StringArgumentType.getString(context, "group-id");
+			Function<CommandSourceStack, RequirementTestResult> requirement = type.getWriteCommandRequirement();
+			RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, requirementTestResult.getMessage()));
+				return 0;
+			}
+			String inputGroupId = StringArgument.getString(context, "group-id");
 			String inputSecondaryArgument = secondaryArgumentName == null ?
-					null : StringArgumentType.getString(context, secondaryArgumentName);
+					null : StringArgument.getString(context, secondaryArgumentName);
 			UUID callerId = sourcePlayer == null ? PlayerConfig.SERVER_CLAIM_UUID : sourcePlayer.getUUID();
 			UUID configPlayerUUID = null;
 			if(type == PlayerConfigType.PLAYER) {
@@ -241,7 +247,7 @@ public abstract class ConfigGroupCommand {
 			if(playerConfig == null)
 				return SuggestionContext.suggest(Stream.empty(), builder);
 			IServerPlayerConfigGroupManager groupManager = playerConfig.getPlayerGroups();
-			String inputGroupId = StringArgumentType.getString(context, "group-id");
+			String inputGroupId = StringArgument.getString(context, "group-id");
 			ICustomPlayerConfigGroup targetGroup = groupManager.getCustom(inputGroupId);
 			if(targetGroup == null)
 				return SuggestionContext.suggest(Stream.empty(), builder);
@@ -293,17 +299,17 @@ public abstract class ConfigGroupCommand {
 		return systemManager.canEditPartyConfig(playerId);
 	}
 
-	private Predicate<CommandSourceStack> getPartyClaimsRequirement(boolean affect){
-		return CommandRequirementHelper.onServerThread(sourceStack -> {
+	private Function<CommandSourceStack, RequirementTestResult> getPartyClaimsRequirement(boolean affect){
+		return sourceStack -> {
 			if(!ServerConfig.CONFIG.claimsEnabled.get())
-				return false;
+				return RequirementTestResult.CLAIMS_NOT_ENABLED;
 			if(!ServerConfig.CONFIG.partyOwnedClaims.get())
-				return false;
+				return RequirementTestResult.PARTY_OWNED_CLAIMS_NOT_ENABLED;
 			ServerPlayer sourcePlayer;
 			try {
 				sourcePlayer = sourceStack.getPlayerOrException();
 			} catch (CommandSyntaxException e) {
-				return false;
+				return RequirementTestResult.NEEDS_PLAYER;
 			}
 			MinecraftServer server = sourceStack.getServer();
 			IServerData<
@@ -316,15 +322,17 @@ public abstract class ConfigGroupCommand {
 					> serverData = ServerData.from(server);
 			UUID partyConfigOwner = serverData.getPlayerPartySystemManager().getPrimaryPartyOwnerByMember(sourcePlayer.getUUID());
 			if(partyConfigOwner == null)//not in a party
-				return false;
+				return RequirementTestResult.NOT_IN_PARTY;
 			if(!affect)
-				return true;
+				return RequirementTestResult.PASS;
 			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()))
-				return true;
+				return RequirementTestResult.PASS;
 			if(sourcePlayer.getUUID().equals(partyConfigOwner))
-				return true;
-			return canAffectPartyConfig(serverData.getPlayerPartySystemManager(), sourcePlayer.getUUID());
-		});
+				return RequirementTestResult.PASS;
+			if(canAffectPartyConfig(serverData.getPlayerPartySystemManager(), sourcePlayer.getUUID()))
+				return RequirementTestResult.PASS;
+			return RequirementTestResult.NO_PERMISSION_GENERAL;
+		};
 	}
 
 }

@@ -41,6 +41,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.data.ServerPlayerData;
@@ -49,7 +50,6 @@ import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
 import java.util.UUID;
-import java.util.function.Predicate;
 
 public class ClaimingModeCommand {
 
@@ -64,16 +64,27 @@ public class ClaimingModeCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
 		String modeId = mode == null ? DEFAULT_MODE_PREFIX : mode.getId();
-		Predicate<CommandSourceStack> requirement = mode == null ? s -> true : mode.getCommandVisibilityRequirement();
-		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(context -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal(modeId + "-claim-mode")
-				.requires(requirement)
 				.executes(context -> {
 					ServerPlayer player = context.getSource().getPlayerOrException();
 					MinecraftServer server = ServerLevelHelper.getServer(player);
 					IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 							serverData = ServerData.from(server);
 					AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+					if(!ServerConfig.CONFIG.claimsEnabled.getAsBoolean()){
+						context.getSource().sendFailure(adaptiveLocalizer.getFor(player, RequirementTestResult.CLAIMS_NOT_ENABLED.getMessage()));
+						return 0;
+					}
+					if(mode != null){
+						//this requirement check was the claiming mode command visibility requirement in older versions of MC
+						//it includes checks for whether certain features are even enabled, which is not always covered by the claiming mode permission check further below
+						RequirementTestResult requirementCheckResult = mode.getCommandRequirement().apply(context.getSource());
+						if(!requirementCheckResult.passed()){
+							context.getSource().sendFailure(adaptiveLocalizer.getFor(player, requirementCheckResult.getMessage()));
+							return 0;
+						}
+					}
 					ServerPlayerData playerData = (ServerPlayerData) ServerPlayerDataAPI.from(player);
 					if(mode != null && mode.getPermissionChecker() != null){
 						UUID permissionCheckPlayerId = player.getUUID();

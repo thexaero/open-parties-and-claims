@@ -20,22 +20,22 @@ package xaero.pac.common.server.command;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
-import xaero.pac.OpenPartiesAndClaims;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 
-import java.util.function.Predicate;
+import java.util.function.Function;
 
 public class CommandRequirementHelper {
 
-	public static Predicate<CommandSourceStack> onServerThread(Predicate<CommandSourceStack> requirement){
+	public static Function<CommandSourceStack, RequirementTestResult> onServerThread(Function<CommandSourceStack, RequirementTestResult> requirement){
 		return c -> {
 			MinecraftServer server = c.getServer();
 			if(server == null)
-				return false;
+				return RequirementTestResult.NOT_ON_SERVER;
 			if(server.isSameThread())
-				return requirement.test(c);
+				return requirement.apply(c);
 			if(!server.scheduleExecutables())//for example, after the server is stopped
-				return false;
-			return server.submit(() -> requirement.test(c)).join();
+				return RequirementTestResult.NOT_ON_SERVER;
+			return server.submit(() -> requirement.apply(c)).join();
 		};
 	}
 

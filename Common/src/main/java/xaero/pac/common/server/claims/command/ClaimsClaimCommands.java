@@ -20,7 +20,6 @@ package xaero.pac.common.server.claims.command;
 
 import com.google.common.collect.Sets;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -28,6 +27,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
@@ -61,8 +61,8 @@ import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.sync.ClaimsManagerSynchronizer;
-import xaero.pac.common.server.command.CommandRequirementHelper;
 import xaero.pac.common.server.command.ConfigCommandUtil;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -77,11 +77,11 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.Function;
 
 public class ClaimsClaimCommands {
 
-	protected static Command<CommandSourceStack> createClaimCommand(boolean shouldClaim, ClaimingMode mode, boolean another, boolean opReplaceCurrent){
+	protected static Command<CommandSourceStack> createClaimCommand(boolean shouldClaim, ClaimingMode mode, boolean another, boolean opReplaceCurrent, Function<CommandSourceStack, RequirementTestResult> requirement){
 		return context -> {
 				ServerPlayer player = null;
 				try {
@@ -93,6 +93,11 @@ public class ClaimsClaimCommands {
 				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 				IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>> claimsManager = serverData.getServerClaimsManager();
 				AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+				RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+				if(!requirementTestResult.passed()){
+					context.getSource().sendFailure(adaptiveLocalizer.getFor(player, requirementTestResult.getMessage()));
+					return 0;
+				}
 				ServerLevel world;
 				try {
 					world = DimensionArgument.getDimension(context, "dimension");
@@ -183,7 +188,7 @@ public class ClaimsClaimCommands {
 					if(shouldClaim) {
 						String specifiedSubId = null;
 						try {
-							specifiedSubId = StringArgumentType.getString(context, "sub-id");
+							specifiedSubId = StringArgument.getString(context, "sub-id");
 						} catch(IllegalArgumentException iae){
 						}
 						IPlayerConfig playerConfig = serverData.getPlayerConfigManager().getLoadedConfig(contextPlayerId);
@@ -368,29 +373,31 @@ public class ClaimsClaimCommands {
 		return interruptButton;
 	}
 
-	public static Predicate<CommandSourceStack> getServerClaimCommandRequirement(){
-		return CommandRequirementHelper.onServerThread(source -> {
+	public static Function<CommandSourceStack, RequirementTestResult> getServerClaimCommandRequirement(){
+		return source -> {
 			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(source.permissions()))
-				return true;
+				return RequirementTestResult.PASS;
 			try {
 				ServerPlayer player = source.getPlayerOrException();
 				MinecraftServer server = ServerLevelHelper.getServer(player);
 				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 						serverData = ServerData.from(server);
 				if(serverData.getServerClaimsManager().getPermissionHandler().playerHasServerClaimPermission(player))
-					return true;
+					return RequirementTestResult.PASS;
 			} catch (CommandSyntaxException e) {
 			}
-			return false;
-		});
+			return RequirementTestResult.NO_PERMISSION_GENERAL;
+		};
 	}
 
-	public static Predicate<CommandSourceStack> getPartyClaimRequirement(){
-		return CommandRequirementHelper.onServerThread(sourceStack -> {
+	public static Function<CommandSourceStack, RequirementTestResult> getPartyClaimRequirement(){
+		return sourceStack -> {
 			if(!ServerConfig.CONFIG.claimsEnabled.get())
-				return false;
-			return ServerConfig.CONFIG.partyOwnedClaims.get();
-		});
+				return RequirementTestResult.CLAIMS_NOT_ENABLED;
+			if(!ServerConfig.CONFIG.partyOwnedClaims.get())
+				return RequirementTestResult.PARTY_OWNED_CLAIMS_NOT_ENABLED;
+			return RequirementTestResult.PASS;
+		};
 	}
 
 	public static UUID getClaimInputPlayerId(
@@ -402,8 +409,18 @@ public class ClaimsClaimCommands {
 			boolean another,
 			IClaimingModeAPI claimingModeAPI
 	) throws CommandSyntaxException {
+		boolean canImpersonate = false;
+		if(claimingModeAPI.canBeImpersonated()){
+			canImpersonate = sourcePlayer == null ||
+					CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourcePlayer.permissions());
+			if (!canImpersonate) {
+				ServerPlayerData playerData = (ServerPlayerData) ServerPlayerData.from(sourcePlayer);
+				serverData.getServerClaimsManager().getPermissionHandler().ensureImpersonationPermission(sourcePlayer, playerData);
+				canImpersonate = serverData.getServerClaimsManager().getPermissionHandler().playerHasImpersonationPermission(sourcePlayer);
+			}
+		}
 		if(another){
-			NameAndId inputPlayer = ConfigCommandUtil.getConfigInputPlayer(context, sourcePlayer, tooManyTargetMessage, invalidTargetMessage, serverData.getAdaptiveLocalizer());
+			NameAndId inputPlayer = ConfigCommandUtil.getConfigInputPlayer(context, sourcePlayer, tooManyTargetMessage, invalidTargetMessage, serverData.getAdaptiveLocalizer(), canImpersonate);
 			if(inputPlayer == null)
 				return null;
 			return inputPlayer.id();
@@ -441,26 +458,28 @@ public class ClaimsClaimCommands {
 						} catch (CommandSyntaxException e) {
 							return null;
 						}
-					}, true
+					}, effectiveMode.getCommandRequirement(), true
 			).getSuggestions(contextCast, builder);
 		});
 	}
 
-	public static Predicate<CommandSourceStack> getImpersonationRequirement(){
-		return CommandRequirementHelper.onServerThread(context -> {
+	public static Function<CommandSourceStack, RequirementTestResult> getImpersonationRequirement(){
+		return context -> {
 			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
-				return true;
+				return RequirementTestResult.PASS;
 			ServerPlayer player;
 			try {
 				player = context.getPlayerOrException();
 			} catch(CommandSyntaxException cse){
-				return false;
+				return RequirementTestResult.NO_PERMISSION_GENERAL;
 			}
 			MinecraftServer server = context.getServer();
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(server);
-			return serverData.getServerClaimsManager().getPermissionHandler().playerHasImpersonationPermission(player);
-		});
+			if(serverData.getServerClaimsManager().getPermissionHandler().playerHasImpersonationPermission(player))
+				return RequirementTestResult.PASS;
+			return RequirementTestResult.NO_CLAIM_IMPERSONATION_PERMISSION;
+		};
 	}
 	
 }

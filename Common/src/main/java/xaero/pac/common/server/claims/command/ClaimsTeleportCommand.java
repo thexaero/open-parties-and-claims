@@ -21,17 +21,15 @@ package xaero.pac.common.server.claims.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
@@ -48,44 +46,43 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.player.util.ServerPlayerUtils;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
-import java.util.Collection;
-import java.util.function.Predicate;
+import java.util.Optional;
 
 public class ClaimsTeleportCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
-		Predicate<CommandSourceStack> requirement = CommandRequirementHelper.onServerThread(context -> {
-			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
-				return true;
-			try {
-				ServerPlayer player = context.getPlayerOrException();
-				MinecraftServer server = ServerLevelHelper.getServer(player);
-				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
-						serverData = ServerData.from(server);
-				return serverData.getServerClaimsManager().getPermissionHandler().playerHasTeleportPermission(player);
-			} catch (CommandSyntaxException e) {
-				return false;
-			}
-		});
 		Command<CommandSourceStack> action = context -> {
 			NameAndId targetProfile = null;
 			ServerPlayer casterPlayer = context.getSource().getPlayerOrException();
-			try {
-				Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "profile");
-				if(profiles.size() == 1)
-					targetProfile = profiles.iterator().next();
-			} catch(IllegalArgumentException iae) {
-			}
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(ServerLevelHelper.getServer(casterPlayer));
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			if(!ServerConfig.CONFIG.claimsEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, RequirementTestResult.CLAIMS_NOT_ENABLED.getMessage()));
+				return 0;
+			}
+			if(
+				!CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.getSource().permissions()) &&
+				!serverData.getServerClaimsManager().getPermissionHandler().playerHasTeleportPermission(casterPlayer)
+			) {
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, RequirementTestResult.NO_PERMISSION_GENERAL.getMessage()));
+				return 0;
+			}
+			try {
+				String playerNameArgument = StringArgument.getString(context, "profile");
+				Optional<NameAndId> profile = context.getSource().getServer().services().nameToIdCache().get(playerNameArgument);
+				if(profile.isPresent())
+					targetProfile = profile.get();
+			} catch(IllegalArgumentException iae) {
+			}
 			if(!casterPlayer.isCreative() && !casterPlayer.isInvulnerable()) {
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, "gui.xaero_claims_teleport_vulnerable"));
 				return 0;
@@ -114,10 +111,9 @@ public class ClaimsTeleportCommand {
 			return SuggestionContext.suggest(playerlist.getPlayers().stream()
 					.map(targetPlayer -> targetPlayer.nameAndId().name()), builder);
 		});
-		LiteralArgumentBuilder<CommandSourceStack> opTargetCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> opTargetCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("teleport")
-				.requires(requirement)
-				.then(Commands.argument("profile", GameProfileArgument.gameProfile())
+				.then(Commands.argument("profile", StringArgument.word()).suggests(CommandUtils.getPlayerNameSuggestionProvider())
 				.suggests(suggestions)
 				.executes(action)));
 		dispatcher.register(opTargetCommand);

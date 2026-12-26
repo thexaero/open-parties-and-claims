@@ -27,7 +27,7 @@ public class ForgeConfigHelperFabric implements IForgeConfigHelper {
 
 	@Override
 	public void registerServerConfig(ModConfigSpec spec) {
-		ConfigRegistry.INSTANCE.register(OpenPartiesAndClaims.MOD_ID, ModConfig.Type.SYNCED, spec);
+		ConfigRegistry.INSTANCE.register(OpenPartiesAndClaims.MOD_ID, ModConfig.Type.SYNCED, spec, OpenPartiesAndClaims.MOD_ID + "-server.toml");
 	}
 
 	@Override

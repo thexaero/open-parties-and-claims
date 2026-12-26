@@ -20,14 +20,13 @@ package xaero.pac.common.server.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
@@ -49,6 +48,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
 import xaero.pac.common.server.player.config.PlayerConfig;
@@ -91,13 +91,14 @@ public class ConfigGetOrHelpCommand {
 
 		for (PlayerConfigType configType : PlayerConfigType.values()) {
 			Command<CommandSourceStack> executor = getExecutor(configType, help);
-			Predicate<CommandSourceStack> requirement = configType.getReadCommandRequirement();
+			@SuppressWarnings("unchecked")
+			Predicate<CommandSourceStack> visibilityRequirement = (Predicate<CommandSourceStack>)(Object)configType.getReadCommandVisibilityRequirement();
 
 			LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 					.then(Commands.literal(configType.getCommandPrefix())
-					.requires(requirement)
+					.requires(visibilityRequirement)
 					.then(Commands.literal(literalPrefix)
-					.then(Commands.argument("key", StringArgumentType.word())
+					.then(Commands.argument("key", StringArgument.word())
 					.suggests(optionSuggestor)
 					.executes(executor))));
 			dispatcher.register(command);
@@ -108,12 +109,12 @@ public class ConfigGetOrHelpCommand {
 			//sub version of this ^
 			command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 					.then(Commands.literal(configType.getCommandPrefix())
-					.requires(requirement)
+					.requires(visibilityRequirement)
 					.then(Commands.literal("sub")
 					.then(Commands.literal(literalPrefix)
-					.then(Commands.argument("sub-id", configType.hasDimensionSubConfigs() ? StringArgumentType.string() : StringArgumentType.word())
+					.then(Commands.argument("sub-id", configType.hasDimensionSubConfigs() ? StringArgument.string() : StringArgument.word())
 					.suggests(subConfigSuggestionProvider)
-					.then(Commands.argument("key", StringArgumentType.word())
+					.then(Commands.argument("key", StringArgument.word())
 					.suggests(optionSuggestor)
 					.executes(executor))))));
 			dispatcher.register(command);
@@ -125,8 +126,8 @@ public class ConfigGetOrHelpCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("player", GameProfileArgument.gameProfile())
-				.then(Commands.literal(literalPrefix).then(Commands.argument("key", StringArgumentType.word())
+				.then(Commands.argument("player", StringArgument.word())
+				.then(Commands.literal(literalPrefix).then(Commands.argument("key", StringArgument.word())
 				.suggests(optionSuggestor)
 				.executes(regularExecutor))))));
 		dispatcher.register(command);
@@ -136,12 +137,12 @@ public class ConfigGetOrHelpCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("player", GameProfileArgument.gameProfile())
+				.then(Commands.argument("player", StringArgument.word())
 				.then(Commands.literal("sub")
 				.then(Commands.literal(literalPrefix)
-				.then(Commands.argument("sub-id", StringArgumentType.word())
+				.then(Commands.argument("sub-id", StringArgument.word())
 				.suggests(playerSubConfigSuggestionProvider)
-				.then(Commands.argument("key", StringArgumentType.word())
+				.then(Commands.argument("key", StringArgument.word())
 				.suggests(optionSuggestor)
 				.executes(regularExecutor))))))));
 		dispatcher.register(command);
@@ -168,10 +169,15 @@ public class ConfigGetOrHelpCommand {
 			} catch(CommandSyntaxException cse){
 			}
 
-			String targetConfigOptionId = StringArgumentType.getString(context, "key");
+			String targetConfigOptionId = StringArgument.getString(context, "key");
 			MinecraftServer server = context.getSource().getServer();
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			RequirementTestResult requirementTestResult = type.getReadCommandRequirement().apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, requirementTestResult.getMessage()));
+				return 0;
+			}
 			PlayerConfigOptionSpec<?> option = (PlayerConfigOptionSpec<?>) serverData.getPlayerConfigManager().getOptionForId(targetConfigOptionId);
 			if(option == null) {
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, "gui.xaero_pac_config_option_get_invalid_key"));

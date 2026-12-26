@@ -20,13 +20,12 @@ package xaero.pac.common.server.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,6 +42,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
@@ -64,18 +64,18 @@ public class ConfigSubCreateCommand {
 		for (PlayerConfigType configType : PlayerConfigType.values()) {
 			if(!configType.supportsSubConfigs())
 				continue;
-			Predicate<CommandSourceStack> prefixRequirement = configType.getWriteCommandRequirement();
-			Predicate<CommandSourceStack> mainRequirement = s -> true;
+			Predicate<CommandSourceStack> prefixVisibilityRequirement = configType.getWriteCommandVisibilityRequirementCast();
+			Predicate<CommandSourceStack> mainVisibilityRequirement = Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL);
 			if(configType.readAndWriteReqsDiffer()) {
-				prefixRequirement = configType.getReadCommandRequirement();
-				mainRequirement = configType.getWriteCommandRequirement();
+				prefixVisibilityRequirement = configType.getReadCommandVisibilityRequirementCast();
+				mainVisibilityRequirement = configType.getWriteCommandVisibilityRequirementCast();
 			}
 			Command<CommandSourceStack> executor = getExecutor(configType);
 
 			LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 					.then(Commands.literal(configType.getCommandPrefix())
-					.requires(prefixRequirement)
-					.then(getMainCommandPart(executor, mainRequirement, !configType.hasDimensionSubConfigs())));
+					.requires(prefixVisibilityRequirement)
+					.then(getMainCommandPart(executor, mainVisibilityRequirement, !configType.hasDimensionSubConfigs())));
 			dispatcher.register(command);
 		}
 
@@ -84,7 +84,7 @@ public class ConfigSubCreateCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("player", GameProfileArgument.gameProfile())
+				.then(Commands.argument("player", StringArgument.word())
 				.then(getMainCommandPart(regularExecutor)))));
 		dispatcher.register(command);
 	}
@@ -92,7 +92,7 @@ public class ConfigSubCreateCommand {
 	private LiteralArgumentBuilder<CommandSourceStack> getMainCommandPart(
 			Command<CommandSourceStack> executor
 	){
-		return getMainCommandPart(executor, s -> true, true);
+		return getMainCommandPart(executor, Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL), true);
 	}
 
 	private LiteralArgumentBuilder<CommandSourceStack> getMainCommandPart(
@@ -102,7 +102,7 @@ public class ConfigSubCreateCommand {
 	){
 		return Commands.literal("sub")
 				.then(Commands.literal("create").requires(requirement)
-				.then(Commands.argument("sub-id", wordSubId ? StringArgumentType.word() : StringArgumentType.string())
+				.then(Commands.argument("sub-id", wordSubId ? StringArgument.word() : StringArgument.string())
 				.executes(executor)));
 	}
 
@@ -116,8 +116,13 @@ public class ConfigSubCreateCommand {
 			MinecraftServer server = context.getSource().getServer();
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			RequirementTestResult requirementTestResult = type.getWriteCommandRequirement().apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, requirementTestResult.getMessage()));
+				return 0;
+			}
 
-			String inputSubId = StringArgumentType.getString(context, "sub-id");
+			String inputSubId = StringArgument.getString(context, "sub-id");
 			UUID configPlayerUUID = null;
 			if(type == PlayerConfigType.PLAYER) {
 				NameAndId inputPlayer = getConfigInputPlayer(context, sourcePlayer,

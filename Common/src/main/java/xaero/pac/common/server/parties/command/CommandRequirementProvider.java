@@ -33,19 +33,20 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class CommandRequirementProvider {
 	
-	public Predicate<CommandSourceStack> getMemberRequirement(BiFunction<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>, IPartyMember, Boolean> casterMemberInfoRequirement) {
-		return CommandRequirementHelper.onServerThread(c -> {
+	public Function<CommandSourceStack, RequirementTestResult> getMemberRequirement(BiFunction<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>, IPartyMember, Boolean> casterMemberInfoRequirement) {
+		return c -> {
 			try {
 				ServerPlayer player = c.getPlayerOrException();
 				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(c.getServer());
@@ -56,17 +57,19 @@ public class CommandRequirementProvider {
 					contextPlayerId = player.getUUID();
 				IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 				if(playerParty == null)
-					return false;
+					return RequirementTestResult.NOT_IN_PARTY;
 				IPartyMember memberInfo = playerParty.getMemberInfo(contextPlayerId);
-				return memberInfo == playerParty.getOwner() || casterMemberInfoRequirement.apply(playerParty, memberInfo);
+				if(memberInfo == playerParty.getOwner() || casterMemberInfoRequirement.apply(playerParty, memberInfo))
+					return RequirementTestResult.PASS;
+				return RequirementTestResult.PARTY_RANK_TOO_LOW;
 			} catch(CommandSyntaxException e) {
-				return false;
+				return RequirementTestResult.NO_PERMISSION_GENERAL;
 			}
-		});
+		};
 	}
 	
-	public Predicate<CommandSourceStack> getNonMemberRequirement(Predicate<ServerPlayer> playerRequirement, boolean ignoreImpersonation){
-		return CommandRequirementHelper.onServerThread(c -> {
+	public Function<CommandSourceStack, RequirementTestResult> getNonMemberRequirement(Predicate<ServerPlayer> playerRequirement, boolean ignoreImpersonation){
+		return c -> {
 			try {
 				ServerPlayer player = c.getPlayerOrException();
 				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(c.getServer());
@@ -76,11 +79,14 @@ public class CommandRequirementProvider {
 				if(playerId == null)
 					playerId = player.getUUID();
 				IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(playerId);
-				return playerParty == null && playerRequirement.test(player);
+				if(playerParty != null)
+					return RequirementTestResult.IN_A_PARTY;
+				if(playerRequirement.test(player))
+					return RequirementTestResult.PASS;
 			} catch(CommandSyntaxException e) {
-				return false;
 			}
-		});
+			return RequirementTestResult.NO_PERMISSION_GENERAL;
+		};
 	}
 
 }

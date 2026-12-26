@@ -20,13 +20,18 @@ package xaero.pac.common.server.player.config.api;
 
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import xaero.pac.common.server.command.ConfigCommandUtil;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.player.config.api.v2.IPlayerConfigOptionSpecAPI;
 import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -41,8 +46,10 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.SUBCLAIM,
 			"server-claims-config",
-			sourceStack -> true,
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			c -> RequirementTestResult.PASS,
+			c -> RequirementTestResult.PASS,
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
 			true
 	),
 
@@ -53,8 +60,10 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.DIMENSION,
 			"expired-claims-config",
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			c -> RequirementTestResult.PASS,
+			c -> RequirementTestResult.PASS,
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
 			false
 	),
 
@@ -65,8 +74,10 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.DIMENSION,
 			"wilderness-config",
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			c -> RequirementTestResult.PASS,
+			c -> RequirementTestResult.PASS,
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
 			false
 	),
 
@@ -77,8 +88,10 @@ public enum PlayerConfigType {
 			true,
 			PlayerSubConfigType.NONE,
 			"default-player-config",
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
-			sourceStack -> CommandPermissionLevels.LEVEL_GAMEMASTERS.check(sourceStack.permissions()),
+			c -> RequirementTestResult.PASS,
+			c -> RequirementTestResult.PASS,
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS),
 			false
 	),
 
@@ -89,8 +102,10 @@ public enum PlayerConfigType {
 			false,
 			PlayerSubConfigType.SUBCLAIM,
 			"player-config",
-			sourceStack -> true,
-			sourceStack -> true,
+			c -> RequirementTestResult.PASS,
+			c -> RequirementTestResult.PASS,
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL),
 			false
 	),
 
@@ -103,6 +118,8 @@ public enum PlayerConfigType {
 			"party-claims-config",
 			ConfigCommandUtil.getPartyClaimsRequirement(false),
 			ConfigCommandUtil.getPartyClaimsRequirement(true),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL),
+			Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL),
 			true
 	);
 
@@ -111,8 +128,10 @@ public enum PlayerConfigType {
 	private final boolean global;
 	private final PlayerSubConfigType subConfigType;
 	private final String commandPrefix;
-	private final Predicate<CommandSourceStack> readCommandRequirement;
-	private final Predicate<CommandSourceStack> writeCommandRequirement;
+	private final Function<CommandSourceStack, RequirementTestResult> readCommandRequirement;
+	private final Function<CommandSourceStack, RequirementTestResult> writeCommandRequirement;
+	private final PermissionProviderCheck<PermissionSetSupplier> readCommandVisibilityRequirement;
+	private final PermissionProviderCheck<PermissionSetSupplier> writeCommandVisibilityRequirement;
 	private final boolean readAndWriteReqsDiffer;
 
 	PlayerConfigType(
@@ -121,8 +140,10 @@ public enum PlayerConfigType {
 			boolean global,
 			PlayerSubConfigType subConfigType,
 			String commandPrefix,
-			Predicate<CommandSourceStack> readCommandRequirement,
-			Predicate<CommandSourceStack> writeCommandRequirement,
+			Function<CommandSourceStack, RequirementTestResult> readCommandRequirement,
+			Function<CommandSourceStack, RequirementTestResult> writeCommandRequirement,
+			PermissionProviderCheck<PermissionSetSupplier> readCommandVisibilityRequirement,
+			PermissionProviderCheck<PermissionSetSupplier> writeCommandVisibilityRequirement,
 			boolean readAndWriteReqsDiffer
 	){
 		if(!global && subConfigType == PlayerSubConfigType.DIMENSION)
@@ -134,6 +155,8 @@ public enum PlayerConfigType {
 		this.commandPrefix = commandPrefix;
 		this.readCommandRequirement = readCommandRequirement;
 		this.writeCommandRequirement = writeCommandRequirement;
+		this.readCommandVisibilityRequirement = readCommandVisibilityRequirement;
+		this.writeCommandVisibilityRequirement = writeCommandVisibilityRequirement;
 		this.readAndWriteReqsDiffer = readAndWriteReqsDiffer;
 	}
 
@@ -211,7 +234,7 @@ public enum PlayerConfigType {
 	 *
 	 * @return the read-type command requirement, not null
 	 */
-	public Predicate<CommandSourceStack> getReadCommandRequirement() {
+	public Function<CommandSourceStack, RequirementTestResult> getReadCommandRequirement() {
 		return readCommandRequirement;
 	}
 
@@ -220,8 +243,50 @@ public enum PlayerConfigType {
 	 *
 	 * @return the write-type command requirement, not null
 	 */
-	public Predicate<CommandSourceStack> getWriteCommandRequirement() {
+	public Function<CommandSourceStack, RequirementTestResult> getWriteCommandRequirement() {
 		return writeCommandRequirement;
+	}
+
+	/**
+	 * Gets the visibility requirement for read-type commands related to this config type. Such commands don't modify anything.
+	 *
+	 * @return the read-type command visibility requirement, not null
+	 */
+	public PermissionProviderCheck<PermissionSetSupplier> getReadCommandVisibilityRequirement() {
+		return readCommandVisibilityRequirement;
+	}
+
+	/**
+	 * Gets the visibility requirement for write-type commands related to this config type. Such commands can modify data.
+	 *
+	 * @return the write-type command visibility requirement, not null
+	 */
+	public PermissionProviderCheck<PermissionSetSupplier> getWriteCommandVisibilityRequirement() {
+		return writeCommandVisibilityRequirement;
+	}
+
+	/**
+	 * Gets the visibility requirement for read-type commands related to this config type. Such commands don't modify anything.
+	 * <p>
+	 * Not actually usable with a CommandSourceStack, it's still a PermissionProviderCheck<PermissionSetSupplier>.
+	 *
+	 * @return the read-type command visibility requirement, not null
+	 */
+	@SuppressWarnings("unchecked")
+	public Predicate<CommandSourceStack> getReadCommandVisibilityRequirementCast() {
+		return (Predicate<CommandSourceStack>)(Object)readCommandVisibilityRequirement;
+	}
+
+	/**
+	 * Gets the visibility requirement for write-type commands related to this config type. Such commands can modify data.
+	 * <p>
+	 * Not actually usable with a CommandSourceStack, it's still a PermissionProviderCheck<PermissionSetSupplier>.
+	 *
+	 * @return the write-type command visibility requirement, not null
+	 */
+	@SuppressWarnings("unchecked")
+	public Predicate<CommandSourceStack> getWriteCommandVisibilityRequirementCast() {
+		return (Predicate<CommandSourceStack>)(Object)writeCommandVisibilityRequirement;
 	}
 
 	/**

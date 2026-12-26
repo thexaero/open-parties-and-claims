@@ -40,6 +40,7 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -48,21 +49,30 @@ import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 
 import java.util.UUID;
-import java.util.function.Predicate;
+import java.util.function.Function;
 
 public class MessagePartyCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandRequirementProvider commandRequirementProvider) {
-		Predicate<CommandSourceStack> requirement = commandRequirementProvider.getMemberRequirement((party, mi) -> true);
+		Function<CommandSourceStack, RequirementTestResult> requirement = commandRequirementProvider.getMemberRequirement((party, mi) -> true);
 		Command<CommandSourceStack> action = context -> {
 			ServerPlayer player = context.getSource().getPlayerOrException();
+			MinecraftServer server = context.getSource().getServer();
+			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
+			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			if(!ServerConfig.CONFIG.partiesEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, RequirementTestResult.PARTIES_NOT_ENABLED.getMessage()));
+				return 0;
+			}
+			RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, requirementTestResult.getMessage()));
+				return 0;
+			}
 			ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(player);
 			UUID contextPlayerId = serverPlayerData.getPartiesImpersonatedPlayerId();
 			if(contextPlayerId == null)
 				contextPlayerId = player.getUUID();
-			MinecraftServer server = context.getSource().getServer();
-			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
-			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
 			IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();
 			IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly> playerParty = partyManager.getPartyByMember(contextPlayerId);
 
@@ -78,14 +88,12 @@ public class MessagePartyCommand {
 			return 1;
 		};
 		
-		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get()).then(Commands.literal("chat")
-				.requires(requirement)
+		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).then(Commands.literal("chat")
 				.then(Commands.argument("message", MessageArgument.message())
 				.executes(action)));
 		dispatcher.register(command);
 		
 		LiteralArgumentBuilder<CommandSourceStack> shortCommand = Commands.literal("opm")
-				.requires(c -> ServerConfig.CONFIG.partiesEnabled.get() && requirement.test(c))
 				.then(Commands.argument("message", MessageArgument.message())
 				.executes(action));
 		dispatcher.register(shortCommand);

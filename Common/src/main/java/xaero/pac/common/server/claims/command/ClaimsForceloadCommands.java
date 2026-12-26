@@ -48,6 +48,7 @@ import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.sync.ClaimsManagerSynchronizer;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.PlayerConfig;
 import xaero.pac.common.server.player.data.ServerPlayerData;
@@ -58,10 +59,11 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 public class ClaimsForceloadCommands {
 
-	protected static Command<CommandSourceStack> createForceloadCommand(boolean enable, ClaimingMode mode, boolean another, boolean opReplaceCurrent){
+	protected static Command<CommandSourceStack> createForceloadCommand(boolean enable, ClaimingMode mode, boolean another, boolean opReplaceCurrent, Function<CommandSourceStack, RequirementTestResult> requirement){
 		return context -> {
 				ServerPlayer player = null;
 				try {
@@ -74,6 +76,11 @@ public class ClaimsForceloadCommands {
 				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(server);
 				IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>> claimsManager = serverData.getServerClaimsManager();
 				AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+				RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+				if(!requirementTestResult.passed()){
+					context.getSource().sendFailure(adaptiveLocalizer.getFor(player, requirementTestResult.getMessage()));
+					return 0;
+				}
 				ServerLevel world;
 				try {
 					world = DimensionArgument.getDimension(context, "dimension");

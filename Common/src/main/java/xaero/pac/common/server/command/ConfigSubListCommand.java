@@ -20,13 +20,13 @@ package xaero.pac.common.server.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -62,11 +62,11 @@ public class ConfigSubListCommand {
 		for (PlayerConfigType configType : PlayerConfigType.values()) {
 			if(!configType.supportsSubConfigs())
 				continue;
-			Predicate<CommandSourceStack> requirement = configType.getReadCommandRequirement();
+			Predicate<CommandSourceStack> visibilityRequirement = configType.getReadCommandVisibilityRequirementCast();
 			Command<CommandSourceStack> executor = getExecutor(configType);
 			LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(CommonCommandRegister.COMMAND_PREFIX)
 					.then(Commands.literal(configType.getCommandPrefix())
-					.requires(requirement)
+					.requires(visibilityRequirement)
 					.then(getMainCommandPart(executor)));
 			dispatcher.register(command);
 		}
@@ -76,7 +76,7 @@ public class ConfigSubListCommand {
 				.then(Commands.literal(PlayerConfigType.PLAYER.getCommandPrefix())
 				.then(Commands.literal("for")
 				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.then(Commands.argument("player", GameProfileArgument.gameProfile())
+				.then(Commands.argument("player", StringArgument.word())
 				.then(getMainCommandPart(regularExecutor)))));
 		dispatcher.register(command);
 	}
@@ -84,7 +84,7 @@ public class ConfigSubListCommand {
 	private LiteralArgumentBuilder<CommandSourceStack> getMainCommandPart(Command<CommandSourceStack> executor){
 		return Commands.literal("sub")
 				.then(Commands.literal("list")
-				.then(Commands.argument("start-at", IntegerArgumentType.integer(0))
+				.then(Commands.argument("start-at", IntegerArgument.integer(0))
 				.executes(executor)));
 	}
 
@@ -121,7 +121,7 @@ public class ConfigSubListCommand {
 			configPlayerUUID = playerConfig.getPlayerId();
 
 			List<String> subConfigIds =  playerConfig.getSubConfigIds();
-			int startAt = IntegerArgumentType.getInteger(context, "start-at");
+			int startAt = IntegerArgument.getInteger(context, "start-at");
 			if(startAt >= subConfigIds.size()){
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, "gui.xaero_pac_config_sub_list_bad_start", subConfigIds.size()));
 				return 0;

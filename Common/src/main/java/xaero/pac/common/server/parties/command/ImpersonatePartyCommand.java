@@ -22,19 +22,15 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.server.players.PlayerList;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
 import xaero.pac.common.claims.player.IPlayerDimensionClaims;
@@ -47,7 +43,8 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.data.ServerPlayerData;
@@ -57,26 +54,52 @@ import xaero.pac.common.server.player.permission.api.IPlayerPermissionSystemAPI;
 import xaero.pac.common.server.player.permission.api.UsedPermissionNodes;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
-import java.util.Collection;
-import java.util.function.Predicate;
+import java.util.Optional;
+import java.util.function.Function;
 
 public class ImpersonatePartyCommand {
-	
+
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandRequirementProvider commandRequirementProvider) {
+		Function<CommandSourceStack, RequirementTestResult> requirement = context -> {
+			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
+				return RequirementTestResult.PASS;
+			try {
+				ServerPlayer player = context.getPlayerOrException();
+				MinecraftServer server = ServerLevelHelper.getServer(player);
+				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
+						serverData = ServerData.from(server);
+				if(((ServerPlayerData)ServerPlayerDataAPI.from(player)).getPartiesImpersonatedPlayerProfile() != null)//lets you turn it off
+					return RequirementTestResult.PASS;
+				IPlayerPermissionSystemAPI usedPermissionSystem = serverData.getPlayerPermissionSystemManager().getUsedSystem();
+				if(usedPermissionSystem == null)
+					return RequirementTestResult.NO_PARTY_IMPERSONATION_PERMISSION;
+				if(usedPermissionSystem.getPermission(player, UsedPermissionNodes.PARTIES_IMPERSONATION))
+					return RequirementTestResult.PASS;
+			} catch (CommandSyntaxException e) {
+			}
+			return RequirementTestResult.NO_PARTY_IMPERSONATION_PERMISSION;
+		};
 		Command<CommandSourceStack> action = context -> {
 			NameAndId targetProfile = null;
 			ServerPlayer casterPlayer = context.getSource().getPlayerOrException();
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(context.getSource().getServer());
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			if(!ServerConfig.CONFIG.partiesEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, RequirementTestResult.PARTIES_NOT_ENABLED.getMessage()));
+				return 0;
+			}
+			RequirementTestResult requirementTestResult = requirement.apply(context.getSource());
+			if(!requirementTestResult.passed()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, requirementTestResult.getMessage()));
+				return 0;
+			}
 			try {
-				Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "profile");
-				if(profiles.size() == 1)
-					targetProfile = profiles.iterator().next();
-				else if(profiles.isEmpty()) {
+				String playerNameArgument = StringArgument.getString(context, "profile");
+				Optional<NameAndId> profile = context.getSource().getServer().services().nameToIdCache().get(playerNameArgument);
+				if (profile.isPresent())
+					targetProfile = profile.get();
+				else {
 					context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, "gui.xaero_parties_impersonate_invalid_player"));
-					return 0;
-				} else {
-					context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, "gui.xaero_parties_impersonate_too_many_targets"));
 					return 0;
 				}
 			} catch(IllegalArgumentException iae) {
@@ -99,39 +122,14 @@ public class ImpersonatePartyCommand {
 			serverData.getServer().getCommands().sendCommands(casterPlayer);
 			return 1;
 		};
-		SuggestionProvider<CommandSourceStack> suggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
-			PlayerList playerlist = server.getPlayerList();
-			return SuggestionContext.suggest(playerlist.getPlayers().stream()
-					.map(targetPlayer -> targetPlayer.getGameProfile().name()), builder);
-		});
-		Predicate<CommandSourceStack> requirement = CommandRequirementHelper.onServerThread(context -> {
-			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
-				return true;
-			try {
-				ServerPlayer player = context.getPlayerOrException();
-				MinecraftServer server = ServerLevelHelper.getServer(player);
-				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
-						serverData = ServerData.from(server);
-				if(((ServerPlayerData)ServerPlayerDataAPI.from(player)).getPartiesImpersonatedPlayerProfile() != null)//lets you turn it off
-					return true;
-				IPlayerPermissionSystemAPI usedPermissionSystem = serverData.getPlayerPermissionSystemManager().getUsedSystem();
-				if(usedPermissionSystem == null)
-					return false;
-				return usedPermissionSystem.getPermission(player, UsedPermissionNodes.PARTIES_IMPERSONATION);
-			} catch (CommandSyntaxException e) {
-				return false;
-			}
-		});
-		LiteralArgumentBuilder<CommandSourceStack> opTargetCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> opTargetCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("impersonate")
-				.requires(requirement)
-				.then(Commands.argument("profile", GameProfileArgument.gameProfile())
-				.suggests(suggestions)
+				.then(Commands.argument("profile", StringArgument.word())
+				.suggests(CommandUtils.getPlayerNameSuggestionProvider())
 				.executes(action)));
 		dispatcher.register(opTargetCommand);
-		LiteralArgumentBuilder<CommandSourceStack> disableCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> disableCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("impersonate")
-				.requires(requirement)
 				.executes(action));
 		dispatcher.register(disableCommand);
 	}

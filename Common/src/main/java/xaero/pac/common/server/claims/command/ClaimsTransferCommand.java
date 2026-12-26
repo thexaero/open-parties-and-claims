@@ -21,19 +21,13 @@ package xaero.pac.common.server.claims.command;
 import com.electronwill.nightconfig.core.Config;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -41,7 +35,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.server.players.PlayerList;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
 import xaero.pac.common.claims.player.IPlayerDimensionClaims;
@@ -60,7 +53,8 @@ import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.ServerClaimsPermissionHandler;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
 import xaero.pac.common.server.claims.player.task.PlayerSubClaimTransferSpreadoutTask;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.config.IPlayerConfig;
@@ -72,98 +66,67 @@ import xaero.pac.common.server.player.config.group.IServerPlayerConfigGroupManag
 import xaero.pac.common.server.player.config.group.custom.ICustomPlayerConfigGroup;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
+import xaero.pac.common.server.player.util.ServerPlayerUtils;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
 import java.util.*;
-import java.util.function.Predicate;
 
 public class ClaimsTransferCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
-		Predicate<CommandSourceStack> profileRequirement = CommandRequirementHelper.onServerThread(context -> {
-			if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
-				return true;
-			try {
-				ServerPlayer player = context.getPlayerOrException();
-				MinecraftServer server = ServerLevelHelper.getServer(player);
-				IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
-						serverData = ServerData.from(server);
-				return serverData.getServerClaimsManager().getPermissionHandler().playerHasAdminModePermission(player);
-			} catch (CommandSyntaxException e) {
-				return false;
-			}
-		});
-		SuggestionProvider<CommandSourceStack> suggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
-			PlayerList playerlist = server.getPlayerList();
-			return SuggestionContext.suggest(playerlist.getPlayers().stream()
-					.map(targetPlayer -> targetPlayer.nameAndId().name()), builder);
-		});
-
-		LiteralArgumentBuilder<CommandSourceStack> onlineNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+		LiteralArgumentBuilder<CommandSourceStack> noConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("transfer")
-				.then(Commands.argument("player", EntityArgument.player())
-				.requires(context -> !profileRequirement.test(context))
-				.suggests(suggestions)
-				.executes(getExecutor(false, false, false))));
-		dispatcher.register(onlineNoConfirmCommand);
-		LiteralArgumentBuilder<CommandSourceStack> onlineCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+				.then(Commands.argument("player", StringArgument.word())
+				.suggests(CommandUtils.getPlayerNameSuggestionProvider())
+				.executes(getExecutor(false, false))));
+		dispatcher.register(noConfirmCommand);
+		LiteralArgumentBuilder<CommandSourceStack> confirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("transfer")
-				.then(Commands.argument("player", EntityArgument.player())
-				.requires(context -> !profileRequirement.test(context))
-				.suggests(suggestions)
+				.then(Commands.argument("player", StringArgument.word())
+				.suggests(CommandUtils.getPlayerNameSuggestionProvider())
 				.then(Commands.literal("confirm")
-				.executes(getExecutor(false, true, false)))));
-		dispatcher.register(onlineCommand);
-		LiteralArgumentBuilder<CommandSourceStack> acceptCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
+				.executes(getExecutor(true, false)))));
+		dispatcher.register(confirmCommand);
+		LiteralArgumentBuilder<CommandSourceStack> acceptCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("transfer-accept")
-				.then(Commands.argument("player-id", StringArgumentType.word())
-				.executes(getExecutor(false, true, true))));
+				.then(Commands.argument("player-id", StringArgument.word())
+				.executes(getExecutor(true, true))));
 		dispatcher.register(acceptCommand);
-
-		LiteralArgumentBuilder<CommandSourceStack> profileNoConfirmCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
-				.then(Commands.literal("transfer")
-				.then(Commands.argument("profile", GameProfileArgument.gameProfile())
-				.requires(profileRequirement)
-				.suggests(suggestions)
-				.executes(getExecutor(true, false, false))));
-		dispatcher.register(profileNoConfirmCommand);
-		LiteralArgumentBuilder<CommandSourceStack> profileCommand = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.claimsEnabled.get())
-				.then(Commands.literal("transfer")
-				.then(Commands.argument("profile", GameProfileArgument.gameProfile())
-				.requires(profileRequirement)
-				.suggests(suggestions)
-				.then(Commands.literal("confirm")
-				.executes(getExecutor(true, true, false)))));
-		dispatcher.register(profileCommand);
 	}
 
-	private Command<CommandSourceStack> getExecutor(boolean profile, boolean confirmed, boolean accept){
+	private Command<CommandSourceStack> getExecutor(boolean confirmed, boolean accept){
 		return context -> {
 			ServerPlayer callerPlayer = context.getSource().getPlayerOrException();
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 					serverData = ServerData.from(ServerLevelHelper.getServer(callerPlayer));
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+			if(!ServerConfig.CONFIG.claimsEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(callerPlayer, RequirementTestResult.CLAIMS_NOT_ENABLED.getMessage()));
+				return 0;
+			}
 			NameAndId transferTo = null;
+			boolean offlinePlayerPermission = !accept && CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.getSource().permissions()) ||
+					serverData.getServerClaimsManager().getPermissionHandler().playerHasAdminModePermission(callerPlayer);
 			try {
-				if(accept){
+				if (accept) {
 					transferTo = callerPlayer.nameAndId();
-				} else if(profile) {
-					Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "profile");
-					if (profiles.size() == 1)
-						transferTo = profiles.iterator().next();
 				} else {
-					ServerPlayer inputPlayer = EntityArgument.getPlayer(context, "player");
-					if(inputPlayer != null)
-						transferTo = inputPlayer.nameAndId();
-					else {
-						context.getSource().sendFailure(adaptiveLocalizer.getFor(callerPlayer, "gui.xaero_claims_transfer_online_player_not_found"));
-						return 0;
+					String playerNameArgument = StringArgument.getString(context, "player");
+					if(offlinePlayerPermission || ServerPlayerUtils.playerNameIsKnown(serverData.getServer(), playerNameArgument)) {
+						Optional<NameAndId> profile = serverData.getServer().services().nameToIdCache().get(playerNameArgument);
+						if (profile.isPresent()) {
+							transferTo = profile.get();
+							if (!offlinePlayerPermission && serverData.getServer().getPlayerList().getPlayer(transferTo.id()) == null)
+								transferTo = null;
+						}
 					}
 				}
 			} catch(IllegalArgumentException iae) {
 			}
 			if(transferTo == null) {
-				context.getSource().sendFailure(adaptiveLocalizer.getFor(callerPlayer, "gui.xaero_claims_transfer_invalid_player"));
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(callerPlayer,
+						offlinePlayerPermission ? "gui.xaero_claims_transfer_invalid_player" : "gui.xaero_claims_transfer_online_player_not_found"
+				));
 				return 0;
 			}
 			ServerClaimsPermissionHandler permissionHandler = serverData.getServerClaimsManager().getPermissionHandler();
@@ -189,7 +152,7 @@ public class ClaimsTransferCommand {
 					}
 				}
 			} else {
-				String acceptedPlayerIdString = StringArgumentType.getString(context, "player-id");
+				String acceptedPlayerIdString = StringArgument.getString(context, "player-id");
 				try {
 					originalRequesterId = UUID.fromString(acceptedPlayerIdString);
 					ServerPlayer requesterPlayer = serverData.getServer().getPlayerList().getPlayer(originalRequesterId);

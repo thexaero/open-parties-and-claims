@@ -26,15 +26,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.GameProfileArgument;
-import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
-import net.minecraft.server.players.PlayerList;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
 import xaero.pac.common.claims.player.IPlayerClaimPosList;
 import xaero.pac.common.claims.player.IPlayerDimensionClaims;
@@ -48,6 +44,8 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IPartyManager;
 import xaero.pac.common.server.parties.party.IServerParty;
@@ -55,9 +53,10 @@ import xaero.pac.common.server.player.config.IPlayerConfig;
 import xaero.pac.common.server.player.config.api.v2.PlayerConfigOptions;
 import xaero.pac.common.server.player.data.ServerPlayerData;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
+import xaero.pac.common.server.player.util.ServerPlayerUtils;
 
-import java.util.Collection;
 import java.util.Iterator;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -82,33 +81,37 @@ public class AboutPartyCommand {
 	
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment, CommandRequirementProvider commandRequirementProvider) {
 		Command<CommandSourceStack> action = context -> {
-			NameAndId targetProfile;
+			NameAndId targetProfile = null;
 			ServerPlayer casterPlayer = context.getSource().getPlayerOrException();
-			try {
-				Collection<NameAndId> profiles = GameProfileArgument.getGameProfiles(context, "profile");
-				if(profiles.size() == 1)
-					targetProfile = profiles.iterator().next();
-				else
-					targetProfile = null;
-			} catch(IllegalArgumentException iae) {
-				try {
-					ServerPlayer inputPlayer = EntityArgument.getPlayer(context, "player");
-					if(inputPlayer != null)
-						targetProfile = inputPlayer.nameAndId();
-					else
-						targetProfile = null;
-				} catch(IllegalArgumentException iae2) {
-					ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(casterPlayer);
-					targetProfile = serverPlayerData.getPartiesImpersonatedPlayerProfile();
-					if(targetProfile == null)
-						targetProfile = casterPlayer.nameAndId();
-				}
-			}
 			IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData = ServerData.from(context.getSource().getServer());
 			AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
-			if(targetProfile == null) {
-				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, "gui.xaero_parties_about_invalid_player"));
+			if(!ServerConfig.CONFIG.partiesEnabled.getAsBoolean()){
+				context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, RequirementTestResult.PARTIES_NOT_ENABLED.getMessage()));
 				return 0;
+			}
+			try {
+				String playerNameArgument = StringArgument.getString(context, "player");
+				boolean canTargetOffline = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.getSource().permissions());
+				if(canTargetOffline || ServerPlayerUtils.playerNameIsKnown(serverData.getServer(), playerNameArgument)){
+					Optional<NameAndId> profile = context.getSource().getServer().services().nameToIdCache().get(playerNameArgument);
+					if (profile.isPresent()) {
+						targetProfile = profile.get();
+						if (!canTargetOffline && serverData.getServer().getPlayerList().getPlayer(targetProfile.id()) == null)
+							targetProfile = null;
+					}
+				}
+				if(targetProfile == null){
+					if(!canTargetOffline)
+						context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, RequirementTestResult.TARGET_NOT_ONLINE.getMessage()));
+					else
+						context.getSource().sendFailure(adaptiveLocalizer.getFor(casterPlayer, "xaero_parties_about_invalid_player"));
+					return 0;
+				}
+			} catch(IllegalArgumentException iae2) {
+				ServerPlayerData serverPlayerData = (ServerPlayerData) ServerPlayerData.from(casterPlayer);
+				targetProfile = serverPlayerData.getPartiesImpersonatedPlayerProfile();
+				if(targetProfile == null)
+					targetProfile = casterPlayer.nameAndId();
 			}
 			final NameAndId profile = targetProfile;
 			UUID casterPlayerId = casterPlayer.getUUID();
@@ -185,29 +188,17 @@ public class AboutPartyCommand {
 			
 			return 1;
 		};
-		SuggestionProvider<CommandSourceStack> suggestions = SuggestionProviders.serverOnly((server, context, builder) -> {
-			PlayerList playerlist = server.getPlayerList();
-			return SuggestionContext.suggest(playerlist.getPlayers().stream().map(targetPlayer -> {
-				return targetPlayer.getGameProfile().name();
-			}), builder);
-		});
-		LiteralArgumentBuilder<CommandSourceStack> normalCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get())
+		SuggestionProvider<CommandSourceStack> suggestions = CommandUtils.getPlayerNameSuggestionProvider();
+		LiteralArgumentBuilder<CommandSourceStack> normalCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX)
 				.then(Commands.literal("about")
 				.executes(action));
 		dispatcher.register(normalCommand);
 
-		LiteralArgumentBuilder<CommandSourceStack> targetCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get())
-				.then(Commands.literal("about").then(Commands.literal("player").then(Commands.argument("player", EntityArgument.player())
+		LiteralArgumentBuilder<CommandSourceStack> targetCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX)
+				.then(Commands.literal("about").then(Commands.argument("player", StringArgument.word())
 				.suggests(suggestions)
-				.executes(action))));
+				.executes(action)));
 		dispatcher.register(targetCommand);
-		
-		LiteralArgumentBuilder<CommandSourceStack> opTargetCommand = Commands.literal(PartyCommandRegister.COMMAND_PREFIX).requires(c -> ServerConfig.CONFIG.partiesEnabled.get())
-				.then(Commands.literal("about").then(Commands.literal("profile").then(Commands.argument("profile", GameProfileArgument.gameProfile())
-				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-				.suggests(suggestions)
-				.executes(action))));
-		dispatcher.register(opTargetCommand);
 	}
 
 }

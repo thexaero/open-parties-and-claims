@@ -26,7 +26,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,7 +45,8 @@ import xaero.pac.common.server.claims.IServerClaimsManager;
 import xaero.pac.common.server.claims.IServerDimensionClaimsManager;
 import xaero.pac.common.server.claims.IServerRegionClaims;
 import xaero.pac.common.server.claims.player.IServerPlayerClaimInfo;
-import xaero.pac.common.server.command.CommandRequirementHelper;
+import xaero.pac.common.server.command.requirement.api.RequirementTestResult;
+import xaero.pac.common.server.command.util.CommandUtils;
 import xaero.pac.common.server.config.ServerConfig;
 import xaero.pac.common.server.parties.party.IServerParty;
 import xaero.pac.common.server.player.data.ServerPlayerData;
@@ -53,33 +54,17 @@ import xaero.pac.common.server.player.data.api.ServerPlayerDataAPI;
 import xaero.pac.common.server.player.localization.AdaptiveLocalizer;
 import xaero.pac.common.server.world.ServerLevelHelper;
 
-import java.util.Collection;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 public class ClaimsImpersonateCommand {
 
 	public void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection environment) {
 		LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(ClaimsCommandRegister.COMMAND_PREFIX)
-				.requires(context -> ServerConfig.CONFIG.claimsEnabled.get())
 				.then(Commands.literal("impersonate")
-				.requires(CommandRequirementHelper.onServerThread(context -> {
-						if(CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.permissions()))
-							return true;
-						try {
-							ServerPlayer player = context.getPlayerOrException();
-							MinecraftServer server = ServerLevelHelper.getServer(player);
-							IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
-									serverData = ServerData.from(server);
-							if(serverData.getServerClaimsManager().getPermissionHandler().playerHasImpersonationPermission(player))
-								return true;
-							return ServerPlayerDataAPI.from(player).getClaimsImpersonationInfo().getPlayerId() != null;//lets you disable the impersonation
-						} catch (CommandSyntaxException e) {
-							return false;
-						}
-				}))
 				.executes(context -> execute(context, true))
-				.then(Commands.argument("player", GameProfileArgument.gameProfile())
+				.then(Commands.argument("player", StringArgument.word()).suggests(CommandUtils.getPlayerNameSuggestionProvider())
 				.executes(context -> execute(context, false))));
 		dispatcher.register(command);
 	}
@@ -90,19 +75,28 @@ public class ClaimsImpersonateCommand {
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 				serverData = ServerData.from(server);
 		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
+		if(!ServerConfig.CONFIG.claimsEnabled.getAsBoolean()){
+			context.getSource().sendFailure(adaptiveLocalizer.getFor(player, RequirementTestResult.CLAIMS_NOT_ENABLED.getMessage()));
+			return 0;
+		}
+		if(
+				!CommandPermissionLevels.LEVEL_GAMEMASTERS.check(context.getSource().permissions()) &&
+				!serverData.getServerClaimsManager().getPermissionHandler().playerHasImpersonationPermission(player) &&
+				ServerPlayerDataAPI.from(player).getClaimsImpersonationInfo().getPlayerId() == null//lets you disable the impersonation
+		) {
+			context.getSource().sendFailure(adaptiveLocalizer.getFor(player, RequirementTestResult.NO_CLAIM_IMPERSONATION_PERMISSION.getMessage()));
+			return 0;
+		}
 		NameAndId toImpersonate = null;
 		ServerPlayerData playerData = (ServerPlayerData) ServerPlayerDataAPI.from(player);
 		if(!disable) {
-			Collection<NameAndId> profileCollection = GameProfileArgument.getGameProfiles(context, "player");
-			if (profileCollection.isEmpty()) {
+			String playerNameArgument = StringArgument.getString(context, "player");
+			Optional<NameAndId> profile = context.getSource().getServer().services().nameToIdCache().get(playerNameArgument);
+			if (profile.isEmpty()) {
 				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_claims_impersonate_unknown_player"));
 				return 0;
 			}
-			if (profileCollection.size() > 1) {
-				context.getSource().sendFailure(adaptiveLocalizer.getFor(player, "gui.xaero_claims_impersonate_too_many_players"));
-				return 0;
-			}
-			toImpersonate = profileCollection.iterator().next();
+			toImpersonate = profile.get();
 			if(player.getUUID().equals(toImpersonate.id()) || Objects.equals(toImpersonate.id(), playerData.getClaimsImpersonationInfo().getPlayerId())) {
 				toImpersonate = null;
 				disable = true;

@@ -18,11 +18,11 @@
 
 package xaero.pac.common.server.claims.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.server.level.ServerPlayer;
 import xaero.pac.OpenPartiesAndClaims;
 import xaero.pac.common.claims.player.mode.ClaimingMode;
@@ -41,7 +41,7 @@ public class ClaimsSubClaimUseCommand extends AbstractClaimSubClaimCommand {
 	@Override
 	protected LiteralArgumentBuilder<CommandSourceStack> getExecutivePart(ClaimingMode mode, boolean another){
 		return Commands.literal("use")
-				.then(Commands.argument("sub-id", StringArgumentType.word())
+				.then(Commands.argument("sub-id", StringArgument.word())
 				.suggests(ClaimsClaimCommands.getSubClaimSuggestionProvider(mode, another))
 				.executes(getExecutor(mode, another)));
 	}
@@ -49,7 +49,7 @@ public class ClaimsSubClaimUseCommand extends AbstractClaimSubClaimCommand {
 	@Override
 	protected int execute(IPlayerConfigOptionSpecAPI<String> option, IPlayerConfig claimConfig, UUID contextPlayerId, UUID sourcePlayerId, ServerPlayer sourcePlayer, ServerPlayerData sourcePlayerData, boolean impersonating, ClaimingMode effectiveMode, IServerData<?, ?> serverData, CommandContext<CommandSourceStack> context) {
 		AdaptiveLocalizer adaptiveLocalizer = serverData.getAdaptiveLocalizer();
-		String inputSubId = StringArgumentType.getString(context, "sub-id");
+		String inputSubId = StringArgument.getString(context, "sub-id");
 		IPlayerConfig claimSubConfig = claimConfig == null ? null : claimConfig.getSubConfig(inputSubId);
 		if(claimSubConfig == null){
 			context.getSource().sendFailure(adaptiveLocalizer.getFor(sourcePlayer, "gui.xaero_claims_sub_use_not_exist"));
