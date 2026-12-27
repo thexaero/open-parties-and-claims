@@ -60,7 +60,7 @@ public class ServerClaimsPermissionHandler {
 		ServerPlayerDataAPI playerData = ServerPlayerData.from(player);
 		((ServerPlayerData)playerData).setClaimingMode(null);
 		OpenPartiesAndClaims.INSTANCE.getPacketHandler().sendToPlayer(player, ClientboundClaimModesPacket.get(playerData));
-		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(player, serverData, false);
+		serverData.getPlayerPermissionChangeHandler().updatePermissions(player, serverData, false);
 	}
 
 	public boolean playerHasPartyClaimPermission(ServerPlayer player){

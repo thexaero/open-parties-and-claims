@@ -307,7 +307,7 @@ public final class PartyManager implements IPartyManager<ServerParty>, ObjectMan
 			return PartyActionResult.PARTY_ALREADY_CREATED;
 		IServerParty<?, ?, ?> party = createPartyForOwner(ownerProfile);
 		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_party_created"));
-		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(byPlayer, serverData, false);
+		serverData.getPlayerPermissionChangeHandler().updatePermissions(byPlayer, serverData, false);
 		return PartyActionResult.SUCCESS;
 	}
 

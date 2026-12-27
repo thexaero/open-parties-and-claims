@@ -102,8 +102,8 @@ public class TransferPartyCommand {
 								UUID targetPlayerId = targetMember.getUUID();
 								ServerPlayer newOwnerPlayer = server.getPlayerList().getPlayer(targetPlayerId);
 								if (newOwnerPlayer != null)
-									serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(newOwnerPlayer, serverData, false);
-								serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(player, serverData, false);
+									serverData.getPlayerPermissionChangeHandler().updatePermissions(newOwnerPlayer, serverData, false);
+								serverData.getPlayerPermissionChangeHandler().updatePermissions(player, serverData, false);
 
 								Component callerName = Component.literal(player.nameAndId().name()).withStyle(ChatFormatting.DARK_GREEN);
 								Component targetName = Component.literal(targetMember.getUsername()).withStyle(ChatFormatting.YELLOW);

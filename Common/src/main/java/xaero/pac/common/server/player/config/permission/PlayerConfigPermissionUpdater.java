@@ -30,19 +30,17 @@ public class PlayerConfigPermissionUpdater {
 	public void update(
 			ServerPlayer player,
 			IServerData<?,?> serverData,
-			boolean checkTime,
-			boolean sendCommandsOnChange
+			boolean checkTime
 	) {
 		ServerPlayerData playerData = (ServerPlayerData) ServerPlayerData.from(player);
-		update(playerData, player, serverData, checkTime, sendCommandsOnChange);
+		update(playerData, player, serverData, checkTime);
 	}
 
 	public void update(
 			ServerPlayerData playerData,
 			ServerPlayer player,
 			IServerData<?,?> serverData,
-			boolean checkTime,
-			boolean sendCommandsOnChange
+			boolean checkTime
 	) {
 		boolean lastSyncedConfigAdmin = playerData.getSyncedConfigAdmin();
 		boolean admin = CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions());
@@ -59,8 +57,6 @@ public class PlayerConfigPermissionUpdater {
 			if(updateForType(type, playerData, player, serverData))
 				hadChanges = true;
 		}
-		if(hadChanges && sendCommandsOnChange)
-			serverData.getServer().getCommands().sendCommands(player);
 	}
 
 	private boolean updateForType(

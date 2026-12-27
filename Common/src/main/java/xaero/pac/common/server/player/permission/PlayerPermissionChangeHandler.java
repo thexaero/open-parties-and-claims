@@ -37,13 +37,13 @@ public class PlayerPermissionChangeHandler {
 	public void handle(ServerPlayer player, IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> serverData){
 	}
 
-	public void sendCommandsAndUpdatePermissions(
+	public void updatePermissions(
 			ServerPlayer player,
 			IServerData<?,?> serverData,
 			boolean checkTime
 	) {
-		serverData.getPlayerConfigPermissionUpdater().update(player, serverData, checkTime, false);
-		serverData.getServer().getCommands().sendCommands(player);
+		serverData.getPlayerConfigPermissionUpdater().update(player, serverData, checkTime);
+//		serverData.getServer().getCommands().sendCommands(player);
 	}
 
 }

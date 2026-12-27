@@ -77,7 +77,7 @@ public class PlayerTickHandler {
 			serverData.getPlayerConfigManager().getSynchronizer().syncAllToClient(player);
 			playerData.setShouldResyncPlayerConfigs(false);
 		}
-		serverData.getPlayerConfigPermissionUpdater().update(playerData, player, serverData, true, true);
+		serverData.getPlayerConfigPermissionUpdater().update(playerData, player, serverData, true);
 		if(ServerConfig.CONFIG.claimsEnabled.get()) {
 			claimWelcomer.onPlayerTick(playerData, player, serverData);
 			claimPartyNameUpdater.onPlayerTick(playerData, player, serverData);

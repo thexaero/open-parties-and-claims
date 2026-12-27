@@ -94,7 +94,7 @@ public class PlayerLoginHandler {
 		UUID primaryPartyOwner = serverData.getPlayerPartySystemManager().getPrimaryPartyOwnerByMember(player.getUUID());
 		playerData.setLastPartyClaimsSync(System.currentTimeMillis(), primaryPartyOwner);
 		serverData.getPlayerClaimPartyUpdater().updatePrimaryPartyColor(player, serverData);
-		serverData.getPlayerConfigPermissionUpdater().update(playerData, player, serverData, false, false);
+		serverData.getPlayerConfigPermissionUpdater().update(playerData, player, serverData, false);
 		serverData.getPlayerConfigManager().getSynchronizer().syncOnLogin(player);
 		
 		IPartyManager<IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>> partyManager = serverData.getPartyManager();

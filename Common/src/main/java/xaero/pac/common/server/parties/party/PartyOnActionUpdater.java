@@ -103,7 +103,7 @@ public class PartyOnActionUpdater {
 			M actualMemberInfo = party.getMemberInfo(player.getUUID());
 			if(effectiveMemberInfo != null || actualMemberInfo != null) {
 				if(shouldUpdateCommandsForMember.test(effectiveMemberInfo))
-					serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(player, serverData, false);
+					serverData.getPlayerPermissionChangeHandler().updatePermissions(player, serverData, false);
 				sendMessage(
 						messageSenderName, partyNameComponent, serverMessageContent, playerChatMessage, player, adaptiveLocalizer, serverData, commandCaller,
 						actualMemberInfo != null

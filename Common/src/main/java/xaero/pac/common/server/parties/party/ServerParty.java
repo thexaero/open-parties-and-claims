@@ -24,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import xaero.pac.common.claims.player.IPlayerChunkClaim;
@@ -368,7 +367,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 
 			ServerPlayer kickedPlayer = server.getPlayerList().getPlayer(targetPlayerId);
 			if(kickedPlayer != null) {
-				serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(kickedPlayer, serverData, false);
+				serverData.getPlayerPermissionChangeHandler().updatePermissions(kickedPlayer, serverData, false);
 
 				Component acceptComponent = adaptiveLocalizer.getFor(kickedPlayer, "gui.xaero_parties_kick_target_message", getDefaultName()).withStyle(s -> s.withColor(ChatFormatting.RED));
 				kickedPlayer.sendSystemMessage(acceptComponent);
@@ -401,7 +400,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 				serverData = ServerData.from(server);
 		ServerPlayer rankedPlayer = server.getPlayerList().getPlayer(targetPlayerId);
 		if(rankedPlayer != null)
-			serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(rankedPlayer, serverData, false);
+			serverData.getPlayerPermissionChangeHandler().updatePermissions(rankedPlayer, serverData, false);
 
 		Component callerName = Component.literal(byPlayer.nameAndId().name()).withStyle(ChatFormatting.DARK_GREEN);
 		Component targetName = Component.literal(targetMember.getUsername()).withStyle(ChatFormatting.YELLOW);
@@ -451,7 +450,7 @@ public final class ServerParty extends Party implements IServerParty<PartyMember
 			message = PartyUtils.getKickMessage(byPlayer, contextPlayerName);
 		new PartyOnActionUpdater().update(byPlayer, serverData, this, serverData.getPlayerConfigManager(), mi -> false, message);
 
-		serverData.getPlayerPermissionChangeHandler().sendCommandsAndUpdatePermissions(byPlayer, serverData, false);
+		serverData.getPlayerPermissionChangeHandler().updatePermissions(byPlayer, serverData, false);
 		byPlayer.sendSystemMessage(adaptiveLocalizer.getFor(byPlayer, "gui.xaero_parties_leave_caster_message", getDefaultName()));
 		return PartyActionResult.SUCCESS;
 	}
