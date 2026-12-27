@@ -174,16 +174,17 @@ public class ServerCore {
 		return !shouldProtect;
 	}
 
-	public static void replaceDispenseBehavior(List<DispenseBehavior> behaviors, ServerLevel level, BlockPos blockPos) {
+	public static List<DispenseBehavior> replaceDispenseBehavior(List<DispenseBehavior> behaviors, ServerLevel level, BlockPos blockPos) {
 		if(behaviors.isEmpty())
-			return;
+			return behaviors;
 		IServerData<IServerClaimsManager<IPlayerChunkClaim, IServerPlayerClaimInfo<IPlayerDimensionClaims<IPlayerClaimPosList>>, IServerDimensionClaimsManager<IServerRegionClaims>>, IServerParty<IPartyMember, IPartyPlayerInfo, IPartyAlly>>
 				serverData = ServerData.from(level.getServer());
 		if(serverData == null)
-			return;
+			return behaviors;
 		boolean shouldProtect = serverData.getChunkProtection().onDispenseFrom(serverData, level, blockPos);
 		if(shouldProtect)
-			behaviors.clear();
+			return Collections.emptyList();
+		return behaviors;
 	}
 
 	public static boolean canPistonPush(PistonStructureResolver pistonStructureResolver, Level level, BlockPos pistonPos, Direction direction, boolean extending){

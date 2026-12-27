@@ -37,8 +37,7 @@ public class MixinDispenserBlock {
 			at = @At(value = "INVOKE_ASSIGN",
 			target = "Lnet/minecraft/world/level/block/DispenserBlock;getDispenseMethods(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;"))
 	public List<DispenseBehavior> onDispenseFrom(List<DispenseBehavior> behaviors, ServerLevel serverLevel, BlockState blockState, BlockPos blockPos){
-		ServerCore.replaceDispenseBehavior(behaviors, serverLevel, blockPos);
-		return behaviors;
+		return ServerCore.replaceDispenseBehavior(behaviors, serverLevel, blockPos);
 	}
 
 }
