@@ -296,7 +296,7 @@ public class CommonEventsForge extends CommonEvents {
 	}
 
 	@SubscribeEvent
-	protected void onForgePermissionGather(PermissionGatherEvent.Nodes event) {
+	public void onForgePermissionGather(PermissionGatherEvent.Nodes event) {
 		ForgePermissionsSystem.registerNodes(event);
 	}
 
