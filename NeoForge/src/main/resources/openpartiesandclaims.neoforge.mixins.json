@@ -10,7 +10,6 @@
     "MixinNeoForgeMob",
     "MixinNeoForgePiglin",
     "MixinNeoForgeServerGamePacketListenerImpl",
-    "MixinOptionalButtonBlock",
     "MixinOptionalEntityGetter",
     "optifine.breaks.MixinNeoForgeMob"
   ],

@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import xaero.pac.common.server.core.ServerCore;
 
 @Mixin(value = ButtonBlock.class, priority = 1000001)
-public class MixinOptionalButtonBlock {
+public class MixinButtonBlock {
 
 	@Inject(method = "checkPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"))
 	public void onCheckPressed(BlockState blockState, Level level, BlockPos blockPos, CallbackInfo ci){

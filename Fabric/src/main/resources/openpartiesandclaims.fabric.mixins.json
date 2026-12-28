@@ -52,7 +52,6 @@
         "MixinFabricTurtleEggBlock",
         "MixinFabricWitherBoss",
         "MixinFabricWitherSkull",
-        "MixinOptionalButtonBlock",
         "MixinOptionalEntityGetter",
         "MixinOptionalExperienceOrb",
         "optifine.breaks.MixinFabricMob"
