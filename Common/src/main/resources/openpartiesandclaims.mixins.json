@@ -11,6 +11,7 @@
         "MixinBasePressurePlateBlock",
         "MixinBehaviorUtils",
         "MixinBlockAttachedEntity",
+        "MixinButtonBlock",
         "MixinDispenserBlock",
         "MixinEntity",
         "MixinExperienceOrb",
