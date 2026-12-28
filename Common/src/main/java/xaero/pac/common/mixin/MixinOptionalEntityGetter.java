@@ -49,6 +49,8 @@ public interface MixinOptionalEntityGetter {
 
 	@ModifyVariable(method = "getEntityCollisions", at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/level/EntityGetter;getEntities(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Ljava/util/List;"))
 	default List<Entity> onGetEntityCollisions(List<Entity> collidingEntities, Entity entity, AABB aABB){
+		//this was added to protect hanging entities (item frames and paintings) from boats but Mojang fixed it as a bug in 1.21.11
+		//it doesn't hurt, so it was left here in case it's useful again, but it does nothing now
 		ServerCore.onEntitiesPushEntity(collidingEntities, entity);
 		return collidingEntities;
 	}
